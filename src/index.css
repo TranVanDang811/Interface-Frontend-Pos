@@ -1,0 +1,764 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   DESIGN TOKENS - CSS VARIABLES (WARM ARTISAN COFFEE & CREAM PALETTE)
+   Primary:   #6F4E37 (Espresso Brown)
+   Secondary: #A67C52 (Warm Roast / Caramel)
+   Accent:    #D4A373 (Golden Sand / Latte)
+   Background:#F8F5F0 (Warm Cream Linen)
+   Surface:   #FFFFFF (Pure White)
+   Text:      #29231F (Dark Roast Bean)
+   Muted:     #8C8178 (Warm Stone)
+   ========================================================================== */
+@layer base {
+  :root {
+    /* Brand Primary (#6F4E37 Espresso Brown) */
+    --color-primary-50: #FAF6F2;
+    --color-primary-100: #F2EAE2;
+    --color-primary-200: #E5D5C6;
+    --color-primary-300: #D4BCA7;
+    --color-primary-400: #9A7152;
+    --color-primary-500: #825C41;
+    --color-primary-600: #6F4E37;
+    --color-primary-700: #593E2B;
+    --color-primary-800: #453022;
+    --color-primary-900: #312218;
+
+    /* Secondary (#A67C52 Caramel Roast) */
+    --color-secondary-50: #FAF7F3;
+    --color-secondary-100: #F4EDE3;
+    --color-secondary-200: #E6D8C7;
+    --color-secondary-500: #A67C52;
+    --color-secondary-600: #916942;
+    --color-secondary-700: #785433;
+
+    /* Accent (#D4A373 Golden Sand / Latte) */
+    --color-accent-50: #FDFBF7;
+    --color-accent-100: #FAF3E8;
+    --color-accent-200: #F4E5D1;
+    --color-accent-500: #D4A373;
+    --color-accent-600: #C08B57;
+    --color-accent-700: #A1703F;
+
+    /* Commerce Action (Forest Emerald) */
+    --color-commerce-50: #f0fdf4;
+    --color-commerce-100: #dcfce7;
+    --color-commerce-500: #22c55e;
+    --color-commerce-600: #16a34a;
+    --color-commerce-700: #15803d;
+
+    /* Neutrals & Surfaces (Light Mode) */
+    --bg-canvas: #F8F5F0;
+    --bg-canvas-subtle: #F4EFEA;
+    --bg-surface: #FFFFFF;
+    --bg-surface-elevated: #F4EFEA;
+    --bg-card: #FFFFFF;
+    --border-subtle: #EAE3D9;
+    --border-default: #DDD3C5;
+    --border-strong: #C4B4A0;
+
+    /* Typography / Text (Light Mode - WCAG 2.2 AA Calibrated) */
+    --text-heading: #1E1815;
+    --text-primary: #29231F;
+    --text-secondary: #5E534B;
+    --text-muted: #73685F;
+    --text-link: #6F4E37;
+    --text-inverse: #FFFFFF;
+
+    /* Semantic Status (Solid, Accessible, No Over-saturated Gradients) */
+    --status-success: #15803D;
+    --status-success-bg: #F0FDF4;
+    --status-success-border: #BBF7D0;
+    --status-warning: #B45309;
+    --status-warning-bg: #FFFBEB;
+    --status-warning-border: #FDE68A;
+    --status-danger: #B91C1C;
+    --status-danger-bg: #FEF2F2;
+    --status-danger-border: #FECACA;
+    --status-info: #825C41;
+    --status-info-bg: #FAF6F2;
+    --status-info-border: #E5D5C6;
+  }
+
+  .dark {
+    /* Neutrals & Surfaces (Dark Mode - Warm Midnight Espresso) */
+    --bg-canvas: #161210;
+    --bg-canvas-subtle: #2B231E;
+    --bg-surface: #211B17;
+    --bg-surface-elevated: #2B231E;
+    --bg-card: #211B17;
+    --border-subtle: #2D2520;
+    --border-default: #3B312A;
+    --border-strong: #52453B;
+
+    /* Typography / Text (Dark Mode - WCAG 2.2 AA Calibrated) */
+    --text-heading: #FFFFFF;
+    --text-primary: #F8F5F0;
+    --text-secondary: #D4C9BF;
+    --text-muted: #A3968B;
+    --text-link: #D4A373;
+    --text-inverse: #161210;
+
+    /* Brand in Dark */
+    --color-primary-50: rgba(212, 163, 115, 0.15);
+    --color-primary-100: rgba(212, 163, 115, 0.25);
+    --color-primary-500: #D4A373;
+    --color-primary-600: #C08B57;
+    --color-primary-700: #A1703F;
+
+    /* Semantic Status Tint in Dark Mode */
+    --status-success: #4ADE80;
+    --status-success-bg: rgba(34, 197, 94, 0.14);
+    --status-success-border: rgba(34, 197, 94, 0.3);
+    --status-warning: #FBBF24;
+    --status-warning-bg: rgba(245, 158, 11, 0.14);
+    --status-warning-border: rgba(245, 158, 11, 0.3);
+    --status-danger: #F87171;
+    --status-danger-bg: rgba(239, 68, 68, 0.14);
+    --status-danger-border: rgba(239, 68, 68, 0.3);
+    --status-info: #D4A373;
+    --status-info-bg: rgba(212, 163, 115, 0.14);
+    --status-info-border: rgba(212, 163, 115, 0.3);
+  }
+}
+
+/* ==========================================================================
+   GLOBAL THEME STYLES (WARM ARTISAN PALETTE)
+   ========================================================================== */
+
+/* Light mode warm overrides for legacy slate / gray utility classes */
+.bg-slate-50,
+.bg-slate-50\/50,
+.bg-slate-50\/60,
+.bg-slate-50\/80,
+.bg-gray-50,
+.bg-blue-gray-50 {
+  background-color: var(--bg-surface-elevated) !important;
+}
+
+.border-slate-100,
+.border-slate-200,
+.border-slate-300,
+.border-gray-100,
+.border-gray-200,
+.border-gray-300 {
+  border-color: var(--border-default) !important;
+}
+
+.text-slate-900,
+.text-gray-900,
+.text-slate-800,
+.text-gray-800 {
+  color: var(--text-primary);
+}
+
+.text-slate-600,
+.text-gray-600,
+.text-slate-500,
+.text-gray-500 {
+  color: var(--text-secondary);
+}
+
+.text-heading,
+.text-content-heading {
+  color: var(--text-heading);
+}
+
+.text-content-link {
+  color: var(--text-link);
+}
+
+.bg-canvas-subtle {
+  background-color: var(--bg-canvas-subtle);
+}
+
+@layer components {
+  /* ==========================================================================
+     COMMERCIAL SAAS DESIGN SYSTEM UTILITIES
+     ========================================================================== */
+
+  /* Buttons */
+  .pos-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-primary-600);
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    user-select: none;
+  }
+  .pos-btn-primary:hover {
+    background-color: var(--color-primary-700);
+    box-shadow: 0 4px 12px 0 rgba(111, 78, 55, 0.25);
+  }
+  .pos-btn-primary:active {
+    transform: scale(0.98);
+  }
+  .pos-btn-primary:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .pos-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    user-select: none;
+  }
+  .pos-btn-secondary:hover {
+    background-color: var(--color-primary-50);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+  .pos-btn-secondary:active {
+    transform: scale(0.98);
+  }
+  .pos-btn-secondary:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .pos-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    color: var(--text-secondary);
+    background-color: transparent;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .pos-btn-ghost:hover {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-600);
+  }
+
+  .pos-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    background-color: var(--status-danger-bg);
+    color: var(--status-danger);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .pos-btn-danger:hover {
+    background-color: rgba(220, 38, 38, 0.12);
+  }
+
+  /* Form Inputs & Selects */
+  .pos-input {
+    width: 100%;
+    height: 2.5rem;
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+    font-size: 0.8125rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    transition: all 0.15s ease;
+  }
+  .pos-input:focus {
+    outline: none;
+    border-color: var(--color-primary-600);
+    box-shadow: 0 0 0 2px rgba(111, 78, 55, 0.18);
+  }
+  .pos-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .pos-select {
+    width: 100%;
+    height: 2.5rem;
+    padding-left: 0.875rem;
+    padding-right: 2rem;
+    font-size: 0.8125rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .pos-select:focus {
+    outline: none;
+    border-color: var(--color-primary-600);
+    box-shadow: 0 0 0 2px rgba(111, 78, 55, 0.18);
+  }
+
+  .pos-label {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.375rem;
+  }
+
+  /* Badges & Status Indicators */
+  .badge-success {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    background-color: var(--status-success-bg);
+    color: var(--status-success);
+    border: 1px solid var(--status-success-border);
+  }
+
+  .badge-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    background-color: var(--status-warning-bg);
+    color: var(--status-warning);
+    border: 1px solid var(--status-warning-border);
+  }
+
+  .badge-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    background-color: var(--status-danger-bg);
+    color: var(--status-danger);
+    border: 1px solid var(--status-danger-border);
+  }
+
+  .badge-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    background-color: var(--status-info-bg);
+    color: var(--status-info);
+    border: 1px solid var(--status-info-border);
+  }
+
+  /* Card */
+  .pos-card {
+    background-color: var(--bg-surface);
+    border-radius: 1rem;
+    border: 1px solid var(--border-default);
+    box-shadow: 0 1px 3px 0 rgba(41, 35, 31, 0.05);
+    transition: all 0.2s ease;
+  }
+
+  /* Tables */
+  .pos-table-th {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    background-color: rgba(244, 239, 234, 0.75);
+    border-bottom: 1px solid var(--border-default);
+    text-align: left;
+  }
+  .dark .pos-table-th {
+    background-color: rgba(43, 35, 30, 0.85);
+  }
+  .pos-table-td {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--text-primary);
+  }
+  .pos-table-row {
+    transition: background-color 0.15s ease;
+  }
+  .pos-table-row:hover {
+    background-color: rgba(242, 234, 226, 0.45);
+  }
+  .dark .pos-table-row:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+}
+
+body,
+aside,
+nav,
+.min-h-screen {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* ==========================================================================
+   1. CHẾ ĐỘ NỀN TỐI (DARK MODE - html.dark)
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+}
+
+/* Nền toàn trang & Body */
+html.dark body,
+html.dark .min-h-screen {
+  background-color: #161210 !important;
+  color: #F8F5F0 !important;
+}
+
+/* Thẻ Card, Panel, Khối nền trắng -> Đổi sang nền than cà phê trầm ấm */
+html.dark .bg-white {
+  background-color: #211B17 !important;
+  color: #F8F5F0 !important;
+  border-color: #3B312A !important;
+}
+
+/* Các vùng phụ màu xám nhạt */
+html.dark .bg-blue-gray-50\/50,
+html.dark .bg-blue-gray-50,
+html.dark .bg-gray-50,
+html.dark .bg-slate-50,
+html.dark .bg-slate-850 {
+  background-color: #2B231E !important;
+}
+
+/* Viền phân cách trong Dark Mode */
+html.dark .border-blue-gray-50,
+html.dark .border-blue-gray-100,
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-700,
+html.dark .border-slate-800,
+html.dark .border-gray-100,
+html.dark .border-gray-200 {
+  border-color: #3B312A !important;
+}
+
+/* Văn bản tiêu đề & nội dung */
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-blue-gray-900,
+html.dark .text-blue-gray-800 {
+  color: #F8F5F0 !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-gray-700,
+html.dark .text-blue-gray-700 {
+  color: #E0D5CA !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-gray-600,
+html.dark .text-blue-gray-600,
+html.dark .text-gray-500,
+html.dark .text-slate-500 {
+  color: #A3968B !important;
+}
+
+/* KPI numbers & highlights */
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #4ade80 !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fbbf24 !important;
+}
+
+html.dark .text-blue-800,
+html.dark .text-blue-700,
+html.dark .text-brand-600 {
+  color: #D4A373 !important;
+}
+
+html.dark .text-red-800,
+html.dark .text-red-700 {
+  color: #f87171 !important;
+}
+
+/* Ô nhập liệu (Input, Select, Textarea) trong Dark Mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #2B231E !important;
+  border-color: #3B312A !important;
+  color: #F8F5F0 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  background-color: #211B17 !important;
+  border-color: #D4A373 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #8C8178 !important;
+}
+
+/* Bảng dữ liệu (Table) trong Dark Mode */
+html.dark table thead tr,
+html.dark table thead th {
+  background-color: #2B231E !important;
+  color: #D4C9BF !important;
+  border-color: #3B312A !important;
+}
+
+html.dark table tbody tr {
+  border-color: #3B312A !important;
+  color: #F8F5F0 !important;
+}
+
+html.dark table tbody tr:hover {
+  background-color: #2D241F !important;
+}
+
+/* Các hộp icon thống kê (Icon Box) */
+html.dark .bg-blue-50,
+html.dark .bg-brand-50 {
+  background-color: rgba(212, 163, 115, 0.15) !important;
+  color: #D4A373 !important;
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(34, 197, 94, 0.15) !important;
+  color: #4ade80 !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.15) !important;
+  color: #fbbf24 !important;
+}
+
+html.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+  color: #f87171 !important;
+}
+
+/* Badge trạng thái (Chips / Pills) */
+html.dark .bg-green-100,
+html.dark .bg-emerald-100 {
+  background-color: rgba(34, 197, 94, 0.2) !important;
+  color: #4ade80 !important;
+}
+
+html.dark .bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+  color: #f87171 !important;
+}
+
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+}
+
+html.dark .bg-blue-100,
+html.dark .bg-brand-100 {
+  background-color: rgba(212, 163, 115, 0.2) !important;
+  color: #D4A373 !important;
+}
+
+/* Nút viền (Outlined buttons) */
+html.dark button[class*="border-blue-gray"],
+html.dark button[class*="variant=\"outlined\""],
+html.dark .border-gray-200.bg-gray-50 button {
+  border-color: #3B312A !important;
+}
+
+/* Dropdown Menu, Dialog, Popover */
+html.dark [role="menu"],
+html.dark [role="dialog"],
+html.dark .react-calendar,
+html.dark .shadow-lg {
+  background-color: #211B17 !important;
+  border-color: #3B312A !important;
+  color: #F8F5F0 !important;
+}
+
+html.dark [role="menuitem"]:hover {
+  background-color: #2B231E !important;
+  color: #D4A373 !important;
+}
+
+/* ==========================================================================
+   2. CHẾ ĐỘ NỀN SÁNG (LIGHT MODE - html:not(.dark))
+   Warm Artisan Palette:
+   - Canvas:     #F8F5F0 (Warm Cream)
+   - Surface:    #FFFFFF (Pure White)
+   - Text:       #29231F (Dark Roast Bean)
+   - Muted Text: #8C8178 (Warm Stone)
+   - Borders:    #E4DBD0
+   ========================================================================== */
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html:not(.dark) body,
+html:not(.dark) .min-h-screen {
+  background-color: #F8F5F0 !important;
+  color: #29231F !important;
+}
+
+html:not(.dark) .bg-white {
+  background-color: #FFFFFF !important;
+  color: #29231F !important;
+}
+
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #FAF7F2;
+  border-color: #E4DBD0;
+  color: #29231F;
+}
+
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):focus,
+html:not(.dark) select:focus,
+html:not(.dark) textarea:focus {
+  background-color: #FFFFFF;
+  border-color: #6F4E37 !important;
+  box-shadow: 0 0 0 2px rgba(111, 78, 55, 0.15) !important;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #8C8178 !important;
+}
+
+html:not(.dark) table thead tr,
+html:not(.dark) table thead th {
+  background-color: #F4EFEA;
+  color: #5E534B;
+  border-color: #E4DBD0;
+}
+
+html:not(.dark) table tbody tr:hover {
+  background-color: #FAF6F2 !important;
+}
+
+/* Custom slim modern scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CDC0B2;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A69B91;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3B312A;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #52453B;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   3. GLOBAL MATERIAL TAILWIND BLUE OVERRIDES -> WARM BRAND THEME (#6F4E37)
+   ========================================================================== */
+.bg-blue-500,
+.bg-blue-600,
+button[class*="bg-blue-500"],
+button[class*="bg-blue-600"],
+button[data-color="blue"] {
+  background-color: #6F4E37 !important;
+}
+
+.hover\:bg-blue-600:hover,
+.hover\:bg-blue-700:hover,
+button[class*="hover:bg-blue-600"]:hover,
+button[class*="hover:bg-blue-700"]:hover {
+  background-color: #593E2B !important;
+}
+
+.text-blue-500,
+.text-blue-600,
+.text-blue-700 {
+  color: #6F4E37 !important;
+}
+
+html.dark .text-blue-500,
+html.dark .text-blue-600,
+html.dark .text-blue-700 {
+  color: #D4A373 !important;
+}
+
+.border-blue-500,
+.border-blue-600 {
+  border-color: #6F4E37 !important;
+}
+
+.ring-blue-500,
+.ring-blue-600,
+.focus\:ring-blue-500\/20:focus {
+  --tw-ring-color: rgba(111, 78, 55, 0.25) !important;
+}
+
+.shadow-blue-500\/20 {
+  --tw-shadow-color: rgba(111, 78, 55, 0.2) !important;
+}
+

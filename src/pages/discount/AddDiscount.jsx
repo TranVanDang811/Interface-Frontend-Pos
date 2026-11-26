@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createDiscount } from "@/features/discount/discountThunks";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeftIcon, TicketIcon } from "@heroicons/react/24/solid";
+import { showAlert } from "@/features/alert/alertSlice";
 
 export default function AddDiscount() {
   const dispatch = useDispatch();
@@ -42,24 +43,24 @@ export default function AddDiscount() {
     e.preventDefault();
 
     if (!form.code.trim()) {
-      alert("Vui lòng nhập Mã khuyến mãi (Voucher Code)!");
+      dispatch(showAlert({ message: "Vui lòng nhập Mã khuyến mãi (Voucher Code)!", type: "amber" }));
       return;
     }
     if (!form.name.trim()) {
-      alert("Vui lòng nhập Tên chương trình khuyến mãi!");
+      dispatch(showAlert({ message: "Vui lòng nhập Tên chương trình khuyến mãi!", type: "amber" }));
       return;
     }
     const valNum = Number(form.value);
     if (isNaN(valNum) || valNum <= 0) {
-      alert("Vui lòng nhập Số tiền giảm giá hợp lệ (> 0 VNĐ)!");
+      dispatch(showAlert({ message: "Vui lòng nhập Số tiền giảm giá hợp lệ (> 0 VNĐ)!", type: "amber" }));
       return;
     }
     if (!form.startDate || !form.endDate) {
-      alert("Vui lòng chọn Ngày bắt đầu và Ngày kết thúc!");
+      dispatch(showAlert({ message: "Vui lòng chọn Ngày bắt đầu và Ngày kết thúc!", type: "amber" }));
       return;
     }
     if (new Date(form.startDate) > new Date(form.endDate)) {
-      alert("Ngày kết thúc phải diễn ra sau Ngày bắt đầu!");
+      dispatch(showAlert({ message: "Ngày kết thúc phải diễn ra sau Ngày bắt đầu!", type: "amber" }));
       return;
     }
 
@@ -75,23 +76,27 @@ export default function AddDiscount() {
     const resultAction = await dispatch(createDiscount(payload));
 
     if (createDiscount.fulfilled.match(resultAction)) {
-      alert("Thêm mã khuyến mãi thành công!");
+      dispatch(showAlert({ message: "Thêm mã khuyến mãi thành công!", type: "green" }));
       navigate("/dashboard/discounts");
     } else {
-      alert(
-        "Thêm mã thất bại: " +
-          (resultAction.payload?.message || resultAction.payload || "Mã code đã tồn tại")
+      dispatch(
+        showAlert({
+          message:
+            "Thêm mã thất bại: " +
+            (resultAction.payload?.message || resultAction.payload || "Mã code đã tồn tại"),
+          type: "red",
+        })
       );
     }
   };
 
   return (
-    <div className="mt-8 flex justify-center">
-      <Card className="w-full max-w-xl border border-blue-gray-100 shadow-sm">
+    <div className="mt-8 flex justify-center pb-12">
+      <Card className="w-full max-w-xl border border-border bg-surface text-content-primary rounded-2xl shadow-pos-card">
         <CardBody className="flex flex-col gap-5 p-6">
           <div className="flex items-center justify-between border-b pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+              <div className="p-2 bg-brand-50 text-brand-600 rounded-lg">
                 <TicketIcon className="w-6 h-6" />
               </div>
               <div>
@@ -180,7 +185,7 @@ export default function AddDiscount() {
                 name="active"
                 checked={form.active}
                 onChange={handleChange}
-                className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
               />
               <span className="text-xs font-semibold text-gray-800">
                 Kích hoạt mã khuyến mãi ngay sau khi tạo
@@ -200,10 +205,9 @@ export default function AddDiscount() {
 
               <Button
                 type="submit"
-                color="blue"
                 size="sm"
                 disabled={loading}
-                className="normal-case text-xs font-semibold shadow-sm px-5"
+                className="normal-case text-xs font-semibold shadow-sm px-5 bg-brand-600 hover:bg-brand-700 text-white"
               >
                 {loading ? "Đang xử lý..." : "Tạo Mã Khuyến Mãi"}
               </Button>

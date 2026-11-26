@@ -19,7 +19,7 @@ const ReprintPos = lazy(() => import("@/pages/pos/ReprintPos"));
 const LoadingFallback = () => (
   <div className="flex items-center justify-center min-h-screen">
     <div className="text-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
       <p className="text-gray-600 font-medium">Đang tải...</p>
     </div>
   </div>
@@ -73,7 +73,15 @@ function App() {
           {/* Redirect /auth nếu đã login */}
           <Route path="/auth/*" element={<Auth />} />
 
-          {/* ADMIN Dashboard */}
+          {/* ADMIN Dashboard - Cho phép cả /dashboard và /dashboard/* */}
+          <Route
+            path="/dashboard"
+            element={
+              <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGE"]}>
+                <Dashboard />
+              </RoleProtectedRoute>
+            }
+          />
           <Route
             path="/dashboard/*"
             element={

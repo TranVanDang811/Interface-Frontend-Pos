@@ -1,4 +1,7 @@
 import axios from "axios";
+import { getErrorMessage, isNetworkError, isAuthError } from "./apiErrorHandler";
+
+export { getErrorMessage, isNetworkError, isAuthError };
 
 const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? "/backend" : "http://localhost:8080/backend"),
@@ -55,13 +58,47 @@ export const clearTokens = () => {
 };
 
 /* =========================
+   W3C TRACE CONTEXT HELPER
+   Propagates non-PII `traceparent` across React -> Spring Boot -> Redis/MySQL -> Outbox Worker
+========================= */
+const randomHex = (byteLength) => {
+  const bytes = new Uint8Array(byteLength);
+  if (typeof globalThis !== "undefined" && globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < byteLength; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+};
+
+export const createTraceHeaders = () => {
+  const traceId = randomHex(16);
+  const spanId = randomHex(8);
+  return {
+    traceparent: `00-${traceId}-${spanId}-01`,
+    "X-Correlation-Id": traceId,
+  };
+};
+
+/* =========================
    REQUEST INTERCEPTOR
 ========================= */
 axiosInstance.interceptors.request.use(
   (config) => {
     const token = getToken();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (config.headers) {
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      if (!config.headers.traceparent && !config.headers.Traceparent) {
+        const traceHeaders = createTraceHeaders();
+        config.headers.traceparent = traceHeaders.traceparent;
+        if (!config.headers["X-Correlation-Id"]) {
+          config.headers["X-Correlation-Id"] = traceHeaders["X-Correlation-Id"];
+        }
+      }
     }
     return config;
   },

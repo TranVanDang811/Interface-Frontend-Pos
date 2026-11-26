@@ -70,10 +70,10 @@ export default function AddSupplier() {
 
   return (
     <div className="mt-8 mb-12 flex justify-center px-4">
-      <Card className="w-full max-w-2xl border border-gray-100 shadow-sm rounded-2xl overflow-hidden">
+      <Card className="w-full max-w-2xl border border-border bg-surface text-content-primary shadow-pos-card rounded-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100 bg-gray-50/50">
-          <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+        <div className="flex items-center gap-3 px-6 py-5 border-b border-border bg-surface-elevated/50">
+          <div className="p-2.5 bg-brand-50 text-brand-600 rounded-xl">
             <TruckIcon className="h-6 w-6" />
           </div>
           <div>
@@ -108,9 +108,9 @@ export default function AddSupplier() {
                 placeholder="Ví dụ: Công ty Cổ phần Thực phẩm ABC, Vinamilk..."
                 value={form.name}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition"
               />
-              <span className="text-[11px] text-gray-400 mt-1 block">
+              <span className="text-[11px] text-content-secondary mt-1 block font-medium">
                 Tên nhà cung cấp phải là duy nhất trong hệ thống.
               </span>
             </div>
@@ -127,7 +127,7 @@ export default function AddSupplier() {
                   placeholder="0912 345 678"
                   value={form.phone}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition"
                 />
               </div>
 
@@ -141,7 +141,7 @@ export default function AddSupplier() {
                   placeholder="lienhe@doitac.vn"
                   value={form.email}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition"
                 />
               </div>
             </div>
@@ -157,7 +157,7 @@ export default function AddSupplier() {
                 placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..."
                 value={form.address}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition"
               />
             </div>
 
@@ -176,9 +176,8 @@ export default function AddSupplier() {
 
               <Button
                 type="submit"
-                color="blue"
                 disabled={loading}
-                className="flex items-center gap-2 normal-case font-semibold shadow-md shadow-blue-500/20"
+                className="flex items-center gap-2 normal-case font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20"
               >
                 {loading && <ArrowPathIcon className="h-4 w-4 animate-spin" />}
                 {loading ? "Đang lưu..." : "Tạo nhà cung cấp"}

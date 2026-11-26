@@ -219,14 +219,14 @@ export default function AddCustomerPos({
   const formContent = (
     <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col w-full max-w-xl">
       {/* HEADER */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-5 flex items-center justify-between shadow-md">
+      <div className="bg-gradient-to-r from-brand-800 to-secondary-700 text-white p-5 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur-xs">
-            <UserPlusIcon className="h-6 w-6 text-yellow-300" />
+            <UserPlusIcon className="h-6 w-6 text-accent-300" />
           </div>
           <div>
             <h2 className="text-lg font-bold tracking-wide">Thêm Khách Hàng Mới</h2>
-            <p className="text-xs text-blue-100 mt-0.5">
+            <p className="text-xs text-accent-200 mt-0.5">
               Đăng ký thông tin nhanh tại quầy để tích lũy điểm & ưu đãi
             </p>
           </div>
@@ -259,7 +259,7 @@ export default function AddCustomerPos({
         <div>
           <label className="flex items-center justify-between text-sm font-bold text-gray-800 mb-1.5">
             <span className="flex items-center gap-1.5">
-              <PhoneIcon className="h-4 w-4 text-blue-600" />
+              <PhoneIcon className="h-4 w-4 text-brand-600" />
               Số điện thoại <span className="text-red-500">*</span>
             </span>
             <span className="text-xs font-normal text-gray-500">
@@ -279,12 +279,12 @@ export default function AddCustomerPos({
                   ? "border-red-400 focus:ring-red-400 text-red-900"
                   : existingCustomer
                   ? "border-amber-400 focus:ring-amber-400 text-amber-900"
-                  : "border-gray-300 focus:ring-blue-500 text-gray-900"
+                  : "border-gray-300 focus:ring-brand-500 text-gray-900"
               }`}
             />
             {isCheckingPhone && (
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-blue-600 font-semibold flex items-center gap-1">
-                <span className="w-3.5 h-3.5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
+              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-brand-600 font-semibold flex items-center gap-1">
+                <span className="w-3.5 h-3.5 border-2 border-brand-600 border-t-transparent rounded-full animate-spin"></span>
                 Đang kiểm tra...
               </span>
             )}
@@ -313,7 +313,7 @@ export default function AddCustomerPos({
                 </div>
                 <div>
                   Khách: <strong>{existingCustomer.fullName || existingCustomer.username}</strong> • Hạng:{" "}
-                  <strong className="text-blue-700">
+                  <strong className="text-brand-700">
                     {existingCustomer.customerProfile?.membershipLevel || "Thành viên"}
                   </strong>{" "}
                   • Điểm:{" "}
@@ -334,7 +334,7 @@ export default function AddCustomerPos({
         {/* HỌ VÀ TÊN KHÁCH HÀNG */}
         <div>
           <label className="flex items-center gap-1.5 text-sm font-bold text-gray-800 mb-1.5">
-            <UserIcon className="h-4 w-4 text-blue-600" />
+            <UserIcon className="h-4 w-4 text-brand-600" />
             Họ và tên khách hàng <span className="text-red-500">*</span>
           </label>
           <input
@@ -345,7 +345,7 @@ export default function AddCustomerPos({
             className={`w-full h-12 px-4 rounded-xl text-base font-semibold border transition focus:outline-none focus:ring-2 bg-white ${
               errors.fullName
                 ? "border-red-400 focus:ring-red-400 text-red-900"
-                : "border-gray-300 focus:ring-blue-500 text-gray-900"
+                : "border-gray-300 focus:ring-brand-500 text-gray-900"
             }`}
           />
           {errors.fullName && (
@@ -360,7 +360,7 @@ export default function AddCustomerPos({
         <div>
           <label className="flex items-center justify-between text-sm font-bold text-gray-800 mb-1.5">
             <span className="flex items-center gap-1.5">
-              <EnvelopeIcon className="h-4 w-4 text-blue-600" />
+              <EnvelopeIcon className="h-4 w-4 text-brand-600" />
               Địa chỉ Email
             </span>
             <span className="text-xs font-normal text-gray-500">Tùy chọn (Gửi hóa đơn e-invoice)</span>
@@ -373,7 +373,7 @@ export default function AddCustomerPos({
             className={`w-full h-11 px-4 rounded-xl text-sm border transition focus:outline-none focus:ring-2 bg-white ${
               errors.email
                 ? "border-red-400 focus:ring-red-400 text-red-900"
-                : "border-gray-300 focus:ring-blue-500 text-gray-900"
+                : "border-gray-300 focus:ring-brand-500 text-gray-900"
             }`}
           />
           {errors.email && (
@@ -400,7 +400,7 @@ export default function AddCustomerPos({
                   onClick={() => handleChange("membershipLevel", level.key)}
                   className={`py-2 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-between ${
                     isSelected
-                      ? "bg-blue-600 text-white border-blue-600 shadow-sm ring-2 ring-blue-300"
+                      ? "bg-brand-600 text-white border-brand-600 shadow-sm ring-2 ring-brand-300"
                       : "bg-gray-50 text-gray-700 hover:bg-gray-100 border-gray-200"
                   }`}
                 >
@@ -444,7 +444,7 @@ export default function AddCustomerPos({
             onChange={(e) =>
               handleChange("loyaltyPoints", Math.max(0, parseInt(e.target.value) || 0))
             }
-            className="w-full h-11 px-4 rounded-xl text-sm font-bold border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="w-full h-11 px-4 rounded-xl text-sm font-bold border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white"
           />
           <p className="text-[11px] text-gray-500 mt-1">
             Mặc định là 0 điểm. Có thể cộng sẵn điểm thưởng chào mừng thành viên mới.
@@ -464,7 +464,7 @@ export default function AddCustomerPos({
           <button
             type="submit"
             disabled={loading || isCheckingPhone}
-            className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-bold shadow-md transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-sm font-bold shadow-md transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? (
               <>

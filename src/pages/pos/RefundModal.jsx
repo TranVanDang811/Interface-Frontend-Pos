@@ -140,19 +140,25 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
 
       <div className="fixed z-50 inset-0 flex items-center justify-center p-4" style={{ pointerEvents: "none" }}>
         <div
-          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-[520px] flex flex-col overflow-hidden"
+          className="relative bg-surface rounded-2xl shadow-pos-modal border border-border w-full max-w-[520px] flex flex-col overflow-hidden text-content-primary"
           style={{ pointerEvents: "auto", animation: "slideUp 0.22s ease" }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b">
+          <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-border bg-surface-elevated/60">
             <div>
-              <h2 className="text-[17px] font-semibold tracking-tight">Hoàn tiền theo sản phẩm</h2>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <h2 className="text-[17px] font-bold tracking-tight text-content-primary">Hoàn tiền theo sản phẩm</h2>
+              <p className="text-xs text-content-secondary mt-0.5 font-medium">
                 #{payment.transactionId}&nbsp;·&nbsp;{payment.fullName}
               </p>
             </div>
-            <button onClick={onClose} className="text-gray-400 hover:text-gray-700 text-xl leading-none mt-0.5">✕</button>
+            <button
+              onClick={onClose}
+              aria-label="Đóng cửa sổ hoàn tiền"
+              className="text-content-muted hover:text-content-primary p-1.5 rounded-lg hover:bg-surface-elevated text-lg leading-none transition"
+            >
+              ✕
+            </button>
           </div>
 
           {/* Body */}
@@ -163,7 +169,7 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
 
                 {/* Lý do */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-content-secondary mb-1.5 uppercase tracking-wide">
                     Lý do hoàn tiền <span className="text-red-500">*</span>
                   </label>
                   <textarea
@@ -175,8 +181,8 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
                       if (errors.reason) setErrors((p) => ({ ...p, reason: null }));
                     }}
                     placeholder="Khách trả lại sản phẩm lỗi..."
-                    className={`w-full border rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-black/10 transition ${
-                      errors.reason ? "border-red-400 bg-red-50" : "border-gray-200"
+                    className={`w-full border rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand-500/20 bg-surface text-content-primary placeholder:text-content-muted transition ${
+                      errors.reason ? "border-red-400 bg-red-50 dark:bg-red-950/20" : "border-border"
                     }`}
                   />
                   {errors.reason && <p className="text-xs text-red-500 mt-1">{errors.reason}</p>}
@@ -184,13 +190,13 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
 
                 {/* Danh sách items */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-content-secondary mb-2 uppercase tracking-wide">
                     Chọn sản phẩm hoàn <span className="text-red-500">*</span>
                   </label>
 
                   {itemsLoading && (
-                    <div className="flex items-center gap-2 py-4 text-sm text-gray-400">
-                      <span className="w-4 h-4 border-2 border-gray-200 border-t-gray-500 rounded-full animate-spin" />
+                    <div className="flex items-center gap-2 py-4 text-sm text-content-secondary">
+                      <span className="w-4 h-4 border-2 border-border border-t-brand-600 rounded-full animate-spin" />
                       Đang tải sản phẩm...
                     </div>
                   )}
@@ -203,7 +209,7 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
                   )}
 
                   {!itemsLoading && !itemsError && orderItems.length === 0 && (
-                    <p className="text-xs text-gray-400 py-2">Không có sản phẩm nào.</p>
+                    <p className="text-xs text-content-secondary py-2">Không có sản phẩm nào.</p>
                   )}
 
                   {!itemsLoading && !itemsError && orderItems.length > 0 && (
@@ -215,19 +221,21 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
                             key={item.productId}
                             onClick={() => toggleItem(item.productId)}
                             className={`flex items-center gap-3 border rounded-xl px-4 py-3 cursor-pointer transition select-none ${
-                              si.checked ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-300"
+                              si.checked
+                                ? "border-brand-600 bg-brand-50/70 dark:bg-brand-950/40"
+                                : "border-border hover:border-brand-300 dark:hover:border-brand-800"
                             }`}
                           >
                             <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${
-                              si.checked ? "bg-black border-black" : "border-gray-300"
+                              si.checked ? "bg-brand-600 border-brand-600" : "border-border"
                             }`}>
                               {si.checked && <span className="text-white text-[10px] font-bold">✓</span>}
                             </div>
 
                             <div className="flex-1 min-w-0">
                               {/* ✅ fix 3: dùng item.name */}
-                              <p className="text-sm font-medium truncate">{item.name}</p>
-                              <p className="text-xs text-gray-400">
+                              <p className="text-sm font-bold text-content-primary truncate">{item.name}</p>
+                              <p className="text-xs text-content-secondary font-medium">
                                 {item.quantity} x {formatVND(item.price)}
                               </p>
                             </div>
@@ -239,7 +247,7 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
                               >
                                 <button
                                   onClick={() => changeQty(item.productId, si.quantity - 1)}
-                                  className="w-6 h-6 rounded-md border text-sm hover:bg-gray-100 flex items-center justify-center"
+                                  className="w-6 h-6 rounded-md border border-border text-sm hover:bg-surface-elevated flex items-center justify-center font-bold"
                                 >−</button>
                                 <input
                                   type="number"
@@ -247,13 +255,13 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
                                   max={item.quantity}
                                   value={si.quantity}
                                   onChange={(e) => changeQty(item.productId, e.target.value)}
-                                  className="w-10 text-center border rounded-md text-sm py-0.5 focus:outline-none focus:ring-1 focus:ring-black/20"
+                                  className="w-10 text-center border border-border bg-surface text-content-primary rounded-md text-sm py-0.5 focus:outline-none focus:ring-1 focus:ring-brand-500/20"
                                 />
                                 <button
                                   onClick={() => changeQty(item.productId, si.quantity + 1)}
-                                  className="w-6 h-6 rounded-md border text-sm hover:bg-gray-100 flex items-center justify-center"
+                                  className="w-6 h-6 rounded-md border border-border text-sm hover:bg-surface-elevated flex items-center justify-center font-bold"
                                 >+</button>
-                                <span className="text-xs text-gray-400">/ {item.quantity}</span>
+                                <span className="text-xs text-content-secondary font-medium">/ {item.quantity}</span>
                               </div>
                             )}
                           </div>
@@ -289,43 +297,43 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
             {/* SUCCESS */}
             {step === "success" && (
               <div className="flex flex-col items-center px-6 py-10 gap-3">
-                <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-2xl">✓</div>
-                <p className="font-semibold text-gray-800">Hoàn tiền thành công!</p>
-                <p className="text-sm text-gray-400 text-center">Các sản phẩm đã được hoàn trả.</p>
-                <button onClick={onClose} className="mt-3 bg-black text-white text-sm px-6 py-2.5 rounded-xl hover:opacity-80 transition">Đóng</button>
+                <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-2xl text-emerald-700 dark:text-emerald-300">✓</div>
+                <p className="font-bold text-content-primary">Hoàn tiền thành công!</p>
+                <p className="text-sm text-content-secondary text-center">Các sản phẩm đã được hoàn trả.</p>
+                <button onClick={onClose} className="mt-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-xs transition">Đóng</button>
               </div>
             )}
 
             {/* ERROR */}
             {step === "error" && (
               <div className="flex flex-col items-center px-6 py-10 gap-3">
-                <div className="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center text-2xl">✕</div>
-                <p className="font-semibold text-gray-800">Hoàn tiền thất bại</p>
+                <div className="w-14 h-14 rounded-full bg-red-100 dark:bg-red-950/60 flex items-center justify-center text-2xl text-red-700 dark:text-red-300">✕</div>
+                <p className="font-bold text-content-primary">Hoàn tiền thất bại</p>
                 <p className="text-sm text-red-500 text-center">{errorMsg}</p>
-                <button onClick={() => setStep("form")} className="mt-3 bg-black text-white text-sm px-6 py-2.5 rounded-xl hover:opacity-80 transition">Thử lại</button>
+                <button onClick={() => setStep("form")} className="mt-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-xs transition">Thử lại</button>
               </div>
             )}
 
             {/* Refund history */}
             {(step === "form" || step === "confirm") && (
               <div className="px-6 pb-6">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Lịch sử hoàn tiền</p>
+                <p className="text-xs font-bold text-content-secondary uppercase tracking-wide mb-2">Lịch sử hoàn tiền</p>
                 {historyLoading ? (
-                  <p className="text-xs text-gray-400 py-2">Đang tải...</p>
+                  <p className="text-xs text-content-secondary py-2">Đang tải...</p>
                 ) : history.length === 0 ? (
-                  <p className="text-xs text-gray-400 py-2">Chưa có lần hoàn tiền nào.</p>
+                  <p className="text-xs text-content-secondary py-2">Chưa có lần hoàn tiền nào.</p>
                 ) : (
                   <div className="space-y-2">
                     {history.map((h, i) => (
-                      <div key={i} className="flex items-center justify-between text-xs bg-gray-50 border rounded-lg px-3 py-2">
+                      <div key={i} className="flex items-center justify-between text-xs bg-surface-elevated border border-border rounded-lg px-3 py-2">
                         <div>
                           {/* ✅ fix 4: đọc đúng field từ RefundRecord backend trả về */}
-                          <p className="text-gray-700 font-medium">{h.reason || "—"}</p>
-                          <p className="text-gray-400">
+                          <p className="text-content-primary font-medium">{h.reason || "—"}</p>
+                          <p className="text-content-muted">
                             {h.date ? new Date(h.date).toLocaleString("vi-VN") : "—"}
                           </p>
                         </div>
-                        <span className="text-red-500 font-semibold">-{formatVND(h.amount || 0)}</span>
+                        <span className="text-red-500 font-bold">-{formatVND(h.amount || 0)}</span>
                       </div>
                     ))}
                   </div>
@@ -336,19 +344,34 @@ const RefundModal = ({ open, payment, onClose, onSuccess }) => {
 
           {/* Footer */}
           {(step === "form" || step === "confirm") && (
-            <div className="flex gap-2 px-6 py-4 border-t bg-white">
+            <div className="flex gap-2.5 px-6 py-4 border-t border-border bg-surface shrink-0">
               {step === "form" ? (
                 <>
-                  <button onClick={onClose} className="flex-1 border rounded-xl py-2.5 text-sm hover:bg-gray-50 transition">Hủy</button>
-                  <button onClick={handleSubmit} className="flex-1 bg-black text-white rounded-xl py-2.5 text-sm hover:opacity-80 transition">Tiếp tục</button>
+                  <button
+                    onClick={onClose}
+                    className="flex-1 border border-border rounded-xl py-2.5 text-sm font-semibold text-content-primary hover:bg-surface-elevated transition"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    onClick={handleSubmit}
+                    className="flex-1 bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-2.5 text-sm font-bold shadow-xs transition"
+                  >
+                    Tiếp tục
+                  </button>
                 </>
               ) : (
                 <>
-                  <button onClick={() => setStep("form")} className="flex-1 border rounded-xl py-2.5 text-sm hover:bg-gray-50 transition">Quay lại</button>
+                  <button
+                    onClick={() => setStep("form")}
+                    className="flex-1 border border-border rounded-xl py-2.5 text-sm font-semibold text-content-primary hover:bg-surface-elevated transition"
+                  >
+                    Quay lại
+                  </button>
                   <button
                     onClick={handleConfirm}
                     disabled={refunding}
-                    className="flex-1 bg-red-500 text-white rounded-xl py-2.5 text-sm hover:bg-red-600 transition disabled:opacity-60 flex items-center justify-center gap-2"
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-white rounded-xl py-2.5 text-sm font-bold transition disabled:opacity-60 flex items-center justify-center gap-2 shadow-xs"
                   >
                     {refunding && <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />}
                     Xác nhận hoàn tiền

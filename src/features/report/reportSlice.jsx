@@ -3,7 +3,8 @@ import {
   fetchDailyReport,
   fetchMonthlyReport,
   fetchDashboardReport,
-  fetchProductReport
+  fetchProductReport,
+  fetchCacheMetrics,
 } from "./reportThunks";
 
 const initialState = {
@@ -11,6 +12,8 @@ const initialState = {
   monthly: null,
   dashboard: null,
   products: [],
+  cacheMetrics: null,
+  lastUpdated: null,
   loading: false,
   error: null,
 };
@@ -22,16 +25,8 @@ const reportSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Daily
-      .addCase(fetchDailyReport.pending, (s) => {
-        s.loading = true;
-      })
       .addCase(fetchDailyReport.fulfilled, (s, a) => {
-        s.loading = false;
         s.daily = a.payload;
-      })
-      .addCase(fetchDailyReport.rejected, (s, a) => {
-        s.loading = false;
-        s.error = a.payload;
       })
 
       // Monthly
@@ -42,14 +37,20 @@ const reportSlice = createSlice({
         s.loading = false;
         s.monthly = a.payload;
       })
+      .addCase(fetchMonthlyReport.rejected, (s, a) => {
+        s.loading = false;
+        s.error = a.payload;
+      })
 
       // Dashboard
       .addCase(fetchDashboardReport.pending, (s) => {
         s.loading = true;
+        s.error = null;
       })
       .addCase(fetchDashboardReport.fulfilled, (s, a) => {
         s.loading = false;
         s.dashboard = a.payload;
+        s.lastUpdated = new Date().toISOString();
       })
       .addCase(fetchDashboardReport.rejected, (s, a) => {
         s.loading = false;
@@ -67,6 +68,11 @@ const reportSlice = createSlice({
       .addCase(fetchProductReport.rejected, (s, a) => {
         s.loading = false;
         s.error = a.payload;
+      })
+
+      // Redis cache metrics
+      .addCase(fetchCacheMetrics.fulfilled, (s, a) => {
+        s.cacheMetrics = a.payload;
       });
   },
 });

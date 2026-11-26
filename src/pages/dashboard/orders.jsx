@@ -3,7 +3,6 @@ import {
   Card,
   CardBody,
   Typography,
-  Chip,
   Button,
 } from "@material-tailwind/react";
 import { useDispatch, useSelector } from "react-redux";
@@ -15,6 +14,13 @@ import {
 import orderAPI from "@/features/order/orderAPI";
 import Pagination from "@/utils/Pagination";
 import { formatDateTime } from "@/utils/dateFormat";
+import {
+  PageHeader,
+  StatCard,
+  StatusBadge,
+  TableSkeleton,
+  EmptyState,
+} from "@/components/common";
 import {
   MagnifyingGlassIcon,
   XMarkIcon,
@@ -30,6 +36,8 @@ import {
   ChevronUpIcon,
   ArrowTopRightOnSquareIcon,
   TicketIcon,
+  DocumentDuplicateIcon,
+  CheckIcon,
 } from "@heroicons/react/24/solid";
 
 export function Orders() {
@@ -42,12 +50,10 @@ export function Orders() {
 
   // Dynamic stats with fallback calculation from currently loaded list
   const displaySummary = useMemo(() => {
-    // If summary from backend is valid, use it
     if (summary && typeof summary === "object") {
       return summary;
     }
 
-    // Otherwise compute client-side fallback from list items
     if (Array.isArray(list) && list.length > 0) {
       let revenue = 0;
       let paid = 0;
@@ -101,6 +107,7 @@ export function Orders() {
   const [expandedOrderId, setExpandedOrderId] = useState(null);
   const [detailCache, setDetailCache] = useState({});
   const [loadingDetailId, setLoadingDetailId] = useState(null);
+  const [copiedCode, setCopiedCode] = useState(null);
 
   // Load data function
   const loadData = (pageNum = 1) => {
@@ -237,241 +244,131 @@ export function Orders() {
     }
   };
 
+  // Copy code helper
+  const handleCopyCode = (code, e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(code);
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
+
   // Format Helper for Currency
   const formatMoney = (val) => {
     return `${Number(val || 0).toLocaleString("vi-VN")} đ`;
   };
 
-  // Status Badge Helper
-  const renderStatusBadge = (st) => {
-    switch (st) {
-      case "PAID":
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Đã thanh toán
-          </span>
-        );
-      case "PENDING":
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            Chờ thanh toán
-          </span>
-        );
-      case "HOLD":
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-orange-100 text-orange-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-            Tạm giữ
-          </span>
-        );
-      case "CANCELED":
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-red-100 text-red-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-            Đã hủy
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-gray-100 text-gray-700">
-            {st || "Không rõ"}
-          </span>
-        );
-    }
-  };
-
   return (
-    <div className="mt-8 mb-8 flex flex-col gap-6">
-      {/* ===== HEADER & TITLE ===== */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-blue-gray-100">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-blue-500/10 rounded-xl text-blue-600">
-              <ClipboardDocumentListIcon className="w-7 h-7" />
-            </div>
-            <div>
-              <Typography variant="h5" color="blue-gray" className="font-bold">
-                Lịch Sử Đơn Hàng (Orders History)
-              </Typography>
-              <Typography variant="small" className="text-gray-500 font-normal mt-0.5">
-                Quản lý danh sách đơn hàng bán lẻ, giỏ hàng sản phẩm, voucher giảm giá và trạng thái xử lý đơn
-              </Typography>
-            </div>
+    <div className="mt-4 mb-8 flex flex-col gap-6">
+      {/* ===== HEADER ===== */}
+      <PageHeader
+        icon={ClipboardDocumentListIcon}
+        title="Lịch Sử Đơn Hàng"
+        subtitle="Quản lý danh sách đơn hàng bán lẻ, giỏ hàng sản phẩm, voucher giảm giá và trạng thái xử lý"
+        breadcrumbs={[
+          { label: "Bán hàng", path: "/dashboard/pos" },
+          { label: "Lịch sử đơn hàng" },
+        ]}
+        action={
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outlined"
+              className="flex items-center gap-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 normal-case text-xs font-semibold rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+              onClick={() => loadData(page)}
+            >
+              <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              Làm mới
+            </Button>
+            <Button
+              size="sm"
+              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white normal-case text-xs font-semibold rounded-xl px-4 py-2.5 shadow-sm transition"
+              onClick={() => navigate("/dashboard/pos")}
+            >
+              <ShoppingBagIcon className="w-4 h-4" />
+              Tạo đơn POS
+            </Button>
           </div>
-        </div>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outlined"
-            color="blue-gray"
-            className="flex items-center gap-2 bg-white normal-case text-xs font-semibold"
-            onClick={() => loadData(page + 1)}
-          >
-            <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            Làm mới
-          </Button>
-        </div>
-      </div>
+      {/* ===== 4 THẺ KPI TỔNG QUAN ===== */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <StatCard
+          title="Tổng Số Đơn Hàng"
+          value={displaySummary?.totalOrders?.toLocaleString() ?? "0"}
+          subtitle="Đơn hàng ghi nhận trong hệ thống"
+          icon={ShoppingBagIcon}
+          iconColor="brand"
+        />
 
-      {/* ===== 4 THẺ KPI TỔNG QUAN ĐƠN HÀNG ===== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Card 1: Tổng số đơn */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              Tổng Số Đơn Hàng
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <ShoppingBagIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography variant="h4" className="font-bold text-blue-gray-900">
-              {displaySummary?.totalOrders ?? 0}
-            </Typography>
-            <Typography variant="small" className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-              Đơn hàng ghi nhận trong hệ thống
-            </Typography>
-          </div>
-        </Card>
+        <StatCard
+          title="Đã Thanh Toán (PAID)"
+          value={`${displaySummary?.paidOrders?.toLocaleString() ?? 0} đơn`}
+          subtitle={`Doanh số: ${formatMoney(displaySummary?.totalRevenue)}`}
+          icon={CheckCircleIcon}
+          iconColor="emerald"
+        />
 
-        {/* Card 2: Đã thanh toán & Doanh số */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              Đã Thanh Toán (PAID)
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <CheckCircleIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography variant="h4" className="font-bold text-emerald-800">
-              {displaySummary?.paidOrders ?? 0}{" "}
-              <span className="text-xs font-normal text-gray-500">đơn</span>
-            </Typography>
-            <Typography variant="small" className="text-xs text-emerald-700 font-semibold mt-1">
-              Doanh số: {formatMoney(displaySummary?.totalRevenue)}
-            </Typography>
-          </div>
-        </Card>
+        <StatCard
+          title="Chờ & Tạm Giữ"
+          value={`${((displaySummary?.pendingOrders || 0) + (displaySummary?.holdOrders || 0)).toLocaleString()} đơn`}
+          subtitle={`Chờ: ${displaySummary?.pendingOrders || 0} • Giữ: ${displaySummary?.holdOrders || 0}`}
+          icon={ClockIcon}
+          iconColor="amber"
+        />
 
-        {/* Card 3: Đang chờ & Tạm giữ */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              Chờ Thanh Toán & Tạm Giữ
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <ClockIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography variant="h4" className="font-bold text-amber-900">
-              {(displaySummary?.pendingOrders || 0) + (displaySummary?.holdOrders || 0)}{" "}
-              <span className="text-xs font-normal text-gray-500">đơn</span>
-            </Typography>
-            <Typography variant="small" className="text-xs text-gray-500 mt-1 flex items-center gap-2">
-              <span>Chờ: <b>{displaySummary?.pendingOrders || 0}</b></span>
-              <span>•</span>
-              <span>Giữ: <b>{displaySummary?.holdOrders || 0}</b></span>
-            </Typography>
-          </div>
-        </Card>
-
-        {/* Card 4: Đã hủy */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              Đơn Đã Hủy (CANCELED)
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
-              <XCircleIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography variant="h4" className="font-bold text-red-800">
-              {displaySummary?.canceledOrders ?? 0}{" "}
-              <span className="text-xs font-normal text-gray-500">đơn</span>
-            </Typography>
-            <Typography variant="small" className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-red-500"></span>
-              Đơn hủy bỏ hoặc không thanh toán
-            </Typography>
-          </div>
-        </Card>
+        <StatCard
+          title="Đơn Đã Hủy (CANCELED)"
+          value={`${displaySummary?.canceledOrders?.toLocaleString() ?? 0} đơn`}
+          subtitle="Đơn hủy bỏ hoặc không thanh toán"
+          icon={XCircleIcon}
+          iconColor="rose"
+        />
       </div>
 
       {/* ===== BỘ LỌC & TÌM KIẾM NÂNG CAO ===== */}
-      <Card className="border border-blue-gray-100 shadow-sm p-5">
+      <Card className="border border-border bg-surface shadow-pos-card p-4 sm:p-5 rounded-2xl">
         <form onSubmit={handleSearchSubmit} className="flex flex-col gap-4">
-          {/* Hàng 1: Quick date presets */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-gray-50 pb-3">
+          {/* Quick date presets & row counter */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex items-center gap-2">
-              <CalendarDaysIcon className="w-5 h-5 text-gray-400" />
-              <span className="text-xs font-semibold text-gray-600">Mốc thời gian:</span>
-              <div className="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50">
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("all")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "all"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  Tất cả
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("today")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "today"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  Hôm nay
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("week")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "week"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  7 ngày qua
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("month")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "month"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  Tháng này
-                </button>
+              <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
+              <span className="text-xs font-semibold text-content-secondary">
+                Mốc thời gian:
+              </span>
+              <div className="inline-flex rounded-xl border border-border p-0.5 bg-canvas-subtle">
+                {[
+                  { id: "all", label: "Tất cả" },
+                  { id: "today", label: "Hôm nay" },
+                  { id: "week", label: "7 ngày qua" },
+                  { id: "month", label: "Tháng này" },
+                ].map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleDatePreset(preset.id)}
+                    className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                      datePreset === preset.id
+                        ? "bg-surface text-brand-600 dark:text-accent-400 shadow-xs font-semibold"
+                        : "text-content-secondary hover:text-content-primary"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="text-xs text-gray-500">
-              Hiển thị <span className="font-semibold text-gray-800">{list?.length || 0}</span> đơn hàng trên trang này
+            <div className="text-xs text-content-secondary">
+              Hiển thị <span className="font-semibold text-content-primary">{list?.length || 0}</span> đơn hàng trên trang này
             </div>
           </div>
 
-          {/* Hàng 2: Form inputs */}
+          {/* Form inputs */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             {/* Search Input (5 cols) */}
             <div className="md:col-span-5 relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-content-muted">
                 <MagnifyingGlassIcon className="w-4 h-4" />
               </div>
               <input
@@ -479,13 +376,13 @@ export function Orders() {
                 placeholder="Tìm Mã Đơn (ORD-...), Mã ID, Voucher..."
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-8 py-2.5 text-xs bg-canvas dark:bg-surface-elevated border border-border rounded-xl text-content-primary placeholder:text-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
               />
               {keyword && (
                 <button
                   type="button"
                   onClick={() => setKeyword("")}
-                  className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
+                  className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-content-muted hover:text-content-primary"
                 >
                   <XMarkIcon className="w-4 h-4" />
                 </button>
@@ -497,7 +394,7 @@ export function Orders() {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2.5 text-xs bg-canvas dark:bg-surface-elevated border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
               >
                 <option value="">-- Tất cả trạng thái --</option>
                 <option value="PAID">Đã thanh toán (PAID)</option>
@@ -516,7 +413,7 @@ export function Orders() {
                   setFromDate(e.target.value);
                   setDatePreset("custom");
                 }}
-                className="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-2.5 py-2.5 text-xs bg-canvas dark:bg-surface-elevated border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                 title="Từ ngày"
               />
             </div>
@@ -530,20 +427,20 @@ export function Orders() {
                   setToDate(e.target.value);
                   setDatePreset("custom");
                 }}
-                className="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-2.5 py-2.5 text-xs bg-canvas dark:bg-surface-elevated border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                 title="Đến ngày"
               />
             </div>
           </div>
 
-          {/* Hàng 3: Action Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-1">
+          {/* Action Buttons */}
+          <div className="flex items-center justify-end gap-2 pt-1 border-t border-border">
             <Button
               type="button"
               size="sm"
               variant="text"
               color="gray"
-              className="normal-case text-xs font-semibold"
+              className="normal-case text-xs font-semibold text-content-secondary hover:bg-canvas-subtle rounded-xl"
               onClick={handleResetFilters}
             >
               Đặt lại bộ lọc
@@ -551,8 +448,7 @@ export function Orders() {
             <Button
               type="submit"
               size="sm"
-              color="blue"
-              className="flex items-center gap-1.5 normal-case text-xs font-semibold shadow-sm px-4"
+              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white normal-case text-xs font-semibold shadow-xs px-4 py-2 rounded-xl transition"
             >
               <FunnelIcon className="w-3.5 h-3.5" />
               Áp dụng lọc
@@ -562,43 +458,37 @@ export function Orders() {
       </Card>
 
       {/* ===== BẢNG DỮ LIỆU ĐƠN HÀNG ===== */}
-      <Card className="border border-blue-gray-100 shadow-sm overflow-hidden">
-        <CardBody className="px-0 pt-0 pb-2">
+      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+        <CardBody className="p-0">
           {loading ? (
-            <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
-              <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-              <Typography className="text-sm font-medium text-gray-500">
-                Đang tải dữ liệu đơn hàng...
-              </Typography>
-            </div>
+            <TableSkeleton rows={8} cols={8} />
           ) : !list || list.length === 0 ? (
-            <div className="p-12 text-center flex flex-col items-center justify-center gap-2">
-              <ShoppingBagIcon className="w-12 h-12 text-gray-300" />
-              <Typography variant="h6" color="blue-gray" className="font-semibold">
-                Không tìm thấy đơn hàng nào
-              </Typography>
-              <Typography variant="small" className="text-gray-500 max-w-sm">
-                Hãy thử thay đổi từ khóa tìm kiếm, trạng thái đơn hoặc khoảng ngày lọc.
-              </Typography>
-              <Button
-                size="sm"
-                variant="outlined"
-                color="blue"
-                className="mt-3 normal-case text-xs"
-                onClick={handleResetFilters}
-              >
-                Xóa bộ lọc
-              </Button>
+            <div className="p-12">
+              <EmptyState
+                icon={ShoppingBagIcon}
+                title="Không tìm thấy đơn hàng nào"
+                description="Hãy thử thay đổi từ khóa tìm kiếm, trạng thái đơn hoặc khoảng ngày lọc để xem kết quả."
+                action={
+                  <Button
+                    size="sm"
+                    variant="outlined"
+                    className="border-border text-content-primary normal-case text-xs font-semibold rounded-xl"
+                    onClick={handleResetFilters}
+                  >
+                    Xóa bộ lọc
+                  </Button>
+                }
+              />
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] table-auto text-left">
+                <table className="w-full min-w-[950px] table-auto text-left">
                   <thead>
-                    <tr className="bg-gray-50/80 border-b border-blue-gray-100">
+                    <tr className="bg-canvas-subtle/80 border-b border-border">
                       {[
                         "Mã Đơn Hàng",
-                        "Mã Hệ Thống (ID)",
+                        "Mã Hệ Thống",
                         "Tổng Tiền Hàng",
                         "Voucher / Giảm Giá",
                         "Tổng Thực Trả",
@@ -608,20 +498,15 @@ export function Orders() {
                       ].map((el) => (
                         <th
                           key={el}
-                          className="py-3 px-5 text-left border-b border-blue-gray-50"
+                          className="py-3.5 px-5 text-[11px] font-bold uppercase text-content-secondary tracking-wider"
                         >
-                          <Typography
-                            variant="small"
-                            className="text-[11px] font-bold uppercase text-blue-gray-500 tracking-wider"
-                          >
-                            {el}
-                          </Typography>
+                          {el}
                         </th>
                       ))}
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-blue-gray-50">
+                  <tbody className="divide-y divide-border">
                     {list.map((order) => {
                       const isExpanded = expandedOrderId === order.id;
                       const details = detailCache[order.id] || order.orderDetails || [];
@@ -630,84 +515,98 @@ export function Orders() {
                         <React.Fragment key={order.id}>
                           {/* ORDER ROW */}
                           <tr
-                            className={`hover:bg-blue-50/30 transition-colors ${
-                              isExpanded ? "bg-blue-50/20" : ""
+                            className={`hover:bg-brand-50/30 dark:hover:bg-surface-elevated transition-colors ${
+                              isExpanded ? "bg-brand-50/20 dark:bg-brand-950/20" : ""
                             }`}
                           >
                             {/* Mã Đơn Hàng */}
-                            <td className="py-3 px-5">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleExpand(order)}
-                                className="font-mono text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1.5"
-                                title="Bấm để xem sản phẩm trong đơn"
-                              >
-                                {order.orderCode}
-                                {isExpanded ? (
-                                  <ChevronUpIcon className="w-3.5 h-3.5 text-blue-500" />
-                                ) : (
-                                  <ChevronDownIcon className="w-3.5 h-3.5 text-gray-400" />
-                                )}
-                              </button>
+                            <td className="py-3.5 px-5">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleExpand(order)}
+                                  className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1.5"
+                                  title="Bấm để xem sản phẩm trong đơn"
+                                >
+                                  {order.orderCode}
+                                  {isExpanded ? (
+                                    <ChevronUpIcon className="w-3.5 h-3.5 text-brand-500" />
+                                  ) : (
+                                    <ChevronDownIcon className="w-3.5 h-3.5 text-content-muted" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleCopyCode(order.orderCode, e)}
+                                  className="text-content-muted hover:text-content-primary transition p-0.5 rounded"
+                                  title="Sao chép mã đơn"
+                                >
+                                  {copiedCode === order.orderCode ? (
+                                    <CheckIcon className="w-3.5 h-3.5 text-emerald-500" />
+                                  ) : (
+                                    <DocumentDuplicateIcon className="w-3.5 h-3.5" />
+                                  )}
+                                </button>
+                              </div>
                             </td>
 
                             {/* Mã ID */}
-                            <td className="py-3 px-5">
-                              <span className="font-mono text-[11px] text-gray-500">
-                                {order.id}
+                            <td className="py-3.5 px-5">
+                              <span className="font-mono text-[11px] text-content-muted">
+                                #{order.id}
                               </span>
                             </td>
 
                             {/* Tổng Tiền Hàng */}
-                            <td className="py-3 px-5">
-                              <Typography className="text-xs font-medium text-gray-800">
+                            <td className="py-3.5 px-5">
+                              <Typography className="text-xs font-semibold text-content-primary">
                                 {formatMoney(order.totalPrice)}
                               </Typography>
                             </td>
 
                             {/* Voucher / Giảm giá */}
-                            <td className="py-3 px-5">
+                            <td className="py-3.5 px-5">
                               {order.discountCode || order.discountAmount > 0 ? (
-                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-red-50 text-red-700 border border-red-200">
-                                  <TicketIcon className="w-3 h-3 text-red-500" />
+                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40">
+                                  <TicketIcon className="w-3 h-3 text-rose-500" />
                                   <span>{order.discountCode || "Voucher"}</span>
                                   <span>(-{formatMoney(order.discountAmount)})</span>
                                 </div>
                               ) : (
-                                <span className="text-xs text-gray-400">—</span>
+                                <span className="text-xs text-content-muted">—</span>
                               )}
                             </td>
 
                             {/* Tổng Thực Trả */}
-                            <td className="py-3 px-5">
-                              <Typography className="text-xs font-bold text-emerald-700">
+                            <td className="py-3.5 px-5">
+                              <Typography className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                                 {formatMoney(order.finalAmount)}
                               </Typography>
                             </td>
 
                             {/* Trạng Thái */}
-                            <td className="py-3 px-5">
-                              {renderStatusBadge(order.status)}
+                            <td className="py-3.5 px-5">
+                              <StatusBadge status={order.status} />
                             </td>
 
                             {/* Thời Gian Tạo */}
-                            <td className="py-3 px-5">
-                              <Typography className="text-xs text-gray-600">
+                            <td className="py-3.5 px-5">
+                              <Typography className="text-xs text-content-secondary">
                                 {formatDateTime(order.createdAt)}
                               </Typography>
                             </td>
 
                             {/* Thao Tác */}
-                            <td className="py-3 px-5">
+                            <td className="py-3.5 px-5">
                               <div className="flex items-center gap-1.5">
                                 {/* Xem nhanh accordion */}
                                 <button
                                   type="button"
                                   onClick={() => handleToggleExpand(order)}
-                                  className={`p-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 ${
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 ${
                                     isExpanded
-                                      ? "bg-blue-100 text-blue-700"
-                                      : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
+                                      ? "bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300"
+                                      : "text-content-secondary hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/30"
                                   }`}
                                   title="Xem nhanh giỏ hàng"
                                 >
@@ -718,7 +617,7 @@ export function Orders() {
                                 <button
                                   type="button"
                                   onClick={() => navigate(`/dashboard/orders/${order.id}`)}
-                                  className="p-1.5 text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                                  className="p-1.5 text-slate-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/30 rounded-lg transition-colors"
                                   title="Xem trang chi tiết đơn hàng đầy đủ"
                                 >
                                   <ArrowTopRightOnSquareIcon className="w-4 h-4" />
@@ -730,19 +629,19 @@ export function Orders() {
                           {/* ACCORDION ORDER DETAIL ROW */}
                           {isExpanded && (
                             <tr>
-                              <td colSpan="8" className="bg-blue-50/30 p-4 border-b border-blue-gray-100">
-                                <div className="bg-white rounded-xl p-4 border border-blue-gray-100 shadow-xs">
-                                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
+                              <td colSpan="8" className="bg-canvas-subtle/40 p-4 border-b border-border">
+                                <div className="bg-surface rounded-xl p-4 border border-border shadow-xs">
+                                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                                     <div className="flex items-center gap-2">
-                                      <ShoppingBagIcon className="w-4 h-4 text-blue-600" />
-                                      <span className="text-xs font-bold text-gray-800">
+                                      <ShoppingBagIcon className="w-4 h-4 text-brand-600 dark:text-accent-400" />
+                                      <span className="text-xs font-bold text-content-primary">
                                         Giỏ hàng sản phẩm - {order.orderCode}
                                       </span>
                                     </div>
                                     <button
                                       type="button"
                                       onClick={() => navigate(`/dashboard/orders/${order.id}`)}
-                                      className="text-xs text-blue-600 hover:underline font-semibold flex items-center gap-1"
+                                      className="text-xs text-brand-600 dark:text-accent-400 hover:underline font-semibold flex items-center gap-1"
                                     >
                                       Xem chi tiết đầy đủ
                                       <ArrowTopRightOnSquareIcon className="w-3 h-3" />
@@ -750,43 +649,45 @@ export function Orders() {
                                   </div>
 
                                   {loadingDetailId === order.id ? (
-                                    <div className="p-4 text-center text-xs text-gray-500">
+                                    <div className="p-4 text-center text-xs text-content-secondary flex items-center justify-center gap-2">
+                                      <ArrowPathIcon className="w-3.5 h-3.5 animate-spin text-brand-600" />
                                       Đang tải chi tiết mặt hàng...
                                     </div>
                                   ) : details.length === 0 ? (
-                                    <div className="p-4 text-center text-xs text-gray-400 italic">
+                                    <div className="p-4 text-center text-xs text-content-muted italic">
                                       Không có sản phẩm nào trong đơn hàng này
                                     </div>
                                   ) : (
-                                    <table className="w-full text-xs">
+                                    <div className="overflow-x-auto">
+                                      <table className="w-full text-xs min-w-[520px]">
                                       <thead>
-                                        <tr className="border-b border-gray-100 text-gray-400 font-semibold text-[11px]">
-                                          <th className="text-left py-2">Mã Sản Phẩm</th>
-                                          <th className="text-left py-2">Tên Sản Phẩm</th>
-                                          <th className="text-right py-2">Đơn Giá</th>
-                                          <th className="text-center py-2">Số Lượng</th>
-                                          <th className="text-right py-2">Thành Tiền</th>
+                                        <tr className="border-b border-border text-content-secondary font-semibold text-[11px]">
+                                          <th className="text-left py-2 font-bold uppercase">Mã SP</th>
+                                          <th className="text-left py-2 font-bold uppercase">Tên Sản Phẩm</th>
+                                          <th className="text-right py-2 font-bold uppercase">Đơn Giá</th>
+                                          <th className="text-center py-2 font-bold uppercase">Số Lượng</th>
+                                          <th className="text-right py-2 font-bold uppercase">Thành Tiền</th>
                                         </tr>
                                       </thead>
 
-                                      <tbody className="divide-y divide-gray-50">
+                                      <tbody className="divide-y divide-border">
                                         {details.map((item, idx) => (
                                           <tr key={item.id || idx}>
-                                            <td className="py-2 font-mono text-gray-600">
+                                            <td className="py-2.5 font-mono text-content-secondary">
                                               {item.productCode || item.productId || "—"}
                                             </td>
-                                            <td className="py-2 font-semibold text-gray-800">
+                                            <td className="py-2.5 font-semibold text-content-primary">
                                               {item.name}
                                             </td>
-                                            <td className="py-2 text-right text-gray-600">
+                                            <td className="py-2.5 text-right text-content-secondary font-mono">
                                               {formatMoney(item.price)}
                                             </td>
-                                            <td className="py-2 text-center">
-                                              <span className="inline-flex px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[11px]">
+                                            <td className="py-2.5 text-center">
+                                              <span className="inline-flex px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-accent-400 font-bold text-[11px]">
                                                 {item.quantity}
                                               </span>
                                             </td>
-                                            <td className="py-2 text-right font-bold text-gray-900">
+                                            <td className="py-2.5 text-right font-bold text-content-primary font-mono">
                                               {formatMoney(item.totalPrice || item.price * item.quantity)}
                                             </td>
                                           </tr>
@@ -794,19 +695,20 @@ export function Orders() {
                                       </tbody>
 
                                       <tfoot>
-                                        <tr className="border-t border-gray-200 font-semibold text-gray-700">
-                                          <td colSpan="3" className="py-2 text-right">
+                                        <tr className="border-t border-border font-semibold text-content-secondary">
+                                          <td colSpan="3" className="py-2.5 text-right">
                                             Tổng tiền hàng:
                                           </td>
-                                          <td className="py-2 text-center font-bold text-blue-600">
+                                          <td className="py-2.5 text-center font-bold text-brand-600 dark:text-accent-400">
                                             {details.reduce((sum, it) => sum + (it.quantity || 0), 0)} món
                                           </td>
-                                          <td className="py-2 text-right font-bold text-emerald-700">
+                                          <td className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                                             {formatMoney(order.totalPrice)}
                                           </td>
                                         </tr>
                                       </tfoot>
                                     </table>
+                                    </div>
                                   )}
                                 </div>
                               </td>
@@ -820,7 +722,7 @@ export function Orders() {
               </div>
 
               {/* Phân trang */}
-              <div className="border-t border-blue-gray-50 py-3">
+              <div className="border-t border-border p-4">
                 <Pagination
                   page={page}
                   totalPages={totalPages}

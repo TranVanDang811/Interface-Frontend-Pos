@@ -7,7 +7,7 @@ export const fetchDailyReport = createAsyncThunk(
   async (date, { rejectWithValue }) => {
     try {
       const res = await reportAPI.getDailyReport(date);
-      return res.result || res;
+      return res?.result !== undefined ? res.result : res;
     } catch (e) {
       return rejectWithValue(e.response?.data || e.message);
     }
@@ -20,7 +20,7 @@ export const fetchMonthlyReport = createAsyncThunk(
   async (month, { rejectWithValue }) => {
     try {
       const res = await reportAPI.getMonthlyReport(month);
-      return res.result || res;
+      return res?.result !== undefined ? res.result : res;
     } catch (e) {
       return rejectWithValue(e.response?.data || e.message);
     }
@@ -33,7 +33,7 @@ export const fetchDashboardReport = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await reportAPI.getDashboardReport();
-      return res.result || res;
+      return res?.result !== undefined ? res.result : res;
     } catch (e) {
       return rejectWithValue(e.response?.data || e.message);
     }
@@ -45,7 +45,19 @@ export const fetchProductReport = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     try {
       const res = await reportAPI.getProductReport(params);
-      return res.result || res;
+      return res?.result !== undefined ? res.result : res;
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);
+
+export const fetchCacheMetrics = createAsyncThunk(
+  "report/cacheMetrics",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await reportAPI.getCacheMetrics();
+      return res?.result !== undefined ? res.result : res;
     } catch (e) {
       return rejectWithValue(e.response?.data || e.message);
     }

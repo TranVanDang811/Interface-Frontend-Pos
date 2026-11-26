@@ -45,18 +45,14 @@ export function OrderDetail() {
 
   return (
     <div className="mt-8 mb-8 flex flex-col gap-6">
-      <Card className="border border-blue-gray-100 shadow-sm">
-        <CardHeader
-          variant="gradient"
-          color="gray"
-          className="mb-6 p-6 flex items-center justify-between"
-        >
+      <Card className="border border-border shadow-sm bg-surface">
+        <div className="mb-6 p-6 rounded-2xl bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-800 text-white flex items-center justify-between shadow-md">
           <div>
             <Typography variant="h6" color="white" className="font-bold flex items-center gap-2">
-              <ShoppingBagIcon className="w-5 h-5 text-gray-300" />
+              <ShoppingBagIcon className="w-5 h-5 text-accent-300" />
               Chi Tiết Đơn Hàng: {orderDetail?.orderCode || id}
             </Typography>
-            <Typography variant="small" className="text-gray-300 font-mono text-xs mt-0.5">
+            <Typography variant="small" className="text-brand-100 font-mono text-xs mt-0.5">
               ID Hệ thống: {id}
             </Typography>
           </div>
@@ -71,22 +67,22 @@ export function OrderDetail() {
             <ArrowLeftIcon className="h-4 w-4" />
             Quay lại
           </Button>
-        </CardHeader>
+        </div>
 
         <CardBody className="px-0 pt-0 pb-6">
           {/* Order Info Cards */}
-          <div className="p-6 border-b border-blue-gray-100 bg-gray-50/50">
+          <div className="p-6 border-b border-border bg-surface-elevated">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {/* Khách hàng */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
                   Khách Hàng
                 </Typography>
-                <Typography className="font-bold text-gray-900 mt-1 text-sm">
+                <Typography className="font-bold text-content-primary mt-1 text-sm">
                   {payment?.fullName || "Khách vãng lai"}
                 </Typography>
                 {payment?.userPhone && (
-                  <Typography className="text-xs font-mono text-gray-500">
+                  <Typography className="text-xs font-mono text-content-muted">
                     SĐT: {payment.userPhone}
                   </Typography>
                 )}
@@ -94,7 +90,7 @@ export function OrderDetail() {
 
               {/* Trạng thái đơn */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
                   Trạng Thái Đơn
                 </Typography>
                 <div className="mt-1">
@@ -104,20 +100,20 @@ export function OrderDetail() {
 
               {/* Thời gian tạo */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
                   Thời Gian Tạo
                 </Typography>
-                <Typography className="font-semibold text-gray-900 mt-1 text-sm">
+                <Typography className="font-semibold text-content-primary mt-1 text-sm">
                   {formatDateTime(payment?.paymentDate || orderDetail?.createdAt)}
                 </Typography>
               </div>
 
               {/* Tổng tiền hàng */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
                   Tổng Tiền Hàng
                 </Typography>
-                <Typography className="font-bold text-gray-900 mt-1 text-sm">
+                <Typography className="font-bold text-content-primary mt-1 text-sm">
                   {(orderDetail?.totalPrice || 0).toLocaleString("vi-VN")} đ
                 </Typography>
               </div>
@@ -142,7 +138,7 @@ export function OrderDetail() {
                 <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Giảm Từ Điểm Tích Lũy
                 </Typography>
-                <Typography className="font-bold text-blue-600 mt-1 text-sm">
+                <Typography className="font-bold text-brand-600 mt-1 text-sm">
                   {payment?.pointDiscount > 0
                     ? `-${(payment.pointDiscount).toLocaleString("vi-VN")} đ`
                     : "0 đ"}
@@ -174,7 +170,7 @@ export function OrderDetail() {
           {/* Table Sản phẩm trong đơn */}
           {loading ? (
             <div className="p-10 text-center flex flex-col items-center justify-center gap-2">
-              <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
               <Typography className="text-sm font-medium text-gray-500">
                 Đang tải chi tiết giỏ hàng...
               </Typography>
@@ -187,7 +183,7 @@ export function OrderDetail() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] table-auto">
                 <thead>
-                  <tr className="bg-gray-50/70 border-b border-blue-gray-100">
+                  <tr className="bg-canvas-subtle/80 border-b border-border">
                     {[
                       "Mã Sản Phẩm",
                       "Tên Sản Phẩm",
@@ -197,11 +193,11 @@ export function OrderDetail() {
                     ].map((el) => (
                       <th
                         key={el}
-                        className="border-b border-blue-gray-50 py-3 px-5 text-left"
+                        className="py-3 px-5 text-left"
                       >
                         <Typography
                           variant="small"
-                          className="text-[11px] font-bold uppercase text-blue-gray-500 tracking-wider"
+                          className="text-[11px] font-bold uppercase text-content-secondary tracking-wider"
                         >
                           {el}
                         </Typography>
@@ -210,19 +206,19 @@ export function OrderDetail() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-blue-gray-50">
+                <tbody className="divide-y divide-border">
                   {orderDetail.orderDetails.map((detail) => (
-                    <tr key={detail.id || detail.productId} className="hover:bg-blue-50/20">
+                    <tr key={detail.id || detail.productId} className="hover:bg-brand-50/40">
                       {/* Mã SP */}
                       <td className="py-3 px-5">
-                        <span className="font-mono text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs font-semibold text-content-primary bg-surface-elevated px-2 py-0.5 rounded border border-border">
                           {detail.productCode || detail.productId || "—"}
                         </span>
                       </td>
 
                       {/* Tên SP */}
                       <td className="py-3 px-5">
-                        <Typography className="text-xs font-bold text-gray-900">
+                        <Typography className="text-xs font-bold text-content-primary">
                           {detail.name}
                         </Typography>
                       </td>
@@ -236,7 +232,7 @@ export function OrderDetail() {
 
                       {/* Số Lượng */}
                       <td className="py-3 px-5">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700">
                           {detail.quantity}
                         </span>
                       </td>

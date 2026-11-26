@@ -78,7 +78,7 @@ export default function UserDetail() {
   if (loading || !selectedUser) {
     return (
       <div className="p-16 text-center text-gray-500 flex flex-col items-center gap-3">
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-4 border-brand-500 border-t-transparent"></div>
         <Typography variant="h6">Đang tải thông tin người dùng...</Typography>
       </div>
     );
@@ -91,7 +91,7 @@ export default function UserDetail() {
       case "CASH":
         return <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Tiền mặt</span>;
       case "CREDIT_CARD":
-        return <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Thẻ</span>;
+        return <span className="text-xs font-semibold px-2 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">Thẻ</span>;
       case "MOMO":
         return <span className="text-xs font-semibold px-2 py-0.5 rounded bg-pink-50 text-pink-700 border border-pink-200">MoMo</span>;
       case "BANK_TRANSFER":
@@ -141,7 +141,7 @@ export default function UserDetail() {
                       : r.name === "MANAGE"
                       ? "bg-purple-100 text-purple-800 border border-purple-200"
                       : r.name === "EMPLOYEE"
-                      ? "bg-blue-100 text-blue-800 border border-blue-200"
+                      ? "bg-brand-100 text-brand-800 border border-brand-200"
                       : "bg-teal-100 text-teal-800 border border-teal-200"
                   }`}
                 >
@@ -156,19 +156,19 @@ export default function UserDetail() {
             <div className="mt-6 space-y-6">
               {/* THẺ TÓM TẮT CHI TIÊU & HOẠT ĐỘNG */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-blue-50/60 border border-blue-100 p-4 rounded-xl flex items-center justify-between">
+                <div className="bg-brand-50/60 border border-brand-100 p-4 rounded-xl flex items-center justify-between">
                   <div>
-                    <Typography variant="small" className="text-xs text-blue-700 font-semibold uppercase">
+                    <Typography variant="small" className="text-xs text-brand-700 font-semibold uppercase">
                       Tổng Đơn Đã Mua
                     </Typography>
-                    <Typography variant="h4" className="font-bold text-blue-900 mt-1">
+                    <Typography variant="h4" className="font-bold text-brand-900 mt-1">
                       {customerStats?.totalOrders ?? 0}
                     </Typography>
-                    <Typography variant="small" className="text-[11px] text-blue-600 mt-0.5">
+                    <Typography variant="small" className="text-[11px] text-brand-600 mt-0.5">
                       Đơn hàng hoàn tất
                     </Typography>
                   </div>
-                  <div className="p-3 bg-blue-500 text-white rounded-xl shadow-sm">
+                  <div className="p-3 bg-brand-600 text-white rounded-xl shadow-sm">
                     <ShoppingBagIcon className="h-6 w-6" />
                   </div>
                 </div>
@@ -239,9 +239,8 @@ export default function UserDetail() {
                   <Button
                     size="sm"
                     variant="text"
-                    color="blue"
                     onClick={() => loadCustomerPayments(historyPage)}
-                    className="text-xs"
+                    className="text-xs text-brand-600 hover:text-brand-700"
                   >
                     Làm mới
                   </Button>
@@ -253,29 +252,30 @@ export default function UserDetail() {
                       <Typography variant="small">Đang tải lịch sử giao dịch...</Typography>
                     </div>
                   ) : customerPayments.length === 0 ? (
-                    <div className="p-10 text-center text-gray-400">
-                      <ShoppingBagIcon className="h-10 w-10 mx-auto text-gray-300 mb-2" />
-                      <Typography variant="small" className="font-medium">
+                    <div className="p-10 text-center text-content-secondary">
+                      <ShoppingBagIcon className="h-10 w-10 mx-auto text-content-muted mb-2 opacity-60" />
+                      <Typography variant="small" className="font-medium text-content-secondary">
                         Khách hàng này chưa phát sinh đơn hàng nào
                       </Typography>
                     </div>
                   ) : (
-                    <table className="w-full text-left text-xs min-w-[700px]">
-                      <thead className="bg-gray-50/70 border-b border-gray-100">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs min-w-[700px]">
+                      <thead className="bg-canvas-subtle/80 border-b border-border">
                         <tr>
-                          <th className="py-3 px-4 font-bold text-gray-600 uppercase">Mã đơn / Mã GD</th>
-                          <th className="py-3 px-4 font-bold text-gray-600 uppercase">Thời gian</th>
-                          <th className="py-3 px-4 font-bold text-gray-600 uppercase">Phương thức</th>
-                          <th className="py-3 px-4 font-bold text-gray-600 uppercase text-right">Tổng tiền</th>
-                          <th className="py-3 px-4 font-bold text-gray-600 uppercase text-center">Điểm tích / Dùng</th>
-                          <th className="py-3 px-4 font-bold text-gray-600 uppercase text-center">Trạng thái</th>
-                          <th className="py-3 px-4 font-bold text-gray-600 uppercase text-center">Chi tiết</th>
+                          <th className="py-3 px-4 font-bold text-content-secondary uppercase text-[11px]">Mã đơn / Mã GD</th>
+                          <th className="py-3 px-4 font-bold text-content-secondary uppercase text-[11px]">Thời gian</th>
+                          <th className="py-3 px-4 font-bold text-content-secondary uppercase text-[11px]">Phương thức</th>
+                          <th className="py-3 px-4 font-bold text-content-secondary uppercase text-[11px] text-right">Tổng tiền</th>
+                          <th className="py-3 px-4 font-bold text-content-secondary uppercase text-[11px] text-center">Điểm tích / Dùng</th>
+                          <th className="py-3 px-4 font-bold text-content-secondary uppercase text-[11px] text-center">Trạng thái</th>
+                          <th className="py-3 px-4 font-bold text-content-secondary uppercase text-[11px] text-center">Chi tiết</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
                         {customerPayments.map((p) => (
                           <tr key={p.id} className="hover:bg-blue-gray-50/50 transition">
-                            <td className="py-3 px-4 font-bold text-blue-700">
+                            <td className="py-3 px-4 font-bold text-brand-700 font-mono">
                               {p.transactionId || (p.orderId ? p.orderId.substring(0, 8) + "..." : "—")}
                             </td>
 
@@ -312,8 +312,7 @@ export default function UserDetail() {
                                 <Button
                                   size="sm"
                                   variant="text"
-                                  color="blue"
-                                  className="p-1 hover:bg-blue-50"
+                                  className="p-1 text-brand-600 hover:bg-brand-50"
                                   onClick={() => navigate(`/dashboard/orders/${p.orderId}`)}
                                   title="Xem hóa đơn chi tiết"
                                 >
@@ -327,6 +326,7 @@ export default function UserDetail() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   )}
                 </div>
 

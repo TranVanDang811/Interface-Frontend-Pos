@@ -138,7 +138,7 @@ export default function AddProduct() {
 
   return (
     <div className="mt-8 flex justify-center pb-12">
-      <Card className="w-full max-w-2xl border border-blue-gray-100 shadow-lg">
+      <Card className="w-full max-w-2xl border border-border bg-surface text-content-primary rounded-2xl shadow-pos-card">
         <CardBody className="flex flex-col gap-5 p-6">
           <div className="border-b pb-3">
             <Typography variant="h5" className="font-bold text-gray-900">
@@ -218,7 +218,7 @@ export default function AddProduct() {
               </label>
               <select
                 name="categoryName"
-                className="w-full border rounded-lg p-2.5 text-sm focus:outline-blue-500 bg-white"
+                className="w-full border rounded-lg p-2.5 text-sm focus:outline-brand-600 bg-white"
                 onChange={handleChange}
                 value={form.categoryName}
               >
@@ -237,7 +237,7 @@ export default function AddProduct() {
               </label>
               <select
                 name="supplierName"
-                className="w-full border rounded-lg p-2.5 text-sm focus:outline-blue-500 bg-white"
+                className="w-full border rounded-lg p-2.5 text-sm focus:outline-brand-600 bg-white"
                 onChange={handleChange}
                 value={form.supplierName}
               >
@@ -259,7 +259,7 @@ export default function AddProduct() {
               type="file"
               accept="image/*"
               onChange={(e) => setImage(e.target.files[0])}
-              className="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+              className="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
             />
           </div>
 
@@ -269,7 +269,7 @@ export default function AddProduct() {
             </label>
             <select
               name="status"
-              className="w-full border rounded-lg p-2.5 text-sm focus:outline-blue-500 bg-white"
+              className="w-full border rounded-lg p-2.5 text-sm focus:outline-brand-600 bg-white"
               onChange={handleChange}
               value={form.status}
             >

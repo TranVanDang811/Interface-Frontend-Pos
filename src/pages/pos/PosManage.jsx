@@ -98,7 +98,7 @@ export default function PosManage() {
     {
       title: "Quay lại POS bán hàng",
       desc: "Trở về màn hình tạo đơn và thu ngân",
-      color: "bg-blue-600 text-white",
+      color: "bg-brand-600 text-white",
       action: () => navigate("/pos"),
     },
     {
@@ -123,31 +123,31 @@ export default function PosManage() {
     // Nếu đã là Admin/Manage
     ...(isAdmin
       ? [
-          {
-            title: "Trang Dashboard Quản Trị",
-            desc: "Xem thống kê, doanh thu, hàng hóa, nhân sự",
-            color: "bg-indigo-600 text-white",
-            action: () => navigate("/dashboard/home"),
-          },
-          {
-            title: "Mở Dashboard trong Tab Mới",
-            desc: "Giữ màn hình POS này và mở Dashboard ở tab khác",
-            color: "bg-purple-600 text-white",
-            action: () => window.open("/dashboard/home", "_blank"),
-          },
-        ]
+        {
+          title: "Trang Dashboard Quản Trị",
+          desc: "Xem thống kê, doanh thu, hàng hóa, nhân sự",
+          color: "bg-indigo-600 text-white",
+          action: () => navigate("/dashboard/home"),
+        },
+        {
+          title: "Mở Dashboard trong Tab Mới",
+          desc: "Giữ màn hình POS này và mở Dashboard ở tab khác",
+          color: "bg-purple-600 text-white",
+          action: () => window.open("/dashboard/home", "_blank"),
+        },
+      ]
       : [
-          // Nếu đang là Employee: cho phép Admin/Manage đăng nhập mở Dashboard song song
-          {
-            title: "Đăng nhập Dashboard (Admin / Manage)",
-            desc: "Mở trang quản trị song song mà không cần đăng xuất thu ngân",
-            color: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white",
-            action: () => {
-              setAuthError("");
-              setOpenModal(true);
-            },
+        // Nếu đang là Employee: cho phép Admin/Manage đăng nhập mở Dashboard song song
+        {
+          title: "Đăng nhập Dashboard (Admin / Manage)",
+          desc: "Mở trang quản trị song song mà không cần đăng xuất thu ngân",
+          color: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white",
+          action: () => {
+            setAuthError("");
+            setOpenModal(true);
           },
-        ]),
+        },
+      ]),
 
     {
       title: "Đăng xuất tài khoản",
@@ -195,21 +195,21 @@ export default function PosManage() {
       {/* Modal đăng nhập Admin / Manage song song */}
       {openModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-in">
-            <div className="flex justify-between items-center mb-4 pb-3 border-b">
-              <Typography variant="h5" className="font-bold text-gray-900">
+          <div className="bg-surface rounded-2xl shadow-pos-modal border border-border max-w-md w-full p-6 animate-fade-in text-content-primary">
+            <div className="flex justify-between items-center mb-4 pb-3 border-b border-border">
+              <Typography variant="h5" className="font-bold text-content-primary">
                 Đăng nhập Admin / Quản Lý
               </Typography>
               <button
                 onClick={() => setOpenModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+                className="text-content-muted hover:text-content-primary text-2xl leading-none"
               >
                 ✕
               </button>
             </div>
 
-            <div className="mb-4 text-sm text-gray-600 bg-purple-50 p-3 rounded-xl border border-purple-100">
-              Nhập tài khoản <strong>Admin</strong> hoặc <strong>Quản lý</strong> để mở trang Dashboard trong tab mới. Phiên bán hàng của thu ngân hiện tại sẽ <strong>hoàn toàn được giữ nguyên</strong>.
+            <div className="mb-4 text-sm text-content-secondary bg-surface-elevated p-3 rounded-xl border border-border">
+              Nhập tài khoản <strong className="text-content-primary">Admin</strong> hoặc <strong className="text-content-primary">Quản lý</strong> để mở trang Dashboard trong tab mới. Phiên bán hàng của thu ngân hiện tại sẽ <strong>hoàn toàn được giữ nguyên</strong>.
             </div>
 
             {authError && (

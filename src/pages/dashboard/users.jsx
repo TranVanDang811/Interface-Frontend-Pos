@@ -1,9 +1,8 @@
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Card,
-  CardHeader,
   CardBody,
   Typography,
-  Chip,
   Button,
 } from "@material-tailwind/react";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,10 +12,30 @@ import {
   fetchUsers,
   searchUsers,
 } from "@/features/user/userThunks";
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { TrashIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import {
+  TrashIcon,
+  XMarkIcon,
+  UserGroupIcon,
+  PlusIcon,
+  MagnifyingGlassIcon,
+  ShieldCheckIcon,
+  UserCircleIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  ArrowPathIcon,
+  EyeIcon,
+} from "@heroicons/react/24/solid";
 import Pagination from "@/utils/Pagination";
+import { formatDateTime } from "@/utils/dateFormat";
+import {
+  ConfirmDialog,
+  StatusBadge,
+  EmptyState,
+  PageHeader,
+  StatCard,
+  TableSkeleton,
+} from "@/components/common";
 
 export function Users() {
   const dispatch = useDispatch();
@@ -24,12 +43,20 @@ export function Users() {
   const { user } = useSelector((state) => state.auth);
   const [keyword, setKeyword] = useState("");
   const [selectedRole, setSelectedRole] = useState("ALL");
+  const [confirmDialog, setConfirmDialog] = useState({
+    open: false,
+    title: "",
+    message: "",
+    confirmColor: "red",
+    confirmText: "Xác nhận",
+    onConfirm: null,
+  });
 
   const isAdminOrManager = user?.roles?.some(
     (role) => role.name === "ADMIN" || role.name === "MANAGE"
   );
 
-  const { list, loading, page, totalPages } = useSelector(
+  const { list, loading, page, totalPages, totalElements } = useSelector(
     (state) => state.user
   );
 
@@ -60,6 +87,33 @@ export function Users() {
       );
     }
   }, [dispatch, selectedRole]);
+
+  // Quick stats calculation
+  const stats = useMemo(() => {
+    const userList = Array.isArray(list) ? list : [];
+    let admins = 0;
+    let managers = 0;
+    let employees = 0;
+    let active = 0;
+
+    userList.forEach((u) => {
+      const isAct = u.status === "ACTIVE" || u.status === "active";
+      if (isAct) active++;
+      const hasAdmin = u.roles?.some((r) => r.name === "ADMIN");
+      const hasManage = u.roles?.some((r) => r.name === "MANAGE");
+      if (hasAdmin) admins++;
+      else if (hasManage) managers++;
+      else employees++;
+    });
+
+    return {
+      total: totalElements || userList.length,
+      active,
+      admins,
+      managers,
+      employees,
+    };
+  }, [list, totalElements]);
 
   // Pagination
   const handlePageChange = (newPage) => {
@@ -122,226 +176,327 @@ export function Users() {
   };
 
   const handleDeleteUser = (id) => {
-    if (!window.confirm("Are you sure you want to delete this user?")) return;
-    dispatch(deleteUser(id));
+    setConfirmDialog({
+      open: true,
+      title: "Xác nhận xóa tài khoản",
+      message: "Bạn có chắc chắn muốn xóa tài khoản người dùng này khỏi hệ thống?",
+      confirmColor: "red",
+      confirmText: "Xóa tài khoản",
+      onConfirm: () => {
+        setConfirmDialog((prev) => ({ ...prev, open: false }));
+        dispatch(deleteUser(id));
+      },
+    });
   };
 
   const handleChangeStatus = (id, currentStatus) => {
-    const newStatus = currentStatus === "active" ? "INACTIVE" : "ACTIVE";
-    if (!window.confirm(`Change status to ${newStatus}?`)) return;
-    dispatch(changeUserStatus({ id, status: newStatus }));
+    const isCurrentlyActive = currentStatus === "active" || currentStatus === "ACTIVE";
+    const newStatus = isCurrentlyActive ? "INACTIVE" : "ACTIVE";
+    const actionLabel = isCurrentlyActive ? "khóa" : "kích hoạt";
+
+    setConfirmDialog({
+      open: true,
+      title: isCurrentlyActive ? "Khóa tài khoản" : "Kích hoạt tài khoản",
+      message: `Bạn có chắc muốn ${actionLabel} tài khoản này không? Người dùng ${isCurrentlyActive ? "sẽ bị chặn truy cập ngay lập tức" : "sẽ có thể đăng nhập bình thường"}.`,
+      confirmColor: isCurrentlyActive ? "amber" : "blue",
+      confirmText: isCurrentlyActive ? "Khóa tài khoản" : "Kích hoạt",
+      onConfirm: () => {
+        setConfirmDialog((prev) => ({ ...prev, open: false }));
+        dispatch(changeUserStatus({ id, status: newStatus }));
+      },
+    });
   };
 
   return (
-    <div className="mt-12 mb-8 flex flex-col gap-12">
-      <Card>
-        {/* HEADER */}
-        <CardHeader
-          variant="gradient"
-          color="gray"
-          className="mb-8 p-6 flex flex-wrap justify-between items-center gap-4"
-        >
-          <div>
-            <Typography variant="h6" color="white">
-              Staff Management
-            </Typography>
-            <Typography variant="small" className="text-white/70">
-              Quản lý tài khoản Admin, Quản lý (MANAGE) và Nhân viên (EMPLOYEE)
-            </Typography>
+    <div className="mt-4 mb-8 flex flex-col gap-6">
+      {/* PAGE HEADER */}
+      <PageHeader
+        icon={UserGroupIcon}
+        title="Quản Lý Nhân Sự & Phân Quyền"
+        subtitle="Quản trị tài khoản Quản lý (MANAGE), Thu ngân và Nhân viên bán hàng (EMPLOYEE)"
+        breadcrumbs={[
+          { label: "Cài đặt", path: "/dashboard/profile" },
+          { label: "Nhân sự" },
+        ]}
+        action={
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outlined"
+              onClick={() => handleSearch()}
+              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl transition text-xs"
+            >
+              <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              Làm mới
+            </Button>
+            {isAdminOrManager && (
+              <Button
+                size="sm"
+                onClick={() => navigate("/dashboard/users/create")}
+                className="flex items-center gap-1.5 font-semibold text-xs py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm transition"
+              >
+                <PlusIcon className="h-4 w-4" />
+                + Thêm Nhân Viên
+              </Button>
+            )}
           </div>
+        }
+      />
 
-          <div className="flex flex-wrap items-center gap-3">
+      {/* 4 KPI STATS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <StatCard
+          title="Tổng Số Nhân Sự"
+          value={`${stats.total} tài khoản`}
+          subtitle="Nhân viên ghi nhận trong hệ thống"
+          icon={UserGroupIcon}
+          iconColor="brand"
+        />
+
+        <StatCard
+          title="Đang Hoạt Động"
+          value={`${stats.active} tài khoản`}
+          subtitle="Đang có quyền đăng nhập"
+          icon={CheckCircleIcon}
+          iconColor="emerald"
+        />
+
+        <StatCard
+          title="Cấp Quản Lý"
+          value={`${stats.admins + stats.managers} nhân sự`}
+          subtitle={`Admin: ${stats.admins} • Manage: ${stats.managers}`}
+          icon={ShieldCheckIcon}
+          iconColor="purple"
+        />
+
+        <StatCard
+          title="Nhân Viên Bán Hàng"
+          value={`${stats.employees} nhân sự`}
+          subtitle="Thu ngân & trực ca POS"
+          icon={UserCircleIcon}
+          iconColor="amber"
+        />
+      </div>
+
+      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+        {/* FILTER & SEARCH BAR */}
+        <div className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas-subtle/70">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
             {/* ROLE FILTER */}
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-white/10 text-white border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/40 text-sm [&>option]:text-black cursor-pointer"
+              className="h-10 px-3.5 rounded-xl bg-surface text-content-primary border border-border focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs font-medium cursor-pointer transition"
             >
               <option value="ALL">Tất cả vai trò</option>
               <option value="MANAGE">Quản lý (MANAGE)</option>
               <option value="EMPLOYEE">Nhân viên (EMPLOYEE)</option>
-              <option value="ADMIN">Admin (ADMIN)</option>
+              <option value="ADMIN">Quản trị viên (ADMIN)</option>
             </select>
 
             {/* SEARCH */}
-            <div className="relative w-64">
+            <div className="relative flex-1 min-w-[200px] max-w-md">
+              <MagnifyingGlassIcon className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-content-muted pointer-events-none" />
               <input
                 type="text"
-                placeholder="Tìm username / họ tên..."
+                placeholder="Tìm username / họ tên / số điện thoại..."
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleSearch();
                 }}
-                className="w-full px-4 py-2 rounded-lg bg-white/10 text-white placeholder:text-white/60 border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/40 text-sm transition"
+                className="w-full h-10 pl-9 pr-8 rounded-xl bg-surface text-content-primary placeholder:text-content-muted border border-border focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs font-medium transition"
               />
 
               {keyword && (
                 <XMarkIcon
                   onClick={handleClearSearch}
-                  className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-white/60 hover:text-red-400 transition"
+                  className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-content-muted hover:text-rose-500 transition"
                 />
               )}
             </div>
 
-            {isAdminOrManager && (
-              <Button
-                size="sm"
-                color="green"
-                onClick={() => navigate("/dashboard/users/create")}
-                className="flex items-center gap-1"
-              >
-                + Add User
-              </Button>
-            )}
+            <Button
+              size="sm"
+              onClick={handleSearch}
+              className="h-10 px-4 flex items-center gap-1.5 text-xs font-bold rounded-xl normal-case bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition"
+            >
+              <MagnifyingGlassIcon className="h-3.5 w-3.5" />
+              Tìm kiếm
+            </Button>
           </div>
-        </CardHeader>
+        </div>
 
         {/* TABLE */}
-        <CardBody className="px-0 pt-0 pb-2">
+        <CardBody className="p-0 overflow-x-auto">
           {loading ? (
-            <div className="p-6 text-center">
-              <Typography>Loading...</Typography>
+            <TableSkeleton rows={6} cols={6} />
+          ) : !list || list.length === 0 ? (
+            <div className="p-12">
+              <EmptyState
+                icon={UserGroupIcon}
+                title="Không tìm thấy nhân viên nào phù hợp"
+                description="Hãy thử thay đổi từ khóa tìm kiếm hoặc vai trò lọc để xem kết quả."
+                action={
+                  <Button
+                    size="sm"
+                    variant="outlined"
+                    onClick={handleClearSearch}
+                    className="border-slate-200 dark:border-slate-700 normal-case font-semibold text-xs rounded-xl"
+                  >
+                    Xóa bộ lọc
+                  </Button>
+                }
+              />
             </div>
           ) : (
             <>
-              <table className="w-full min-w-[640px] table-auto">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[750px] table-auto text-left">
                 <thead>
-                  <tr>
-                    {["User", "Role", "Position / Shift", "Status", "Created At", ""].map(
+                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
+                    {["Tài Khoản & Nhân Viên", "Vai Trò (Role)", "Vị Trí / Ca Làm", "Trạng Thái", "Ngày Tạo", "Thao Tác"].map(
                       (el) => (
                         <th
                           key={el}
-                          className="border-b border-blue-gray-50 py-3 px-5 text-left"
+                          className="py-3.5 px-5"
                         >
-                          <Typography
-                            variant="small"
-                            className="text-[11px] font-bold uppercase text-blue-gray-400"
-                          >
-                            {el}
-                          </Typography>
+                          {el}
                         </th>
                       )
                     )}
                   </tr>
                 </thead>
 
-                <tbody>
-                  {list?.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-blue-gray-500">
-                        Không tìm thấy người dùng nào phù hợp.
-                      </td>
-                    </tr>
-                  ) : (
-                    list?.map((u, key) => {
-                      const className = `py-3 px-5 ${
-                        key === list.length - 1
-                          ? ""
-                          : "border-b border-blue-gray-50"
-                      }`;
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {list.map((u) => {
+                    const initials = (u.fullName || u.username || "U")
+                      .split(" ")
+                      .map((n) => n[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase();
 
-                      return (
-                        <tr key={u.id}>
-                          {/* USER INFO */}
-                          <td className={className}>
+                    return (
+                      <tr
+                        key={u.id}
+                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                      >
+                        {/* USER INFO */}
+                        <td className="py-3.5 px-5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center border border-brand-100 dark:border-brand-900/40 shrink-0">
+                              {initials}
+                            </div>
                             <div>
-                              <p className="text-sm font-semibold text-blue-gray-800">
+                              <p className="text-xs font-bold text-content-primary">
                                 {u.fullName || u.username}
                               </p>
-                              <p className="text-xs text-blue-gray-500">
+                              <p className="text-[11px] text-content-secondary">
                                 @{u.username} {u.phone ? `• ${u.phone}` : ""}
                               </p>
                             </div>
-                          </td>
+                          </div>
+                        </td>
 
-                          {/* ROLES */}
-                          <td className={className}>
-                            <div className="flex flex-wrap gap-1">
-                              {u.roles?.map((r) => (
-                                <span
-                                  key={r.name}
-                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                    r.name === "ADMIN"
-                                      ? "bg-red-100 text-red-800 border border-red-200"
-                                      : r.name === "MANAGE"
-                                      ? "bg-purple-100 text-purple-800 border border-purple-200"
-                                      : r.name === "EMPLOYEE"
-                                      ? "bg-blue-100 text-blue-800 border border-blue-200"
-                                      : "bg-gray-100 text-gray-800 border border-gray-200"
-                                  }`}
-                                >
-                                  {r.name}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
+                        {/* ROLES */}
+                        <td className="py-3.5 px-5">
+                          <div className="flex flex-wrap gap-1.5">
+                            {u.roles?.map((r) => (
+                              <StatusBadge
+                                key={r.name}
+                                status={r.name}
+                                label={r.name}
+                              />
+                            ))}
+                          </div>
+                        </td>
 
-                          {/* POSITION / SHIFT */}
-                          <td className={className}>
-                            <p className="text-xs font-medium text-blue-gray-700">
-                              {u.employeeProfile?.position || "—"}
+                        {/* POSITION / SHIFT */}
+                        <td className="py-3.5 px-5">
+                          <p className="text-xs font-semibold text-content-primary">
+                            {u.employeeProfile?.position || "—"}
+                          </p>
+                          {u.employeeProfile?.shift && (
+                            <p className="text-[11px] text-content-secondary flex items-center gap-1 mt-0.5">
+                              <ClockIcon className="w-3 h-3 text-content-muted" />
+                              {u.employeeProfile.shift}
                             </p>
-                            {u.employeeProfile?.shift && (
-                              <p className="text-[11px] text-blue-gray-500">
-                                {u.employeeProfile.shift}
-                              </p>
-                            )}
-                          </td>
+                          )}
+                        </td>
 
-                          {/* STATUS */}
-                          <td className={className}>
-                            <Chip
-                              variant="gradient"
-                              color={u.status === "active" ? "green" : "blue-gray"}
-                              value={u.status === "active" ? "Active" : "Inactive"}
-                              className="py-0.5 px-2 text-[11px] font-medium w-fit cursor-pointer"
-                              onClick={() => handleChangeStatus(u.id, u.status)}
-                            />
-                          </td>
+                        {/* STATUS */}
+                        <td className="py-3.5 px-5">
+                          <button
+                            type="button"
+                            onClick={() => handleChangeStatus(u.id, u.status)}
+                            title="Bấm để kích hoạt / khóa tài khoản"
+                            className="cursor-pointer hover:opacity-80 transition inline-flex"
+                          >
+                            <StatusBadge status={u.status} />
+                          </button>
+                        </td>
 
-                          {/* CREATED AT */}
-                          <td className={className}>
-                            <p className="text-xs text-blue-gray-600">
-                              {new Date(u.createdAt).toLocaleDateString()}
-                            </p>
-                          </td>
+                        {/* CREATED AT */}
+                        <td className="py-3.5 px-5">
+                          <p className="text-xs text-content-secondary">
+                            {formatDateTime(u.createdAt)}
+                          </p>
+                        </td>
 
-                          {/* ACTIONS */}
-                          <td className={className}>
-                            <div className="flex gap-3 items-center">
-                              <p
-                                onClick={() => navigate(`/dashboard/users/${u.id}`)}
-                                className="text-xs font-semibold text-blue-600 cursor-pointer hover:text-blue-800"
+                        {/* ACTIONS */}
+                        <td className="py-3.5 px-5">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/dashboard/users/${u.id}`)}
+                              className="p-1.5 text-slate-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/30 rounded-lg transition"
+                              title="Xem chi tiết tài khoản"
+                            >
+                              <EyeIcon className="h-4 w-4" />
+                            </button>
+
+                            {isAdminOrManager && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUser(u.id)}
+                                className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition"
+                                title="Xóa tài khoản"
                               >
-                                View
-                              </p>
-
-                              {isAdminOrManager && (
-                                <TrashIcon
-                                  onClick={() => handleDeleteUser(u.id)}
-                                  className="h-4 w-4 text-red-500 cursor-pointer hover:text-red-700"
-                                />
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
+                                <TrashIcon className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
+              </div>
 
               {/* PAGINATION */}
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-              />
+              <div className="p-4 border-t border-slate-100 dark:border-slate-800">
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                />
+              </div>
             </>
           )}
         </CardBody>
       </Card>
+
+      <ConfirmDialog
+        open={confirmDialog.open}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        confirmColor={confirmDialog.confirmColor}
+        confirmText={confirmDialog.confirmText}
+        onConfirm={confirmDialog.onConfirm}
+        onClose={() => setConfirmDialog((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 }

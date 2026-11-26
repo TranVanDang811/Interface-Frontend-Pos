@@ -17,8 +17,10 @@ import {
   BuildingStorefrontIcon,
   ServerStackIcon,
   RectangleStackIcon,
+  SparklesIcon,
 } from "@heroicons/react/24/solid";
 import { Home } from "@/pages/dashboard";
+import { AiAssistant } from "@/pages/dashboard/AiAssistant";
 import { SignIn, SignUp } from "@/pages/auth";
 import Products from "./pages/dashboard/products";
 import AddProduct from "./pages/product/AddProduct";
@@ -43,8 +45,10 @@ const subIcon = {
 };
 
 export const routes = [
+  // ===== TỔNG QUAN =====
   {
     layout: "dashboard",
+    title: "Tổng quan",
     pages: [
       {
         icon: <HomeIcon {...icon} />,
@@ -52,8 +56,21 @@ export const routes = [
         path: "/home",
         element: <Home />,
       },
+      {
+        icon: <SparklesIcon {...icon} />,
+        name: "AI Assistant",
+        path: "/ai-assistant",
+        element: <AiAssistant />,
+        roles: ["ADMIN", "MANAGE"],
+      },
+    ],
+  },
 
-      // ===== HÀNG HÓA & KHO =====
+  // ===== KHO & HÀNG HÓA =====
+  {
+    layout: "dashboard",
+    title: "Kho & Hàng hóa",
+    pages: [
       {
         icon: <ArchiveBoxIcon {...icon} />,
         name: "Commodity",
@@ -73,29 +90,14 @@ export const routes = [
           },
         ],
       },
+    ],
+  },
 
-      // ===== NGƯỜI DÙNG =====
-      {
-        icon: <UserGroupIcon {...icon} />,
-        name: "Users",
-        badge: "Nhân sự",
-        collapse: [
-          {
-            icon: <IdentificationIcon {...subIcon} />,
-            name: "Staff",
-            path: "/users",
-            element: <Users />,
-          },
-          {
-            icon: <UserIcon {...subIcon} />,
-            name: "Customers History",
-            path: "/customers-history",
-            element: <Customers />,
-          },
-        ],
-      },
-
-      // ===== BÁN HÀNG =====
+  // ===== BÁN HÀNG & DOANH THU =====
+  {
+    layout: "dashboard",
+    title: "Bán hàng & Doanh thu",
+    pages: [
       {
         icon: <BanknotesIcon {...icon} />,
         name: "Sales",
@@ -121,8 +123,41 @@ export const routes = [
           },
         ],
       },
+    ],
+  },
 
-      // ===== QUẢN TRỊ =====
+  // ===== NHÂN SỰ & KHÁCH HÀNG =====
+  {
+    layout: "dashboard",
+    title: "Nhân sự & Khách hàng",
+    pages: [
+      {
+        icon: <UserGroupIcon {...icon} />,
+        name: "Users",
+        badge: "Nhân sự",
+        collapse: [
+          {
+            icon: <IdentificationIcon {...subIcon} />,
+            name: "Staff",
+            path: "/users",
+            element: <Users />,
+          },
+          {
+            icon: <UserIcon {...subIcon} />,
+            name: "Customers History",
+            path: "/customers-history",
+            element: <Customers />,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ===== CẤU HÌNH & QUẢN TRỊ =====
+  {
+    layout: "dashboard",
+    title: "Cấu hình & Quản trị",
+    pages: [
       {
         icon: <ShieldCheckIcon {...icon} />,
         name: "Admin",

@@ -1,244 +1,549 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { Card, Input, Button, Typography } from "@material-tailwind/react";
-import { useDispatch } from "react-redux";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { Card, Typography } from "@material-tailwind/react";
+import {
+  ArrowLeftIcon,
+  BanknotesIcon,
+  PrinterIcon,
+  ArrowPathIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  UserIcon,
+  BuildingStorefrontIcon,
+  CalculatorIcon,
+  InformationCircleIcon,
+  PlusIcon,
+  MinusIcon,
+} from "@heroicons/react/24/solid";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { closeShift, exportShiftReport } from "@/features/shift/shiftThunks";
+import { closeShift, exportShiftReport, fetchCurrentShift } from "@/features/shift/shiftThunks";
 import { showAlert } from "@/features/alert/alertSlice";
 import { logout } from "@/features/auth/authThunks";
+import { getErrorMessage } from "@/services/apiErrorHandler";
+import ThermalInvoiceModal from "@/components/pos/ThermalInvoiceModal";
+import ThermalReceipt from "@/components/pos/ThermalReceipt";
 
+// Danh sách mệnh giá tiền mặt VND với màu sắc đặc trưng của từng loại polymer
 const denominations = [
-  { label: "500,000", value: 500000, key: "note500k" },
-  { label: "200,000", value: 200000, key: "note200k" },
-  { label: "100,000", value: 100000, key: "note100k" },
-  { label: "50,000", value: 50000, key: "note50k" },
-  { label: "20,000", value: 20000, key: "note20k" },
-  { label: "10,000", value: 10000, key: "note10k" },
-  { label: "5,000", value: 5000, key: "note5k" },
-  { label: "2,000", value: 2000, key: "note2k" },
-  { label: "1,000", value: 1000, key: "note1k" },
+  { label: "500,000", value: 500000, key: "note500k", color: "bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800" },
+  { label: "200,000", value: 200000, key: "note200k", color: "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800" },
+  { label: "100,000", value: 100000, key: "note100k", color: "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" },
+  { label: "50,000", value: 50000, key: "note50k", color: "bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800" },
+  { label: "20,000", value: 20000, key: "note20k", color: "bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800" },
+  { label: "10,000", value: 10000, key: "note10k", color: "bg-yellow-50 dark:bg-yellow-950/30 text-yellow-800 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800" },
+  { label: "5,000", value: 5000, key: "note5k", color: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700" },
+  { label: "2,000", value: 2000, key: "note2k", color: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700" },
+  { label: "1,000", value: 1000, key: "note1k", color: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700" },
 ];
+
+const INITIAL_CASH_STATE = {
+  note500k: 0,
+  note200k: 0,
+  note100k: 0,
+  note50k: 0,
+  note20k: 0,
+  note10k: 0,
+  note5k: 0,
+  note2k: 0,
+  note1k: 0,
+};
 
 export default function SettlementPos() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-const [modal, setModal] = useState({
-  open: false,
-  htmlContent: "",
-});
-const ThermalReceipt = ({ html }) => {
-  if (!html) return null;
-  return (
-    <div
-      className="w-[260px] text-[11px] font-mono bg-white mx-auto"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-};
-  const [cash, setCash] = useState({
-    note500k: 0,
-    note200k: 0,
-    note100k: 0,
-    note50k: 0,
-    note20k: 0,
-    note10k: 0,
-    note5k: 0,
-    note2k: 0,
-    note1k: 0,
+
+  const currentShift = useSelector((state) => state.shift?.currentShift);
+
+  const [cash, setCash] = useState(INITIAL_CASH_STATE);
+  const [note, setNote] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [modal, setModal] = useState({
+    open: false,
+    htmlContent: "",
   });
 
-  // 👉 Tính tổng tiền
+  // Tải thông tin ca hiện tại khi vào trang
+  useEffect(() => {
+    dispatch(fetchCurrentShift());
+  }, [dispatch]);
+
+  // 👉 Tính tổng số tiền đã kiểm đếm
   const totalAmount = useMemo(() => {
     return denominations.reduce((sum, item) => {
       return sum + (cash[item.key] || 0) * item.value;
     }, 0);
   }, [cash]);
 
-  // 👉 Handle input
+  // 👉 Tính tổng số tờ tiền
+  const totalBills = useMemo(() => {
+    return denominations.reduce((sum, item) => {
+      return sum + (cash[item.key] || 0);
+    }, 0);
+  }, [cash]);
+
+  // Tiền mở ca
+  const openingCash = Number(currentShift?.openingCash || 0);
+
+  // Tiền nộp két dự kiến (Tiền đếm - Tiền đầu ca)
+  const depositDifference = totalAmount - openingCash;
+
+  // 👉 Cập nhật số tờ theo mệnh giá
   const handleChange = (key, value) => {
+    const num = Math.max(0, parseInt(value, 10) || 0);
     setCash((prev) => ({
       ...prev,
-      [key]: Number(value) || 0,
+      [key]: num,
     }));
   };
 
-  // 👉 Submit close shift
-const handleSubmit = async () => {
-  try {
-    const res = await dispatch(
-      closeShift({
-        ...cash,
-        totalCash: totalAmount,
-      })
-    ).unwrap();
-
-    // 👉 Nếu không có shiftCode -> coi như lỗi logic
-    if (!res || !res.shiftCode) {
-      throw new Error("Không có ca đang mở");
-    }
-
-    dispatch(
-      showAlert({
-        type: "green",
-        message: "Đóng ca thành công",
-      })
-    );
-
-    const shiftCode = res.shiftCode;
-
-    // 👉 export chỉ khi closeShift OK
-    const html = await dispatch(exportShiftReport(shiftCode)).unwrap();
-
-    setModal({
-      open: true,
-      htmlContent: html,
-    });
-
-  } catch (err) {
-    console.error("Close shift error:", err);
-
-    // 👉 Handle nhiều kiểu lỗi backend
-    let message = "Đóng ca thất bại";
-
-    if (typeof err === "string") {
-      message = err;
-    } else if (err?.message) {
-      message = err.message;
-    } else if (err?.response?.data?.message) {
-      message = err.response.data.message;
-    }
-
-    // 👉 custom lỗi không có ca
-    if (message.toLowerCase().includes("shift") || message.includes("ca")) {
-      message = "Hiện tại không có ca đang mở";
-    }
-
-    dispatch(
-      showAlert({
-        type: "red",
-        message,
-      })
-    );
-  }
-};
-useEffect(() => {
-  if (modal.open) {
-    document.body.style.overflow = "hidden";
-    document.body.style.width = "100%";
-  } else {
-    document.body.style.overflow = "";
-    document.body.style.width = "";
-  }
-  return () => {
-    document.body.style.overflow = "";
-    document.body.style.width = "";
+  // 👉 Tăng / giảm nhanh số lượng tờ
+  const handleStep = (key, delta) => {
+    setCash((prev) => ({
+      ...prev,
+      [key]: Math.max(0, (prev[key] || 0) + delta),
+    }));
   };
-}, [modal.open]);
-window.onerror = function (message, source, lineno, colno, error) {
-  console.error("Global error:", error);
-};
-const handlePrint = () => {
-  const w = window.open("", "", "width=300,height=600");
-  w.document.write(`<body style="font-family:monospace">${modal.htmlContent}</body>`);
-  w.document.close();
-  w.print();
-  w.close();
-};
-const handleCloseModal = async () => {
-  setModal({ open: false, htmlContent: "" });
-  await dispatch(logout());
-  navigate("/login");
-};
-  return (
-    <div className="p-6 flex justify-center">
-      <Card className="w-full max-w-3xl p-6 shadow-xl rounded-2xl">
-        <Typography variant="h4" className="mb-6 text-center font-bold">
-          Kiểm tiền cuối ca
-        </Typography>
 
-        <div className="grid grid-cols-2 gap-4">
-          {denominations.map((item) => (
-            <React.Fragment key={item.key}>
-              {/* Bên trái: mệnh giá */}
-              <div className="flex items-center font-medium">
-                {item.label} đ
+  // 👉 Đặt lại toàn bộ số đếm về 0
+  const handleReset = () => {
+    setCash(INITIAL_CASH_STATE);
+  };
+
+  // 👉 Submit đóng ca
+  const handleSubmit = useCallback(async () => {
+    if (isSubmitting) return;
+
+    try {
+      setIsSubmitting(true);
+      const payload = {
+        ...cash,
+        terminalId: currentShift?.terminalId || "MAIN_COUNTER",
+        totalCash: totalAmount,
+        note: note ? note.trim() : undefined,
+      };
+
+      const res = await dispatch(closeShift(payload)).unwrap();
+
+      if (!res || !res.shiftCode) {
+        throw new Error("Không tìm thấy mã ca làm việc hợp lệ để đóng");
+      }
+
+      dispatch(
+        showAlert({
+          type: "green",
+          message: "Đóng ca & kết toán tiền mặt thành công",
+        })
+      );
+
+      const shiftCode = res.shiftCode;
+      const html = await dispatch(exportShiftReport(shiftCode)).unwrap();
+
+      setModal({
+        open: true,
+        htmlContent: html,
+      });
+    } catch (err) {
+      console.error("Close shift error:", err);
+      let message = "Đóng ca thất bại";
+
+      if (typeof err === "string") {
+        message = err;
+      } else if (err?.message) {
+        message = err.message;
+      } else if (err?.response?.data?.message) {
+        message = err.response.data.message;
+      }
+
+      if (message.toLowerCase().includes("shift") || message.includes("ca")) {
+        message = "Hiện tại không có ca làm việc nào đang mở";
+      }
+
+      dispatch(
+        showAlert({
+          type: "red",
+          message,
+        })
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [cash, currentShift, totalAmount, note, isSubmitting, dispatch]);
+
+  // Hỗ trợ phím tắt bàn phím
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (modal.open) {
+        if (e.key === "Escape") {
+          handleCloseModal();
+        }
+        return;
+      }
+
+      if (e.key === "F4") {
+        e.preventDefault();
+        handleSubmit();
+      } else if (e.key === "F7") {
+        e.preventDefault();
+        handleReset();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        navigate("/pos");
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modal.open, handleSubmit, navigate]);
+
+  // Khóa scroll khi mở modal
+  useEffect(() => {
+    if (modal.open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [modal.open]);
+
+  const handlePrint = () => {
+    const w = window.open("", "", "width=350,height=650");
+    if (w) {
+      w.document.write(`
+        <html>
+          <head>
+            <title>Phiếu kết toán ca - Đẳng Cấp Coffee</title>
+            <style>
+              body { font-family: 'Courier New', monospace; margin: 0; padding: 10px; font-size: 12px; }
+            </style>
+          </head>
+          <body>${modal.htmlContent}</body>
+        </html>
+      `);
+      w.document.close();
+      w.focus();
+      w.print();
+      w.close();
+    }
+  };
+
+  const handleCloseModal = async () => {
+    setModal({ open: false, htmlContent: "" });
+    await dispatch(logout());
+    navigate("/login");
+  };
+
+  return (
+    <div className="min-h-screen bg-canvas text-content-primary p-3 sm:p-5 lg:p-7 select-none">
+      <div className="max-w-6xl mx-auto space-y-5">
+        {/* TOP BAR / BREADCRUMB */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-border shadow-xs">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate("/pos")}
+              className="p-2 rounded-xl bg-surface-elevated hover:bg-slate-200 dark:hover:bg-slate-800 text-content-secondary hover:text-content-primary transition cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+              title="Quay lại POS (Esc)"
+            >
+              <ArrowLeftIcon className="w-4 h-4" />
+              <span className="hidden sm:inline">Quay lại POS</span>
+            </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <BanknotesIcon className="w-5 h-5" />
+                </span>
+                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-content-primary">
+                  Kiểm Tiền & Kết Toán Ca
+                </h1>
+              </div>
+              <p className="text-xs text-content-secondary mt-0.5">
+                Kiểm đếm các mệnh giá tiền mặt thực tế trong két để đối soát và đóng ca
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-center">
+            <button
+              onClick={handleReset}
+              className="px-3 py-1.5 rounded-xl border border-border hover:bg-surface-elevated text-xs font-semibold text-content-secondary hover:text-content-primary transition flex items-center gap-1.5 cursor-pointer"
+              title="Đặt lại bảng đếm về 0 (F7)"
+            >
+              <ArrowPathIcon className="w-3.5 h-3.5" />
+              <span>Xóa đếm (F7)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* THÔNG TIN CA HIỆN TẠI (KPI BAR) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <ClockIcon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-content-secondary uppercase tracking-wider truncate">Mã Ca Làm Việc</p>
+              <p className="text-sm font-bold text-content-primary truncate font-mono">
+                {currentShift?.shiftCode || "Đang tải ca..."}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+              <UserIcon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-content-secondary uppercase tracking-wider truncate">Thu Ngân Mở Ca</p>
+              <p className="text-sm font-bold text-content-primary truncate">
+                {currentShift?.openedByName || "Thu ngân viên"}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <BuildingStorefrontIcon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-content-secondary uppercase tracking-wider truncate">Điểm Bán / Quầy</p>
+              <p className="text-sm font-bold text-content-primary truncate font-mono">
+                {currentShift?.terminalId || "MAIN_COUNTER"}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <BanknotesIcon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-content-secondary uppercase tracking-wider truncate">Tiền Mở Đầu Ca</p>
+              <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 truncate font-mono">
+                {openingCash.toLocaleString()} đ
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* MAIN GRID: BẢNG ĐẾM TIỀN (TRÁI) & TỔNG KẾT BÀN GIAO (PHẢI) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* CỘT TRÁI: BẢNG KÊ CHI TIẾT CÁC MỆNH GIÁ */}
+          <div className="lg:col-span-7 xl:col-span-8 bg-surface rounded-2xl border border-border shadow-xs p-4 sm:p-5">
+            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
+              <div className="flex items-center gap-2">
+                <CalculatorIcon className="w-5 h-5 text-brand-600" />
+                <h2 className="text-sm sm:text-base font-bold text-content-primary">
+                  Bảng kê số lượng theo mệnh giá
+                </h2>
+              </div>
+              <span className="text-xs text-content-secondary">
+                Đã đếm: <strong className="font-mono text-content-primary font-bold">{totalBills}</strong> tờ
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {denominations.map((item) => {
+                const count = cash[item.key] || 0;
+                const rowTotal = count * item.value;
+
+                return (
+                  <div
+                    key={item.key}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border transition-all ${
+                      count > 0
+                        ? "bg-surface-elevated/70 border-brand-300 dark:border-brand-800 shadow-xs"
+                        : "bg-surface hover:bg-surface-elevated/30 border-border"
+                    }`}
+                  >
+                    {/* Badge mệnh giá */}
+                    <div className="flex items-center gap-3 min-w-[140px]">
+                      <span
+                        className={`px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-mono font-extrabold shadow-2xs tracking-tight ${item.color}`}
+                      >
+                        {item.label} đ
+                      </span>
+                    </div>
+
+                    {/* Bộ điều khiển số lượng (+ / - / Quick chips) */}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleStep(item.key, -1)}
+                        disabled={count <= 0}
+                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
+                        title="Giảm 1 tờ"
+                      >
+                        <MinusIcon className="w-3.5 h-3.5" />
+                      </button>
+
+                      <input
+                        type="number"
+                        min="0"
+                        value={count === 0 ? "" : count}
+                        placeholder="0"
+                        onChange={(e) => handleChange(item.key, e.target.value)}
+                        className="w-16 h-8 text-center font-mono font-bold text-sm bg-surface border border-border rounded-lg text-content-primary focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => handleStep(item.key, 1)}
+                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
+                        title="Tăng 1 tờ"
+                      >
+                        <PlusIcon className="w-3.5 h-3.5" />
+                      </button>
+
+                      {/* Quick Add Chips */}
+                      <div className="hidden sm:flex items-center gap-1 ml-1.5">
+                        {[5, 10, 20].map((inc) => (
+                          <button
+                            key={inc}
+                            type="button"
+                            onClick={() => handleStep(item.key, inc)}
+                            className="px-1.5 py-1 text-[11px] font-mono font-semibold text-content-secondary hover:text-brand-600 bg-surface-elevated hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded border border-border transition cursor-pointer"
+                          >
+                            +{inc}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Thành tiền của dòng */}
+                    <div className="text-right min-w-[130px] font-mono font-bold text-xs sm:text-sm text-content-primary">
+                      {rowTotal > 0 ? (
+                        <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">
+                          {rowTotal.toLocaleString()} đ
+                        </span>
+                      ) : (
+                        <span className="text-content-muted font-normal">0 đ</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* CỘT PHẢI: BẢNG TỔNG HỢP KẾT TOÁN & BÀN GIAO */}
+          <div className="lg:col-span-5 xl:col-span-4 space-y-4 lg:sticky lg:top-6">
+            {/* THẺ TỔNG TIỀN NỔI BẬT */}
+            <div className="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-lg shadow-emerald-700/20 relative overflow-hidden">
+              <div className="absolute -right-4 -bottom-4 opacity-10 pointer-events-none">
+                <BanknotesIcon className="w-36 h-36" />
               </div>
 
-              {/* Bên phải: input */}
-              <Input
-                type="number"
-                min="0"
-                value={cash[item.key]}
-                onChange={(e) =>
-                  handleChange(item.key, e.target.value)
-                }
-                label="Số lượng"
-              />
-            </React.Fragment>
-          ))}
-        </div>
+              <div className="relative z-10 space-y-2">
+                <div className="flex items-center justify-between text-emerald-100 text-xs uppercase tracking-wider font-semibold">
+                  <span>Tiền Thực Tế Đã Đếm</span>
+                  <span className="font-mono bg-emerald-800/60 px-2 py-0.5 rounded text-[11px]">
+                    {totalBills} tờ
+                  </span>
+                </div>
 
-        {/* 👉 Tổng tiền */}
-        <div className="mt-6 text-right">
-          <Typography variant="h5" className="font-bold">
-            Tổng: {totalAmount.toLocaleString()} đ
-          </Typography>
-        </div>
+                <div className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-white drop-shadow-xs">
+                  {totalAmount.toLocaleString()} đ
+                </div>
 
-        {/* 👉 Buttons */}
-        <div className="mt-6 flex justify-between">
-          <Button
-            color="gray"
-             onClick={() => navigate(-1)}
-          >
-            Quay lại
-          </Button>
+                <div className="pt-2 border-t border-emerald-500/30 text-xs text-emerald-100 flex items-center justify-between">
+                  <span>Tiền đầu ca:</span>
+                  <span className="font-mono font-bold">{openingCash.toLocaleString()} đ</span>
+                </div>
+              </div>
+            </div>
 
-          <Button
-            color="green"
-            onClick={handleSubmit}
-          >
-            Lưu
-          </Button>
+            {/* BẢNG ĐỐI SOÁT TÀI CHÍNH */}
+            <div className="bg-surface rounded-2xl border border-border p-4 shadow-xs space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-content-secondary pb-2 border-b border-border">
+                Đối Soát Bàn Giao Két
+              </h3>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between text-content-secondary">
+                  <span>1. Tiền mặt mở ca:</span>
+                  <span className="font-mono font-semibold text-content-primary">
+                    {openingCash.toLocaleString()} đ
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-content-secondary">
+                  <span>2. Tiền đếm thực tế cuối ca:</span>
+                  <span className="font-mono font-semibold text-content-primary">
+                    {totalAmount.toLocaleString()} đ
+                  </span>
+                </div>
+
+                <div className="pt-2 border-t border-border flex items-center justify-between">
+                  <span className="font-semibold text-content-primary">3. Tiền nộp két (2 - 1):</span>
+                  <span
+                    className={`font-mono font-bold text-sm ${
+                      depositDifference >= 0
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-red-500"
+                    }`}
+                  >
+                    {depositDifference > 0 ? "+" : ""}
+                    {depositDifference.toLocaleString()} đ
+                  </span>
+                </div>
+              </div>
+
+              {/* Ghi chú bàn giao */}
+              <div className="pt-2">
+                <label className="block text-[11px] font-semibold text-content-secondary mb-1">
+                  Ghi chú bàn giao ca (Tùy chọn)
+                </label>
+                <textarea
+                  rows={2}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Nhập lý do chênh lệch hoặc dặn dò cho ca kế tiếp..."
+                  className="w-full text-xs p-2.5 rounded-xl border border-border bg-surface text-content-primary placeholder:text-content-muted focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-none transition"
+                />
+              </div>
+
+              {/* Hướng dẫn an toàn */}
+              <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 text-[11px] text-blue-800 dark:text-blue-300 flex items-start gap-2">
+                <InformationCircleIcon className="w-4 h-4 shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
+                <span>
+                  Sau khi xác nhận đóng ca, hệ thống sẽ tự động xuất báo cáo kết toán nhiệt và đăng xuất phiên làm việc.
+                </span>
+              </div>
+
+              {/* NÚT HÀNH ĐỘNG CHÍNH */}
+              <div className="pt-2 space-y-2">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={handleSubmit}
+                  style={{ backgroundColor: '#059669', color: '#ffffff' }}
+                  className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-700/20 transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <CheckCircleIcon className="w-5 h-5 text-white" />
+                  <span>{isSubmitting ? "Đang xử lý kết ca..." : "Xác nhận kết ca (F4)"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/pos")}
+                  className="w-full py-2.5 rounded-xl border border-border hover:bg-surface-elevated text-xs font-semibold text-content-secondary hover:text-content-primary transition cursor-pointer text-center"
+                >
+                  Hủy & Quay lại POS (Esc)
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </Card>
-      {modal.open && (
-  <div
-    onClick={() => setModal({ open: false, htmlContent: "" })}
-    className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-  >
-    <div
-      onClick={(e) => e.stopPropagation()}
-      className="bg-white rounded-xl w-[420px] max-h-[90vh] flex flex-col overflow-hidden"
-    >
-      {/* HEADER */}
-      <div className="p-4 border-b">
-        <div className="font-semibold">Shift Report</div>
       </div>
 
-      {/* BODY */}
-      <div className="p-5 overflow-y-auto text-center">
-        <ThermalReceipt html={modal.htmlContent} />
-      </div>
-
-      {/* FOOTER */}
-      <div className="flex justify-end gap-2 p-4 border-t">
-        <button
-          onClick={handleCloseModal}
-          className="px-4 py-2 border rounded-lg text-sm"
-        >
-          Đóng
-        </button>
-
-        <button
-          onClick={handlePrint}
-          className="bg-black text-white px-4 py-2 rounded-lg text-sm"
-        >
-          🖨 In
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+      {/* MODAL XUẤT BÁO CÁO KẾT TOÁN NHIỆT K80 */}
+      <ThermalInvoiceModal
+        open={modal.open}
+        htmlContent={modal.htmlContent}
+        onClose={handleCloseModal}
+        title="Báo Cáo Kết Toán Ca Làm Việc"
+      />
     </div>
   );
 }

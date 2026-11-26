@@ -6,17 +6,11 @@
    GLOBAL THEME STYLES (HỖ TRỢ ĐỒNG BỘ NỀN ĐEN & NỀN TRẮNG)
    ========================================================================== */
 
-/* MƯỢT MÀ KHI CHUYỂN ĐỔI THEME */
+/* MƯỢT MÀ KHI CHUYỂN ĐỔI THEME (CHỈ ÁP DỤNG KHUNG BỐ CỤC CHÍNH) */
 body,
 aside,
 nav,
-main,
-.min-h-screen,
-input,
-select,
-table,
-th,
-td {
+.min-h-screen {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
@@ -265,4 +259,41 @@ html:not(.dark) table thead th {
 
 html:not(.dark) table tbody tr:hover {
   background-color: #f1f5f9;
+}
+
+/* Custom slim modern scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

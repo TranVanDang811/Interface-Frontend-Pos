@@ -33,7 +33,7 @@ export const fetchCurrentShift = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await shiftAPI.getCurrentShift();
-      return res.result || res;
+      return res?.result !== undefined ? res.result : res;
     } catch (e) {
       return rejectWithValue(e.response?.data || e.message);
     }
@@ -45,7 +45,8 @@ export const fetchShiftReport = createAsyncThunk(
   "shift/report",
   async (_, { rejectWithValue }) => {
     try {
-      return await shiftAPI.getShiftReport(); // không có result
+      const res = await shiftAPI.getShiftReport();
+      return res.result || res;
     } catch (e) {
       return rejectWithValue(e.response?.data || e.message);
     }

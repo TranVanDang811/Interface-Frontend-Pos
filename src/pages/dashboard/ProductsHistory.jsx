@@ -8,6 +8,13 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProductReport } from "@/features/report/reportThunks";
 import { fetchCategories } from "@/features/category/categoryThunks";
+import { showAlert } from "@/features/alert/alertSlice";
+import {
+  PageHeader,
+  StatCard,
+  TableSkeleton,
+  EmptyState,
+} from "@/components/common";
 import {
   MagnifyingGlassIcon,
   XMarkIcon,
@@ -19,7 +26,8 @@ import {
   TrophyIcon,
   CalendarDaysIcon,
   ArrowDownTrayIcon,
-  BarsArrowDownIcon,
+  DocumentDuplicateIcon,
+  CheckIcon,
 } from "@heroicons/react/24/solid";
 
 export function ProductsHistory() {
@@ -34,7 +42,8 @@ export function ProductsHistory() {
   const [keyword, setKeyword] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [datePreset, setDatePreset] = useState("all");
-  const [sortBy, setSortBy] = useState("quantity_desc"); // quantity_desc, revenue_desc, quantity_asc, revenue_asc, name_asc
+  const [sortBy, setSortBy] = useState("quantity_desc");
+  const [copiedCode, setCopiedCode] = useState(null);
 
   // Load categories on mount
   useEffect(() => {
@@ -72,7 +81,7 @@ export function ProductsHistory() {
     );
   };
 
-  // Default to ALL on mount (consistent with Orders and Payments history)
+  // Default to ALL on mount
   useEffect(() => {
     const now = new Date();
     const endStr = formatDateStr(now);
@@ -141,6 +150,14 @@ export function ProductsHistory() {
     return `${Number(val || 0).toLocaleString("vi-VN")} đ`;
   };
 
+  // Copy code helper
+  const handleCopyCode = (code, e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(code);
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
+
   // Sorted and Processed Products List
   const processedProducts = useMemo(() => {
     if (!products || !Array.isArray(products)) return [];
@@ -176,7 +193,7 @@ export function ProductsHistory() {
   // Export CSV Handler
   const handleExportCSV = () => {
     if (processedProducts.length === 0) {
-      alert("Không có dữ liệu để xuất file!");
+      dispatch(showAlert({ message: "Không có dữ liệu để xuất file!", type: "amber" }));
       return;
     }
 
@@ -206,7 +223,6 @@ export function ProductsHistory() {
       ];
     });
 
-    // Add BOM for Excel UTF-8 display
     const csvContent =
       "\uFEFF" +
       [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
@@ -222,229 +238,124 @@ export function ProductsHistory() {
   };
 
   return (
-    <div className="mt-8 mb-8 flex flex-col gap-6">
+    <div className="mt-4 mb-8 flex flex-col gap-6">
       {/* ===== HEADER & TITLE ===== */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-blue-gray-100">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-blue-500/10 rounded-xl text-blue-600">
-              <TrophyIcon className="w-7 h-7" />
-            </div>
-            <div>
-              <Typography variant="h5" color="blue-gray" className="font-bold">
-                Báo Cáo Doanh Số Sản Phẩm (Products Sales)
-              </Typography>
-              <Typography variant="small" className="text-gray-500 font-normal mt-0.5">
-                Phân tích số lượng tiêu thụ, doanh thu và xếp hạng sản phẩm bán chạy theo danh mục và thời gian
-              </Typography>
-            </div>
+      <PageHeader
+        icon={TrophyIcon}
+        title="Báo Cáo Doanh Số Sản Phẩm"
+        subtitle="Phân tích số lượng tiêu thụ, doanh thu và xếp hạng sản phẩm bán chạy theo danh mục và thời gian"
+        breadcrumbs={[
+          { label: "Báo cáo", path: "/dashboard/home" },
+          { label: "Doanh số sản phẩm" },
+        ]}
+        action={
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outlined"
+              onClick={() => executeFetch(fromDate, toDate, keyword, categoryName)}
+              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl transition text-xs"
+            >
+              <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              Làm mới
+            </Button>
+
+            <Button
+              size="sm"
+              onClick={handleExportCSV}
+              disabled={processedProducts.length === 0}
+              className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white normal-case text-xs font-semibold py-2.5 px-4 rounded-xl shadow-sm transition disabled:opacity-50"
+            >
+              <ArrowDownTrayIcon className="w-4 h-4" />
+              Xuất Excel / CSV
+            </Button>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Nút Xuất Excel / CSV */}
-          <Button
-            size="sm"
-            color="emerald"
-            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 normal-case text-xs font-semibold shadow-sm"
-            onClick={handleExportCSV}
-            disabled={processedProducts.length === 0}
-          >
-            <ArrowDownTrayIcon className="w-4 h-4" />
-            Xuất Excel / CSV
-          </Button>
-
-          {/* Nút Làm mới */}
-          <Button
-            size="sm"
-            variant="outlined"
-            color="blue-gray"
-            className="flex items-center gap-2 bg-white normal-case text-xs font-semibold"
-            onClick={() => executeFetch(fromDate, toDate, keyword, categoryName)}
-          >
-            <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            Làm mới
-          </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* ===== 4 THẺ KPI PHÂN TÍCH DOANH SỐ ===== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Card 1: Tổng Doanh Thu */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              Tổng Doanh Thu Sản Phẩm
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <CurrencyDollarIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography variant="h4" className="font-bold text-emerald-800">
-              {formatMoney(totalRevenue)}
-            </Typography>
-            <Typography variant="small" className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Doanh thu từ các đơn hàng thành công
-            </Typography>
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <StatCard
+          title="Tổng Doanh Thu Sản Phẩm"
+          value={formatMoney(totalRevenue)}
+          subtitle="Doanh thu từ các đơn hàng thành công"
+          icon={CurrencyDollarIcon}
+          iconColor="emerald"
+        />
 
-        {/* Card 2: Tổng Lượng Bán Ra */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              Tổng Lượng Tiêu Thụ
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <ShoppingBagIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography variant="h4" className="font-bold text-blue-gray-900">
-              {totalSold.toLocaleString("vi-VN")}{" "}
-              <span className="text-xs font-normal text-gray-500">món/sản phẩm</span>
-            </Typography>
-            <Typography variant="small" className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-              Tổng số lượng sản phẩm bán ra
-            </Typography>
-          </div>
-        </Card>
+        <StatCard
+          title="Tổng Lượng Tiêu Thụ"
+          value={`${totalSold.toLocaleString("vi-VN")} món`}
+          subtitle="Tổng số lượng sản phẩm bán ra"
+          icon={ShoppingBagIcon}
+          iconColor="brand"
+        />
 
-        {/* Card 3: Số Mặt Hàng Bán Được */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              Số Mặt Hàng Đã Bán
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-              <TagIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography variant="h4" className="font-bold text-purple-900">
-              {totalProducts}{" "}
-              <span className="text-xs font-normal text-gray-500">mặt hàng</span>
-            </Typography>
-            <Typography variant="small" className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-purple-500"></span>
-              Sản phẩm có phát sinh doanh số trong kỳ
-            </Typography>
-          </div>
-        </Card>
+        <StatCard
+          title="Số Mặt Hàng Đã Bán"
+          value={`${totalProducts} mặt hàng`}
+          subtitle="Phát sinh doanh số trong kỳ"
+          icon={TagIcon}
+          iconColor="purple"
+        />
 
-        {/* Card 4: Quán Quân Bán Chạy (#1 Best Seller) */}
-        <Card className="border border-blue-gray-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <Typography variant="small" className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">
-              #1 Quán Quân Bán Chạy
-            </Typography>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <TrophyIcon className="w-6 h-6" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <Typography
-              variant="h6"
-              className="font-bold text-gray-900 truncate"
-              title={topProduct?.productName || "Chưa có"}
-            >
-              {topProduct?.productName || "Chưa có dữ liệu"}
-            </Typography>
-            <Typography variant="small" className="text-xs text-amber-700 font-semibold mt-1 flex items-center gap-1">
-              {topProduct ? (
-                <>
-                  <span>{topProduct.totalQuantity} đã bán</span>
-                  <span>•</span>
-                  <span>{formatMoney(topProduct.totalRevenue)}</span>
-                </>
-              ) : (
-                "Chưa phát sinh doanh số"
-              )}
-            </Typography>
-          </div>
-        </Card>
+        <StatCard
+          title="#1 Quán Quân Bán Chạy"
+          value={topProduct?.productName || "Chưa có"}
+          subtitle={
+            topProduct
+              ? `${topProduct.totalQuantity} đã bán • ${formatMoney(topProduct.totalRevenue)}`
+              : "Chưa phát sinh doanh số"
+          }
+          icon={TrophyIcon}
+          iconColor="amber"
+        />
       </div>
 
       {/* ===== BỘ LỌC & TÌM KIẾM NÂNG CAO ===== */}
-      <Card className="border border-blue-gray-100 shadow-sm p-5">
+      <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-4 sm:p-5 rounded-2xl">
         <form onSubmit={handleSearch} className="flex flex-col gap-4">
-          {/* Hàng 1: Quick date presets */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-gray-50 pb-3">
+          {/* Quick date presets & row counter */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
             <div className="flex items-center gap-2">
-              <CalendarDaysIcon className="w-5 h-5 text-gray-400" />
-              <span className="text-xs font-semibold text-gray-600">Mốc thời gian:</span>
-              <div className="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50">
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("all")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "all"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  Toàn thời gian
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("today")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "today"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  Hôm nay
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("yesterday")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "yesterday"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  Hôm qua
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("week")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "week"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  7 ngày qua
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDatePreset("month")}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    datePreset === "month"
-                      ? "bg-white text-blue-600 shadow-sm font-semibold"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  Tháng này
-                </button>
+              <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
+              <span className="text-xs font-semibold text-content-secondary">
+                Mốc thời gian:
+              </span>
+              <div className="inline-flex rounded-xl border border-border p-0.5 bg-surface-elevated">
+                {[
+                  { id: "all", label: "Toàn thời gian" },
+                  { id: "today", label: "Hôm nay" },
+                  { id: "yesterday", label: "Hôm qua" },
+                  { id: "week", label: "7 ngày qua" },
+                  { id: "month", label: "Tháng này" },
+                ].map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleDatePreset(preset.id)}
+                    className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                      datePreset === preset.id
+                        ? "bg-surface text-brand-600 dark:text-accent-400 shadow-xs font-bold"
+                        : "text-content-secondary hover:text-content-primary"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="text-xs text-gray-500">
-              Có <span className="font-semibold text-gray-800">{processedProducts.length}</span> sản phẩm trong kết quả
+            <div className="text-xs text-content-secondary">
+              Có <span className="font-bold text-content-primary">{processedProducts.length}</span> sản phẩm trong kết quả
             </div>
           </div>
 
-          {/* Hàng 2: Form inputs */}
+          {/* Form inputs */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             {/* Search Input (4 cols) */}
             <div className="md:col-span-4 relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-content-muted">
                 <MagnifyingGlassIcon className="w-4 h-4" />
               </div>
               <input
@@ -452,13 +363,13 @@ export function ProductsHistory() {
                 placeholder="Tìm Tên sản phẩm, Mã sản phẩm..."
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-8 py-2.5 text-xs bg-surface-elevated border border-border rounded-xl text-content-primary placeholder:text-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
               />
               {keyword && (
                 <button
                   type="button"
                   onClick={() => setKeyword("")}
-                  className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
+                  className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-content-muted hover:text-content-primary"
                 >
                   <XMarkIcon className="w-4 h-4" />
                 </button>
@@ -470,7 +381,7 @@ export function ProductsHistory() {
               <select
                 value={categoryName}
                 onChange={(e) => setCategoryName(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2.5 text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
               >
                 <option value="">-- Tất cả danh mục --</option>
                 {categories?.map((c) => (
@@ -486,7 +397,7 @@ export function ProductsHistory() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2.5 text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
               >
                 <option value="quantity_desc">Bán chạy nhất (SL ↓)</option>
                 <option value="revenue_desc">Doanh thu cao nhất (VNĐ ↓)</option>
@@ -505,7 +416,7 @@ export function ProductsHistory() {
                   setFromDate(e.target.value);
                   setDatePreset("custom");
                 }}
-                className="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-2.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                 title="Từ ngày"
               />
             </div>
@@ -519,20 +430,20 @@ export function ProductsHistory() {
                   setToDate(e.target.value);
                   setDatePreset("custom");
                 }}
-                className="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-2.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                 title="Đến ngày"
               />
             </div>
           </div>
 
-          {/* Hàng 3: Action Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-1">
+          {/* Action Buttons */}
+          <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
             <Button
               type="button"
               size="sm"
               variant="text"
               color="gray"
-              className="normal-case text-xs font-semibold"
+              className="normal-case text-xs font-semibold text-content-secondary hover:text-content-primary rounded-xl"
               onClick={handleResetFilters}
             >
               Đặt lại bộ lọc
@@ -540,8 +451,7 @@ export function ProductsHistory() {
             <Button
               type="submit"
               size="sm"
-              color="blue"
-              className="flex items-center gap-1.5 normal-case text-xs font-semibold shadow-sm px-4"
+              className="flex items-center gap-1.5 normal-case text-xs font-semibold shadow-xs px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition"
             >
               <FunnelIcon className="w-3.5 h-3.5" />
               Lọc dữ liệu
@@ -551,39 +461,33 @@ export function ProductsHistory() {
       </Card>
 
       {/* ===== BẢNG BÁO CÁO DOANH SỐ SẢN PHẨM ===== */}
-      <Card className="border border-blue-gray-100 shadow-sm overflow-hidden">
-        <CardBody className="px-0 pt-0 pb-2">
+      <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl overflow-hidden">
+        <CardBody className="p-0">
           {loading ? (
-            <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
-              <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-              <Typography className="text-sm font-medium text-gray-500">
-                Đang tổng hợp dữ liệu doanh số sản phẩm...
-              </Typography>
-            </div>
+            <TableSkeleton rows={8} cols={8} />
           ) : processedProducts.length === 0 ? (
-            <div className="p-12 text-center flex flex-col items-center justify-center gap-2">
-              <ShoppingBagIcon className="w-12 h-12 text-gray-300" />
-              <Typography variant="h6" color="blue-gray" className="font-semibold">
-                Không tìm thấy dữ liệu bán hàng
-              </Typography>
-              <Typography variant="small" className="text-gray-500 max-w-sm">
-                Không có sản phẩm nào phát sinh doanh số trong khoảng thời gian hoặc danh mục đã chọn.
-              </Typography>
-              <Button
-                size="sm"
-                variant="outlined"
-                color="blue"
-                className="mt-3 normal-case text-xs"
-                onClick={handleResetFilters}
-              >
-                Xóa bộ lọc
-              </Button>
+            <div className="p-12">
+              <EmptyState
+                icon={ShoppingBagIcon}
+                title="Không tìm thấy dữ liệu bán hàng"
+                description="Không có sản phẩm nào phát sinh doanh số trong khoảng thời gian hoặc danh mục đã chọn."
+                action={
+                  <Button
+                    size="sm"
+                    variant="outlined"
+                    className="border-slate-200 dark:border-slate-700 normal-case text-xs font-semibold rounded-xl"
+                    onClick={handleResetFilters}
+                  >
+                    Xóa bộ lọc
+                  </Button>
+                }
+              />
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] table-auto text-left">
+              <table className="w-full min-w-[950px] table-auto text-left">
                 <thead>
-                  <tr className="bg-gray-50/80 border-b border-blue-gray-100">
+                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
                     {[
                       "Xếp Hạng",
                       "Mã Sản Phẩm",
@@ -596,20 +500,15 @@ export function ProductsHistory() {
                     ].map((el) => (
                       <th
                         key={el}
-                        className="py-3 px-5 text-left border-b border-blue-gray-50"
+                        className="py-3.5 px-5"
                       >
-                        <Typography
-                          variant="small"
-                          className="text-[11px] font-bold uppercase text-blue-gray-500 tracking-wider"
-                        >
-                          {el}
-                        </Typography>
+                        {el}
                       </th>
                     ))}
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-blue-gray-50">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {processedProducts.map((p, index) => {
                     const avgPrice =
                       p.totalQuantity > 0
@@ -623,80 +522,88 @@ export function ProductsHistory() {
                     return (
                       <tr
                         key={p.productCode || index}
-                        className="hover:bg-blue-50/30 transition-colors"
+                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                       >
                         {/* Hạng Rank */}
-                        <td className="py-3 px-5">
+                        <td className="py-3.5 px-5">
                           {index === 0 ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40">
                               🥇 Top 1
                             </span>
                           ) : index === 1 ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-200 text-gray-800 border border-gray-300">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                               🥈 Top 2
                             </span>
                           ) : index === 2 ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-900 border border-orange-300">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800/40">
                               🥉 Top 3
                             </span>
                           ) : (
-                            <span className="font-mono text-xs font-semibold text-gray-500 pl-2">
+                            <span className="font-mono text-xs font-semibold text-content-muted pl-2">
                               #{index + 1}
                             </span>
                           )}
                         </td>
 
                         {/* Mã SP */}
-                        <td className="py-3 px-5">
-                          <span className="font-mono text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                        <td className="py-3.5 px-5">
+                          <button
+                            type="button"
+                            onClick={(e) => handleCopyCode(p.productCode, e)}
+                            className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-2 py-0.5 rounded-lg border border-brand-200 dark:border-brand-800/40 hover:bg-brand-100 transition flex items-center gap-1"
+                            title="Sao chép mã sản phẩm"
+                          >
                             {p.productCode}
-                          </span>
+                            {copiedCode === p.productCode ? (
+                              <CheckIcon className="w-3 h-3 text-emerald-500" />
+                            ) : (
+                              <DocumentDuplicateIcon className="w-3 h-3 opacity-60" />
+                            )}
+                          </button>
                         </td>
 
                         {/* Tên SP */}
-                        <td className="py-3 px-5">
-                          <Typography className="text-xs font-bold text-gray-900">
+                        <td className="py-3.5 px-5">
+                          <Typography className="text-xs font-bold text-slate-900 dark:text-white">
                             {p.productName}
                           </Typography>
                         </td>
 
                         {/* Danh Mục */}
-                        <td className="py-3 px-5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-gray-100 text-gray-700">
+                        <td className="py-3.5 px-5">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                             {p.categoryName || "Khác"}
                           </span>
                         </td>
 
                         {/* Đơn Giá TB */}
-                        <td className="py-3 px-5">
-                          <Typography className="text-xs text-gray-600">
-                            {formatMoney(avgPrice)}
-                          </Typography>
+                        <td className="py-3.5 px-5 font-mono text-xs text-content-secondary">
+                          {formatMoney(avgPrice)}
                         </td>
 
                         {/* Số Lượng Bán */}
-                        <td className="py-3 px-5">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
+                        <td className="py-3.5 px-5">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800/40">
                             {p.totalQuantity} món
                           </span>
                         </td>
 
                         {/* Doanh Thu */}
-                        <td className="py-3 px-5">
-                          <Typography className="text-xs font-extrabold text-emerald-700">
+                        <td className="py-3.5 px-5">
+                          <Typography className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
                             {formatMoney(p.totalRevenue)}
                           </Typography>
                         </td>
 
                         {/* Tỷ Trọng Doanh Thu */}
-                        <td className="py-3 px-5">
+                        <td className="py-3.5 px-5">
                           <div className="w-36">
                             <div className="flex items-center justify-between text-[11px] mb-1">
-                              <span className="font-bold text-gray-700">
+                              <span className="font-bold text-slate-700 dark:text-slate-300">
                                 {sharePercent}%
                               </span>
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
                               <div
                                 className="bg-emerald-500 h-1.5 rounded-full"
                                 style={{ width: `${Math.min(sharePercent, 100)}%` }}
@@ -711,17 +618,17 @@ export function ProductsHistory() {
 
                 {/* Footer Tổng kết */}
                 <tfoot>
-                  <tr className="bg-gray-100/90 font-bold text-xs text-gray-800 border-t border-gray-300">
-                    <td colSpan="5" className="py-3 px-5 text-right uppercase tracking-wider">
+                  <tr className="bg-slate-100/80 dark:bg-slate-800/80 font-bold text-xs text-slate-800 dark:text-slate-200 border-t border-slate-200 dark:border-slate-700">
+                    <td colSpan="5" className="py-3.5 px-5 text-right uppercase tracking-wider">
                       Tổng Cộng Toàn Bộ:
                     </td>
-                    <td className="py-3 px-5 text-indigo-700 font-extrabold">
+                    <td className="py-3.5 px-5 text-brand-600 dark:text-brand-400 font-extrabold font-mono">
                       {totalSold.toLocaleString("vi-VN")} món
                     </td>
-                    <td className="py-3 px-5 text-emerald-800 font-extrabold text-sm">
+                    <td className="py-3.5 px-5 text-emerald-600 dark:text-emerald-400 font-extrabold text-sm font-mono">
                       {formatMoney(totalRevenue)}
                     </td>
-                    <td className="py-3 px-5 text-gray-600 font-bold">
+                    <td className="py-3.5 px-5 text-slate-500 font-bold">
                       100%
                     </td>
                   </tr>

@@ -162,28 +162,34 @@ export function SignIn() {
   const hasDashboardAccess = userRoles.some((r) => ["ADMIN", "MANAGE"].includes(r));
 
   return (
-    <section className="flex items-center justify-center min-h-screen bg-gray-50">
-      <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg">
+    <section className="flex items-center justify-center min-h-screen bg-canvas">
+      <div className="w-full max-w-md p-8 bg-surface rounded-2xl shadow-pos-modal border border-border">
         <div className="text-center mb-6">
-          <Typography variant="h3" className="font-bold uppercase">
-            Log in to the system
+          <div className="w-16 h-16 rounded-2xl bg-black flex items-center justify-center overflow-hidden border border-border shadow-pos-action mx-auto mb-3 p-1">
+            <img
+              src="/img/logo-ct.png"
+              alt="DANGCAP POS"
+              className="w-full h-full object-cover rounded-xl"
+            />
+          </div>
+          <Typography variant="h4" className="font-extrabold text-content-primary tracking-tight">
+            Đăng Nhập Hệ Thống
           </Typography>
-          <Typography variant="small" className="text-gray-500 mt-1">
-            Đăng nhập để vào hệ thống POS hoặc Dashboard
+          <Typography variant="small" className="text-content-secondary mt-1 font-medium">
+            Quản trị chuỗi cửa hàng & điểm bán hàng POS
           </Typography>
         </div>
 
         {/* Thông báo nếu tab hiện tại đã có tài khoản đang đăng nhập */}
         {isAuthenticated && user && !justSubmitted && (
-          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-900 flex flex-col gap-3">
+          <div className="mb-6 p-4 bg-brand-50 border border-brand-200 rounded-xl text-sm text-brand-900 flex flex-col gap-3">
             <div>
-              Tab này đang đăng nhập: <strong className="text-blue-700">{user.username}</strong> ({userRoles.join(", ")})
+              Tab này đang đăng nhập: <strong className="text-brand-700">{user.username}</strong> ({userRoles.join(", ")})
             </div>
             <div className="flex gap-2">
               <Button
                 size="sm"
-                color="blue"
-                className="flex-1"
+                className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
                 onClick={() => navigate(hasDashboardAccess ? "/dashboard/home" : "/pos")}
               >
                 Tiếp tục phiên này
@@ -203,15 +209,14 @@ export function SignIn() {
           </div>
         )}
 
-        <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+        <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
           {/* Username */}
           <div>
             <Typography
               variant="small"
-              color="blue-gray"
-              className="mb-2 font-medium"
+              className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider"
             >
-              Your username
+              Tài khoản / Username
             </Typography>
 
             <Input
@@ -221,6 +226,7 @@ export function SignIn() {
               size="lg"
               placeholder="admin, manager01, staff01..."
               disabled={loading}
+              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
             />
           </div>
 
@@ -228,10 +234,9 @@ export function SignIn() {
           <div>
             <Typography
               variant="small"
-              color="blue-gray"
-              className="mb-2 font-medium"
+              className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider"
             >
-              Password
+              Mật khẩu
             </Typography>
 
             <Input
@@ -239,14 +244,21 @@ export function SignIn() {
               size="lg"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="********"
+              placeholder="••••••••"
               disabled={loading}
+              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
             />
           </div>
 
           {/* Button */}
-          <Button type="submit" className="mt-4" fullWidth disabled={loading}>
-            {loading ? "Signing In..." : "Sign In"}
+          <Button
+            type="submit"
+            size="lg"
+            className="mt-2 normal-case font-bold text-sm rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 py-3"
+            fullWidth
+            disabled={loading}
+          >
+            {loading ? "Đang đăng nhập..." : "Đăng Nhập"}
           </Button>
         </form>
       </div>

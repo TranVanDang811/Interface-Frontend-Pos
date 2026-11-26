@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { fetchProductsBySupplier } from "@/features/product/productThunks";
 import { createImportOrder } from "@/features/importOrder/importOrderThunks";
 import { fetchSuppliers } from "@/features/supplier/supplierThunks";
+import { showAlert } from "@/features/alert/alertSlice";
 import { useNavigate } from "react-router-dom";
 
 export function ImportOrderCreate() {
@@ -42,7 +43,7 @@ export function ImportOrderCreate() {
 
   const handleAddProduct = (product) => {
     if (!supplierId) {
-      alert("Vui lòng chọn nhà cung cấp trước!");
+      dispatch(showAlert({ message: "Vui lòng chọn nhà cung cấp trước!", type: "amber" }));
       return;
     }
 
@@ -88,12 +89,19 @@ export function ImportOrderCreate() {
   );
 
   const handleSubmit = async () => {
-    if (!supplierId) return alert("Vui lòng chọn nhà cung cấp");
-    if (items.length === 0) return alert("Vui lòng thêm ít nhất một sản phẩm vào đơn nhập");
+    if (!supplierId) {
+      dispatch(showAlert({ message: "Vui lòng chọn nhà cung cấp", type: "amber" }));
+      return;
+    }
+    if (items.length === 0) {
+      dispatch(showAlert({ message: "Vui lòng thêm ít nhất một sản phẩm vào đơn nhập", type: "amber" }));
+      return;
+    }
 
     const invalidItem = items.find((i) => i.quantity <= 0);
     if (invalidItem) {
-      return alert(`Sản phẩm "${invalidItem.name}" phải có số lượng nhập lớn hơn 0`);
+      dispatch(showAlert({ message: `Sản phẩm "${invalidItem.name}" phải có số lượng nhập lớn hơn 0`, type: "amber" }));
+      return;
     }
 
     setSubmitting(true);
@@ -110,10 +118,10 @@ export function ImportOrderCreate() {
         })
       ).unwrap();
 
-      alert("Tạo phiếu nhập hàng thành công!");
+      dispatch(showAlert({ message: "Tạo phiếu nhập hàng thành công!", type: "green" }));
       navigate("/dashboard/import-orders");
     } catch (err) {
-      alert(err.message || "Tạo phiếu nhập hàng thất bại");
+      dispatch(showAlert({ message: err.message || "Tạo phiếu nhập hàng thất bại", type: "red" }));
     } finally {
       setSubmitting(false);
     }
@@ -124,7 +132,7 @@ export function ImportOrderCreate() {
       <Card className="shadow-xl border border-gray-200">
         <CardHeader
           floated={false}
-          className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 flex justify-between items-center"
+          className="bg-brand-600 p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3"
         >
           <div>
             <Typography variant="h5" color="white">
@@ -237,14 +245,14 @@ export function ImportOrderCreate() {
               </Typography>
 
               {items.length === 0 ? (
-                <div className="p-8 text-center text-sm text-gray-400 border border-dashed rounded-xl bg-gray-50/50">
-                  Chưa có sản phẩm nào được chọn. Hãy bấm <strong>+ Thêm</strong> từ danh sách bên trái.
+                <div className="p-8 text-center text-sm text-content-secondary font-medium border border-dashed border-border rounded-xl bg-surface-elevated">
+                  Chưa có sản phẩm nào được chọn. Hãy bấm <strong className="text-content-primary">+ Thêm</strong> từ danh sách bên trái.
                 </div>
               ) : (
-                <div className="max-h-[380px] overflow-y-auto border rounded-xl overflow-hidden">
-                  <table className="w-full text-xs">
+                <div className="max-h-[380px] overflow-auto border border-border rounded-xl">
+                  <table className="w-full text-xs min-w-[500px]">
                     <thead>
-                      <tr className="bg-gray-100 text-gray-700 border-b">
+                      <tr className="bg-canvas-subtle/80 text-content-secondary border-b border-border text-[11px] font-bold uppercase">
                         <th className="py-2.5 px-3 text-left">Sản phẩm</th>
                         <th className="py-2.5 px-3 text-center w-28">Giá nhập (đ)</th>
                         <th className="py-2.5 px-3 text-center w-24">Số lượng</th>
@@ -275,7 +283,7 @@ export function ImportOrderCreate() {
                               type="number"
                               min="1"
                               value={i.quantity}
-                              className="border rounded px-2 py-1 w-20 text-center text-xs font-bold text-blue-700 focus:outline-blue-500"
+                              className="border rounded px-2 py-1 w-20 text-center text-xs font-bold text-brand-700 focus:outline-brand-600"
                               onChange={(e) =>
                                 handleChange(i.productId, "quantity", e.target.value)
                               }
@@ -324,7 +332,7 @@ export function ImportOrderCreate() {
                   Hủy bỏ
                 </Button>
 
-                <Button color="blue" onClick={handleSubmit} disabled={submitting || items.length === 0}>
+                <Button className="bg-brand-600 hover:bg-brand-700 text-white" onClick={handleSubmit} disabled={submitting || items.length === 0}>
                   {submitting ? "Đang tạo phiếu..." : "Lưu Phiếu Nhập Hàng"}
                 </Button>
               </div>

@@ -24,7 +24,6 @@ export function ChangePassword() {
     newPassword: "",
     confirmPassword: "",
   });
-console.log(currentUser);
 
   const handleChange = (field) => (e) => {
     setForm({
@@ -41,8 +40,8 @@ console.log(currentUser);
     if (!oldPassword.trim()) {
       dispatch(
         showAlert({
-          type: "red",
-          message: "Current password is required",
+          type: "amber",
+          message: "Vui lòng nhập mật khẩu hiện tại",
         })
       );
       return;
@@ -51,8 +50,8 @@ console.log(currentUser);
     if (!newPassword.trim()) {
       dispatch(
         showAlert({
-          type: "red",
-          message: "New password is required",
+          type: "amber",
+          message: "Vui lòng nhập mật khẩu mới",
         })
       );
       return;
@@ -61,8 +60,8 @@ console.log(currentUser);
     if (newPassword.length < 6) {
       dispatch(
         showAlert({
-          type: "red",
-          message: "New password must be at least 6 characters",
+          type: "amber",
+          message: "Mật khẩu mới phải có độ dài ít nhất 6 ký tự",
         })
       );
       return;
@@ -71,8 +70,8 @@ console.log(currentUser);
     if (newPassword !== confirmPassword) {
       dispatch(
         showAlert({
-          type: "red",
-          message: "Passwords do not match",
+          type: "amber",
+          message: "Mật khẩu xác nhận không trùng khớp",
         })
       );
       return;
@@ -82,7 +81,7 @@ console.log(currentUser);
       dispatch(
         showAlert({
           type: "red",
-          message: "User not found",
+          message: "Không tìm thấy thông tin tài khoản",
         })
       );
       return;
@@ -98,55 +97,53 @@ console.log(currentUser);
       })
     );
 
-        if (changePassword.fulfilled.match(result)) {
-        dispatch(
-          showAlert({
-            type: "green",
-            message: "Password changed successfully. Please login again.",
-          })
-        );
+    if (changePassword.fulfilled.match(result)) {
+      dispatch(
+        showAlert({
+          type: "green",
+          message: "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.",
+        })
+      );
 
-        setForm({
-          oldPassword: "",
-          newPassword: "",
-          confirmPassword: "",
-        });
+      setForm({
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
 
-        // logout
-        dispatch(logout());
-
-        // xóa localStorage nếu chưa xử lý trong logout
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-
-        // quay về login
-        navigate("/auth/sign-in");
-      }
+      dispatch(logout());
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      navigate("/auth/sign-in");
+    }
 
     if (changePassword.rejected.match(result)) {
       dispatch(
         showAlert({
           type: "red",
-          message: result.payload?.message || "Change password failed",
+          message: result.payload?.message || "Đổi mật khẩu thất bại. Vui lòng thử lại.",
         })
       );
     }
   };
 
   return (
-    <section className="flex items-center justify-center min-h-screen bg-gray-50">
-      <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg">
-        <div className="text-center mb-8">
-          <Typography variant="h3" className="font-bold uppercase">
-            Change Password
+    <section className="flex items-center justify-center min-h-screen bg-slate-50 p-4">
+      <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg border border-slate-100">
+        <div className="text-center mb-6">
+          <Typography variant="h4" className="font-extrabold text-slate-900 tracking-tight">
+            Đổi Mật Khẩu
+          </Typography>
+          <Typography variant="small" className="text-slate-500 mt-1 font-medium">
+            Cập nhật mật khẩu tài khoản bảo mật
           </Typography>
         </div>
 
-        <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           {/* OLD PASSWORD */}
           <div>
-            <Typography variant="small" className="mb-2 font-medium">
-              Current Password
+            <Typography variant="small" className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider">
+              Mật khẩu hiện tại
             </Typography>
 
             <Input
@@ -154,15 +151,16 @@ console.log(currentUser);
               size="lg"
               value={form.oldPassword}
               onChange={handleChange("oldPassword")}
-              placeholder="Current password"
+              placeholder="Nhập mật khẩu đang dùng"
               disabled={loading}
+              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
             />
           </div>
 
           {/* NEW PASSWORD */}
           <div>
-            <Typography variant="small" className="mb-2 font-medium">
-              New Password
+            <Typography variant="small" className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider">
+              Mật khẩu mới
             </Typography>
 
             <Input
@@ -170,15 +168,16 @@ console.log(currentUser);
               size="lg"
               value={form.newPassword}
               onChange={handleChange("newPassword")}
-              placeholder="New password"
+              placeholder="Tối thiểu 6 ký tự"
               disabled={loading}
+              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
             />
           </div>
 
           {/* CONFIRM PASSWORD */}
           <div>
-            <Typography variant="small" className="mb-2 font-medium">
-              Confirm Password
+            <Typography variant="small" className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider">
+              Xác nhận mật khẩu mới
             </Typography>
 
             <Input
@@ -186,17 +185,32 @@ console.log(currentUser);
               size="lg"
               value={form.confirmPassword}
               onChange={handleChange("confirmPassword")}
-              placeholder="Confirm new password"
+              placeholder="Nhập lại mật khẩu mới"
               disabled={loading}
+              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
             />
           </div>
 
-          <Button type="submit" fullWidth disabled={loading}>
-            {loading ? "Changing..." : "Change Password"}
-          </Button>
-             <Button variant="outlined" onClick={() => navigate(-1)}>
-                          Cancel
-                        </Button>
+          <div className="flex flex-col gap-2 mt-3">
+            <Button
+              type="submit"
+              size="lg"
+              fullWidth
+              disabled={loading}
+              className="normal-case font-bold text-sm rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 py-3"
+            >
+              {loading ? "Đang xử lý..." : "Lưu Thay Đổi"}
+            </Button>
+            <Button
+              variant="text"
+              color="gray"
+              size="sm"
+              onClick={() => navigate(-1)}
+              className="normal-case text-xs font-semibold text-slate-500"
+            >
+              Quay lại
+            </Button>
+          </div>
         </form>
       </div>
     </section>

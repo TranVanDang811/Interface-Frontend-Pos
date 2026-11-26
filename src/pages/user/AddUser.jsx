@@ -269,7 +269,7 @@ export default function AddUser() {
         return {
           title: "Nhân viên bán hàng (EMPLOYEE)",
           desc: "Đăng nhập POS, mở ca thu ngân, tạo hóa đơn và bán hàng.",
-          badgeBg: "bg-blue-50 text-blue-700 border-blue-200",
+          badgeBg: "bg-brand-50 text-brand-700 border-brand-200",
         };
       case "CUSTOMER":
         return {
@@ -290,7 +290,7 @@ export default function AddUser() {
     <div className="mt-6 mb-12 flex justify-center px-2 md:px-4">
       <Card className="w-full max-w-4xl shadow-xl rounded-2xl border border-slate-200/90 overflow-hidden">
         {/* Header Bar */}
-        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 p-6 md:p-8 text-white relative">
+        <div className="bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-700 p-6 md:p-8 text-white relative">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button
@@ -303,12 +303,12 @@ export default function AddUser() {
               </button>
               <div>
                 <div className="flex items-center gap-2">
-                  <UserPlusIcon className="w-6 h-6 text-blue-200" />
+                  <UserPlusIcon className="w-6 h-6 text-accent-300" />
                   <Typography variant="h4" className="font-bold text-white">
                     Tạo Người Dùng Mới
                   </Typography>
                 </div>
-                <Typography className="text-xs text-blue-100 mt-1">
+                <Typography className="text-xs text-accent-200 mt-1">
                   Thêm mới nhân viên, quản lý hoặc khách hàng thành viên vào hệ thống
                 </Typography>
               </div>
@@ -316,7 +316,7 @@ export default function AddUser() {
 
             <Link
               to="/dashboard/users"
-              className="text-xs text-blue-100 hover:text-white underline"
+              className="text-xs text-accent-200 hover:text-white underline"
             >
               Xem danh sách nhân sự
             </Link>
@@ -334,7 +334,7 @@ export default function AddUser() {
                     1. Phân quyền & Vai trò người dùng <span className="text-red-500">*</span>
                   </Typography>
                 </div>
-                <span className="text-xs font-semibold text-slate-400">
+                <span className="text-xs font-semibold text-content-muted">
                   Bước 1/3
                 </span>
               </div>
@@ -351,7 +351,7 @@ export default function AddUser() {
                         cursor-pointer p-4 rounded-xl border-2 transition-all flex flex-col justify-between
                         ${
                           isSelected
-                            ? "border-blue-600 bg-blue-50/60 shadow-sm"
+                            ? "border-brand-600 bg-brand-50/60 shadow-sm"
                             : "border-slate-200 hover:border-slate-300 bg-white"
                         }
                       `}
@@ -364,7 +364,7 @@ export default function AddUser() {
                             {r.name}
                           </span>
                           {isSelected && (
-                            <CheckCircleIcon className="w-5 h-5 text-blue-600" />
+                            <CheckCircleIcon className="w-5 h-5 text-brand-600" />
                           )}
                         </div>
                         <div className="text-xs font-bold text-slate-800 mb-1">
@@ -400,8 +400,8 @@ export default function AddUser() {
                   </div>
                 </div>
               ) : (
-                <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-3 text-xs text-blue-800">
-                  <CheckCircleIcon className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <div className="p-3.5 bg-brand-50 border border-brand-200 rounded-xl flex items-start gap-3 text-xs text-brand-800">
+                  <CheckCircleIcon className="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold">Chế độ Nhân sự / Quản trị:</span> Bắt buộc nhập <strong>Tên đăng nhập (Username)</strong>, <strong>Mật khẩu</strong> và <strong>Email</strong> để nhân viên đăng nhập vào hệ thống POS / Dashboard.
                   </div>
@@ -413,12 +413,12 @@ export default function AddUser() {
             <div className="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <UserIcon className="w-5 h-5 text-blue-600" />
+                  <UserIcon className="w-5 h-5 text-brand-600" />
                   <Typography className="font-bold text-slate-800 text-sm">
                     2. Thông tin tài khoản cơ bản
                   </Typography>
                 </div>
-                <span className="text-xs font-semibold text-slate-400">
+                <span className="text-xs font-semibold text-content-muted">
                   Bước 2/3
                 </span>
               </div>
@@ -437,7 +437,7 @@ export default function AddUser() {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                       errors.fullName
                         ? "border-red-400 focus:ring-red-200 bg-red-50/20"
-                        : "border-slate-200 focus:ring-blue-100 focus:border-blue-500"
+                        : "border-slate-200 focus:ring-brand-500/20 focus:border-brand-600"
                     }`}
                   />
                   {errors.fullName && (
@@ -461,10 +461,10 @@ export default function AddUser() {
                       className={`w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.phone
                           ? "border-red-400 focus:ring-red-200 bg-red-50/20"
-                          : "border-slate-200 focus:ring-blue-100 focus:border-blue-500"
+                          : "border-slate-200 focus:ring-brand-500/20 focus:border-brand-600"
                       }`}
                     />
-                    <PhoneIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <PhoneIcon className="w-4 h-4 text-content-muted absolute left-3 top-3" />
                   </div>
                   {errors.phone && (
                     <p className="text-red-500 text-[11px] mt-1 font-medium">
@@ -487,10 +487,10 @@ export default function AddUser() {
                       className={`w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.email
                           ? "border-red-400 focus:ring-red-200 bg-red-50/20"
-                          : "border-slate-200 focus:ring-blue-100 focus:border-blue-500"
+                          : "border-slate-200 focus:ring-brand-500/20 focus:border-brand-600"
                       }`}
                     />
-                    <EnvelopeIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <EnvelopeIcon className="w-4 h-4 text-content-muted absolute left-3 top-3" />
                   </div>
                   {errors.email && (
                     <p className="text-red-500 text-[11px] mt-1 font-medium">
@@ -507,7 +507,7 @@ export default function AddUser() {
                   <select
                     value={form.status}
                     onChange={(e) => handleChange("status", e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
                   >
                     <option value="active">Đang hoạt động (ACTIVE)</option>
                     <option value="inactive">Tạm ngưng / Khóa (INACTIVE)</option>
@@ -528,7 +528,7 @@ export default function AddUser() {
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.username
                           ? "border-red-400 focus:ring-red-200 bg-red-50/20"
-                          : "border-slate-200 focus:ring-blue-100 focus:border-blue-500"
+                          : "border-slate-200 focus:ring-brand-500/20 focus:border-brand-600"
                       }`}
                     />
                     {errors.username && (
@@ -554,14 +554,14 @@ export default function AddUser() {
                         className={`w-full pl-9 pr-10 py-2.5 text-xs rounded-xl border bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                           errors.password
                             ? "border-red-400 focus:ring-red-200 bg-red-50/20"
-                            : "border-slate-200 focus:ring-blue-100 focus:border-blue-500"
+                            : "border-slate-200 focus:ring-brand-500/20 focus:border-brand-600"
                         }`}
                       />
-                      <KeyIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                      <KeyIcon className="w-4 h-4 text-content-muted absolute left-3 top-3" />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 focus:outline-none"
+                        className="absolute right-3 top-3 text-content-muted hover:text-content-primary focus:outline-none"
                         title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                       >
                         {showPassword ? (
@@ -583,15 +583,15 @@ export default function AddUser() {
 
             {/* ================= KHỐI 3A: HỒ SƠ NHÂN VIÊN (NẾU LÀ EMPLOYEE/MANAGE/ADMIN) ================= */}
             {isEmployeeOrManager && (
-              <div className="bg-white p-5 md:p-6 rounded-2xl border border-blue-100 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-blue-50 pb-3">
+              <div className="bg-white p-5 md:p-6 rounded-2xl border border-brand-100 shadow-xs space-y-4">
+                <div className="flex items-center justify-between border-b border-brand-50 pb-3">
                   <div className="flex items-center gap-2">
-                    <BriefcaseIcon className="w-5 h-5 text-blue-600" />
+                    <BriefcaseIcon className="w-5 h-5 text-brand-600" />
                     <Typography className="font-bold text-slate-800 text-sm">
                       3. Hồ sơ công việc & Hợp đồng nhân sự
                     </Typography>
                   </div>
-                  <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
                     Employee Profile
                   </span>
                 </div>
@@ -607,7 +607,7 @@ export default function AddUser() {
                       onChange={(e) =>
                         handleEmployeeChange("position", e.target.value)
                       }
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
                     >
                       <option value="Thu ngân (Cashier)">Thu ngân (Cashier)</option>
                       <option value="Nhân viên bán hàng (Sales Staff)">
@@ -638,7 +638,7 @@ export default function AddUser() {
                       onChange={(e) =>
                         handleEmployeeChange("shift", e.target.value)
                       }
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
                     >
                       <option value="Ca sáng (06:00 - 14:00)">
                         Ca sáng (06:00 - 14:00)
@@ -675,7 +675,7 @@ export default function AddUser() {
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.salary
                           ? "border-red-400 focus:ring-red-200"
-                          : "border-slate-200 focus:ring-blue-100 focus:border-blue-500"
+                          : "border-slate-200 focus:ring-brand-500/20 focus:border-brand-600"
                       }`}
                     />
                     {errors.salary && (
@@ -697,9 +697,9 @@ export default function AddUser() {
                         onChange={(e) =>
                           handleEmployeeChange("hireDate", e.target.value)
                         }
-                        className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                        className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
                       />
-                      <CalendarDaysIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+                      <CalendarDaysIcon className="w-4 h-4 text-content-muted absolute left-3 top-3 pointer-events-none" />
                     </div>
                   </div>
                 </div>
@@ -760,7 +760,7 @@ export default function AddUser() {
                           : "border-slate-200 focus:ring-emerald-100 focus:border-emerald-500"
                       }`}
                     />
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="text-[11px] text-content-secondary mt-1 font-medium">
                       1 điểm = 1.000 đ giảm giá trực tiếp khi thanh toán tại quầy
                     </p>
                     {errors.loyaltyPoints && (

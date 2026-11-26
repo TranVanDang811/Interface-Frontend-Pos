@@ -44,11 +44,16 @@ export function Navbar({ brandName, routes, action }) {
 
   return (
     <MTNavbar className="p-3">
-      <div className="container mx-auto flex items-center justify-between text-blue-gray-900">
-        <Link to="/">
+      <div className="container mx-auto flex items-center justify-between text-content-primary">
+        <Link to="/" className="flex items-center gap-2">
+          <img
+            src="/img/logo-ct.png"
+            alt={brandName || "DANGCAP POS"}
+            className="w-7 h-7 rounded-lg object-cover bg-black border border-border"
+          />
           <Typography
             variant="small"
-            className="mr-4 ml-2 cursor-pointer py-1.5 font-bold"
+            className="mr-4 cursor-pointer py-1.5 font-bold"
           >
             {brandName}
           </Typography>
@@ -83,7 +88,7 @@ export function Navbar({ brandName, routes, action }) {
 }
 
 Navbar.defaultProps = {
-  brandName: "Material Tailwind React",
+  brandName: "DANGCAP POS",
   action: (
     <a
       href="https://www.creative-tim.com/product/material-tailwind-dashboard-react"

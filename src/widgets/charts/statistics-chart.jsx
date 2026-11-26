@@ -17,7 +17,7 @@ export function StatisticsChart({ chart, title, description, footer }) {
       <CardHeader
         floated={false}
         shadow={false}
-        className="mx-4 mt-4 rounded-xl p-4 bg-blue-50"
+        className="mx-4 mt-4 rounded-xl p-4 bg-brand-50/50 dark:bg-brand-950/20"
       >
         <Chart {...chart} />
       </CardHeader>

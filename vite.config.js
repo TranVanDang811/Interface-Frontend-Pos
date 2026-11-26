@@ -6,6 +6,10 @@ export default defineConfig({
   resolve: {
     alias: [{ find: "@", replacement: "/src" }],
   },
+  test: {
+    globals: true,
+    environment: "node",
+  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
