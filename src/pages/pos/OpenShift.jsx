@@ -1,15 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, Input, Button, Typography, Select, Option } from "@material-tailwind/react";
-import { ArrowLeftIcon, BanknotesIcon, BuildingStorefrontIcon } from "@heroicons/react/24/solid";
-import { useDispatch } from "react-redux";
+import { ArrowLeftIcon, BanknotesIcon, BuildingStorefrontIcon, CheckCircleIcon } from "@heroicons/react/24/solid";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
-import { openShift } from "@/features/shift/shiftThunks";
+import { openShift, fetchCurrentShift } from "@/features/shift/shiftThunks";
 import { showAlert } from "@/features/alert/alertSlice";
 
 export default function OpenShift() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const { currentShift } = useSelector((state) => state.shift);
 
   // default tiền
   const [openingCash, setOpeningCash] = useState(1765000);
@@ -18,6 +20,10 @@ export default function OpenShift() {
   const [shiftOption, setShiftOption] = useState("A");
 
   const [note, setNote] = useState("");
+
+  useEffect(() => {
+    dispatch(fetchCurrentShift());
+  }, [dispatch]);
 
   const handleSubmit = async () => {
     if (!openingCash || Number(openingCash) <= 0) {
@@ -50,10 +56,27 @@ export default function OpenShift() {
 
       navigate("/pos");
     } catch (err) {
+      const errorMsg =
+        err?.message ||
+        (typeof err === "string" ? err : "Không thể mở ca làm việc.");
+      
+      // Nếu ca đã được mở trước đó
+      if (err?.code === 5014 || errorMsg.includes("đã được mở") || errorMsg.includes("already opened")) {
+        dispatch(
+          showAlert({
+            type: "orange",
+            message: "Ca làm việc hiện tại đã được mở sẵn. Đang chuyển về màn hình POS...",
+          })
+        );
+        await dispatch(fetchCurrentShift());
+        navigate("/pos");
+        return;
+      }
+
       dispatch(
         showAlert({
           type: "red",
-          message: err || "Không thể mở ca",
+          message: errorMsg,
         })
       );
     }
@@ -82,6 +105,35 @@ export default function OpenShift() {
             Xác nhận số tiền mặt đầu ca trước khi bắt đầu phiên bán hàng
           </Typography>
         </div>
+
+        {currentShift?.status === "OPEN" && (
+          <div className="mb-5 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 space-y-3">
+            <div className="flex items-center gap-2 font-bold text-xs">
+              <CheckCircleIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+              <span>Hệ thống đã có ca làm việc đang mở ({currentShift.shiftCode})</span>
+            </div>
+            <p className="text-[11px] text-content-secondary leading-relaxed">
+              Bạn không cần mở ca lại. Hãy bấm nút bên dưới để vào quầy bán hàng POS hoặc vào mục quản lý ca để xem kết toán / đóng ca.
+            </p>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                onClick={() => navigate("/pos")}
+                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2 font-bold text-xs shadow-xs"
+              >
+                Vào Bán Hàng Ngay (POS)
+              </Button>
+              <Button
+                size="sm"
+                variant="outlined"
+                onClick={() => navigate("/pos/manage")}
+                className="border-emerald-600 text-emerald-700 dark:text-emerald-400 rounded-xl py-2 font-bold text-xs"
+              >
+                Quản Lý Ca
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-col gap-4">
           {/* Option A B C */}

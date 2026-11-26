@@ -26,8 +26,8 @@ class PosRealtimeClient {
       const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
       const host = typeof window !== "undefined" ? window.location.hostname : "localhost";
       const defaultWsUrl = import.meta.env.DEV
-        ? `${isHttps ? "wss:" : "ws:"}//${host}:8080/ws/pos`
-        : `${isHttps ? "wss:" : "ws:"}//${typeof window !== "undefined" ? window.location.host : "localhost"}/ws/pos`;
+        ? `${isHttps ? "wss:" : "ws:"}//${host}:8080/backend/ws/pos`
+        : `${isHttps ? "wss:" : "ws:"}//${typeof window !== "undefined" ? window.location.host : "localhost"}/backend/ws/pos`;
       const wsUrl = envWsUrl || defaultWsUrl;
 
       this.ws = new WebSocket(wsUrl);
