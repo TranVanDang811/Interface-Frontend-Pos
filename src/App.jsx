@@ -73,14 +73,10 @@ function App() {
           {/* Redirect /auth nếu đã login */}
           <Route path="/auth/*" element={<Auth />} />
 
-          {/* ADMIN Dashboard - Cho phép cả /dashboard và /dashboard/* */}
+          {/* ADMIN Dashboard - Tự động chuẩn hóa /dashboard về /dashboard/home */}
           <Route
             path="/dashboard"
-            element={
-              <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGE"]}>
-                <Dashboard />
-              </RoleProtectedRoute>
-            }
+            element={<Navigate to="/dashboard/home" replace />}
           />
           <Route
             path="/dashboard/*"
