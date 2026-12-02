@@ -63,8 +63,9 @@ const importOrderAPI = {
     }).then(res => res.data.result),
 
   // EXPORT EXCEL
-  exportExcel: () =>
+  exportExcel: (scope) =>
     axiosInstance.get(`${BASE_URL}/export`, {
+      params: scope ? { scope } : undefined,
       responseType: "blob"
     }),
 };

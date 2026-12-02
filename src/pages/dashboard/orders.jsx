@@ -265,7 +265,7 @@ export function Orders() {
         title="Lịch Sử Đơn Hàng"
         subtitle="Quản lý danh sách đơn hàng bán lẻ, giỏ hàng sản phẩm, voucher giảm giá và trạng thái xử lý"
         breadcrumbs={[
-          { label: "Bán hàng", path: "/dashboard/pos" },
+          { label: "Bán hàng", path: "/pos" },
           { label: "Lịch sử đơn hàng" },
         ]}
         action={
@@ -273,7 +273,7 @@ export function Orders() {
             <Button
               size="sm"
               variant="outlined"
-              className="flex items-center gap-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 normal-case text-xs font-semibold rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+              className="flex items-center gap-2 border-border text-content-secondary hover:text-content-primary normal-case text-xs font-semibold rounded-xl px-3.5 py-2.5 bg-surface hover:bg-surface-elevated transition"
               onClick={() => loadData(page)}
             >
               <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -282,7 +282,7 @@ export function Orders() {
             <Button
               size="sm"
               className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white normal-case text-xs font-semibold rounded-xl px-4 py-2.5 shadow-sm transition"
-              onClick={() => navigate("/dashboard/pos")}
+              onClick={() => navigate("/pos")}
             >
               <ShoppingBagIcon className="w-4 h-4" />
               Tạo đơn POS

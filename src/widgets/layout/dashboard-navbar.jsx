@@ -84,9 +84,9 @@ export function DashboardNavbar() {
       blurred={false}
       className="sticky top-3 z-30 rounded-2xl border border-border/90 bg-surface/95 backdrop-blur-md px-3.5 sm:px-5 py-2.5 shadow-pos-card transition-all duration-200"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 w-full">
         {/* Left: Mobile Toggle & Breadcrumbs */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
           <button
             type="button"
             className="xl:hidden w-9 h-9 flex items-center justify-center rounded-xl border border-border bg-surface-elevated text-content-secondary hover:text-content-primary hover:border-border-strong transition-colors flex-shrink-0"
@@ -96,7 +96,7 @@ export function DashboardNavbar() {
             <Bars3Icon strokeWidth={2.2} className="h-5 w-5" />
           </button>
 
-          <nav className="flex items-center gap-2 min-w-0" aria-label="Breadcrumb">
+          <nav className="flex items-center gap-1.5 sm:gap-2 min-w-0" aria-label="Breadcrumb">
             <Link
               to="/dashboard/home"
               className="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-900/50 border border-brand-200/70 dark:border-brand-700/40 flex items-center justify-center text-brand-600 dark:text-accent-400 hover:scale-105 transition-transform flex-shrink-0"
@@ -106,11 +106,11 @@ export function DashboardNavbar() {
             </Link>
             <Link
               to={layout === "dashboard" ? "/dashboard/home" : `/${layout || "dashboard"}`}
-              className="hidden sm:inline text-xs font-medium text-content-muted hover:text-brand-600 dark:hover:text-accent-400 transition-colors truncate"
+              className="hidden md:inline text-xs font-medium text-content-muted hover:text-brand-600 dark:hover:text-accent-400 transition-colors truncate"
             >
               {layout === "dashboard" ? "Hệ thống POS" : layout}
             </Link>
-            <span className="hidden sm:inline text-content-muted text-xs">/</span>
+            <span className="hidden md:inline text-content-muted text-xs">/</span>
             <span className="text-xs sm:text-sm font-bold text-content-heading tracking-tight truncate">
               {displayName}
             </span>
@@ -118,7 +118,7 @@ export function DashboardNavbar() {
         </div>
 
         {/* Right: Theme Switch, Settings, Quick POS CTA & User Menu */}
-        <div className="flex items-center gap-2 sm:gap-2.5 ml-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 ml-auto">
           {/* Instant Light / Dark Mode Switch */}
           <button
             type="button"
@@ -149,7 +149,7 @@ export function DashboardNavbar() {
           <Button
             size="sm"
             onClick={() => navigate("/pos")}
-            className="pos-btn-primary py-2 px-3 sm:px-3.5 text-xs font-semibold normal-case shadow-xs"
+            className="pos-btn-primary py-2 px-2.5 sm:px-3.5 text-xs font-semibold normal-case shadow-xs flex items-center gap-1.5"
             title="Chuyển sang màn hình Bán hàng (POS Register)"
           >
             <ShoppingBagIcon className="h-4 w-4 text-accent-200" />

@@ -21,7 +21,7 @@ import {
 const MEMBERSHIP_LEVELS = [
   { key: "NONE", label: "Mới / Thường", color: "bg-gray-100 text-gray-700 border-gray-300" },
   { key: "BRONZE", label: "Hạng Đồng (Bronze)", color: "bg-amber-100 text-amber-900 border-amber-300" },
-  { key: "SILVER", label: "Hạng Bạc (Silver)", color: "bg-slate-200 text-slate-800 border-slate-300" },
+  { key: "SILVER", label: "Hạng Bạc (Silver)", color: "bg-stone-100 text-stone-800 border-stone-300 dark:bg-stone-800/60 dark:text-stone-300 dark:border-stone-700" },
   { key: "GOLD", label: "Hạng Vàng (Gold)", color: "bg-yellow-100 text-yellow-900 border-yellow-400" },
   { key: "PLATINUM", label: "Bạch Kim (Platinum)", color: "bg-purple-100 text-purple-900 border-purple-300" },
 ];

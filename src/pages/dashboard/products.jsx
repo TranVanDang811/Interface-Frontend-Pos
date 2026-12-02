@@ -166,8 +166,18 @@ export function Products() {
       dispatch(showAlert({ message: "Tên sản phẩm không được để trống", type: "amber" }));
       return;
     }
-    if (!editForm.productCode.trim()) {
+    const trimmedCode = editForm.productCode.trim();
+    if (!trimmedCode) {
       dispatch(showAlert({ message: "Mã sản phẩm không được để trống", type: "amber" }));
+      return;
+    }
+    if (!/^\d{6}$/.test(trimmedCode)) {
+      dispatch(
+        showAlert({
+          message: "Mã sản phẩm phải gồm đúng 6 chữ số (VD: Nguyên liệu 990001, Danh mục 1 100001, Danh mục 2 110001)",
+          type: "amber",
+        })
+      );
       return;
     }
 
@@ -687,15 +697,19 @@ export function Products() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4 text-xs sm:text-sm overflow-y-auto flex-1 pr-1">
               <div>
                 <label className="block text-xs font-bold text-content-secondary mb-1">
-                  Mã sản phẩm *
+                  Mã sản phẩm (6 chữ số) *
                 </label>
                 <input
                   type="text"
                   name="productCode"
+                  maxLength={6}
                   value={editForm.productCode}
                   onChange={handleEditChange}
                   className="w-full h-10 px-3.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-canvas dark:bg-surface-elevated text-content-primary font-mono font-bold"
                 />
+                <span className="text-[10px] text-content-secondary mt-1 block">
+                  Quy chuẩn 6 số: Nguyên liệu 99xxxx, Danh mục 1 10xxxx, Danh mục 2 11xxxx...
+                </span>
               </div>
 
               <div>

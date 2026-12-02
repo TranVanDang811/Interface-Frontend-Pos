@@ -4,6 +4,7 @@ import {
   CubeIcon,
   TagIcon,
   ArrowDownTrayIcon,
+  ClipboardDocumentCheckIcon,
   UserGroupIcon,
   IdentificationIcon,
   UserIcon,
@@ -18,6 +19,8 @@ import {
   ServerStackIcon,
   RectangleStackIcon,
   SparklesIcon,
+  ClockIcon,
+  ScaleIcon,
 } from "@heroicons/react/24/solid";
 import { Home } from "@/pages/dashboard";
 import { AiAssistant } from "@/pages/dashboard/AiAssistant";
@@ -25,6 +28,7 @@ import { SignIn, SignUp } from "@/pages/auth";
 import Products from "./pages/dashboard/products";
 import AddProduct from "./pages/product/AddProduct";
 import ImportOrders from "./pages/dashboard/ImportOrders";
+import ConfirmedImportOrders from "./pages/dashboard/ConfirmedImportOrders";
 import Users from "./pages/dashboard/users";
 import Customers from "./pages/customers";
 import Payments from "./pages/dashboard/payments";
@@ -35,6 +39,8 @@ import POS from "./layouts/pos";
 import ChangePassword from "./pages/auth/ChangePassword";
 import Orders from "./pages/dashboard/orders";
 import ProductsHistory from "./pages/dashboard/ProductsHistory";
+import AuditLogs from "./pages/dashboard/AuditLogs";
+import ShiftHistory from "./pages/dashboard/ShiftHistory";
 
 const icon = {
   className: "w-5 h-5 text-inherit",
@@ -88,6 +94,12 @@ export const routes = [
             path: "/import-orders",
             element: <ImportOrders />,
           },
+          {
+            icon: <ClipboardDocumentCheckIcon {...subIcon} />,
+            name: "Confirmed Orders",
+            path: "/confirmed-import-orders",
+            element: <ConfirmedImportOrders />,
+          },
         ],
       },
     ],
@@ -120,6 +132,12 @@ export const routes = [
             name: "Products Sales",
             path: "/products-history",
             element: <ProductsHistory />,
+          },
+          {
+            icon: <ScaleIcon {...subIcon} />,
+            name: "Shift History",
+            path: "/shift-history",
+            element: <ShiftHistory />,
           },
         ],
       },
@@ -183,6 +201,13 @@ export const routes = [
             name: "Suppliers",
             path: "/suppliers",
             element: <Suppliers />,
+            roles: ["ADMIN"],
+          },
+          {
+            icon: <ClockIcon {...subIcon} />,
+            name: "Audit Logs",
+            path: "/audit-logs",
+            element: <AuditLogs />,
             roles: ["ADMIN"],
           },
         ],

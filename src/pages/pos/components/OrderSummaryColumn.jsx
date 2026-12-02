@@ -32,7 +32,7 @@ export default function OrderSummaryColumn({
       </div>
 
       {/* Item list */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+      <div className="flex-1 max-h-[320px] lg:max-h-none overflow-y-auto p-4 space-y-2.5">
         {order.length === 0 ? (
           <div className="h-48 flex flex-col items-center justify-center text-content-muted text-xs">
             Giỏ hàng trống

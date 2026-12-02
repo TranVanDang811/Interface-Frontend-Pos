@@ -28,9 +28,23 @@ export const formatDate = (date) => {
   return d.toLocaleDateString("vi-VN");
 };
 
+/**
+ * Returns YYYY-MM-DD string using client's LOCAL timezone.
+ * Avoids UTC day-shift bugs caused by .toISOString().split('T')[0]
+ * when client is ahead of UTC (e.g. GMT+7 Vietnam between 00:00 - 06:59).
+ */
+export const getLocalDateStr = (date = new Date()) => {
+  const d = date instanceof Date ? date : new Date(date);
+  if (isNaN(d.getTime())) return "";
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 export default {
   formatMoney,
   formatDateTime,
   formatDate,
+  getLocalDateStr,
 };
-

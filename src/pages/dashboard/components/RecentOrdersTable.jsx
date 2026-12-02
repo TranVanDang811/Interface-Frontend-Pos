@@ -45,6 +45,11 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
     return list;
   }, [recentOrders, statusFilter]);
 
+  // Display maximum 5 recent orders to prevent card stretching
+  const displayedOrders = useMemo(() => {
+    return filteredOrders.slice(0, 5);
+  }, [filteredOrders]);
+
   const handleCopy = (e, code) => {
     e.stopPropagation();
     if (!code || !navigator?.clipboard) return;
@@ -67,7 +72,7 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                 Đơn Hàng Gần Đây
               </h2>
               <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-surface-elevated border border-border text-content-secondary tabular-nums">
-                {recentOrders?.length || 0}
+                {displayedOrders.length}
               </span>
             </div>
             <p className="text-xs text-content-muted mt-0.5">
@@ -111,19 +116,28 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
       </div>
 
       {/* Body */}
-      {filteredOrders.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 rounded-xl bg-canvas-subtle border border-dashed border-border">
+      {displayedOrders.length === 0 ? (
+        <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 rounded-xl bg-canvas-subtle border border-dashed border-border min-h-[220px]">
           <div className="w-12 h-12 rounded-2xl bg-surface border border-border flex items-center justify-center text-content-muted mb-3">
             <ShoppingBagIcon className="w-6 h-6 opacity-60" />
           </div>
           <p className="text-sm font-semibold text-content-primary">
             Không có đơn hàng phù hợp
           </p>
-          <p className="text-xs text-content-muted mt-1">
+          <p className="text-xs text-content-muted mt-1 max-w-xs">
             {statusFilter === "ALL"
               ? "Đơn hàng tạo từ màn hình POS sẽ xuất hiện tại đây."
               : "Thử chọn bộ lọc Tất cả để xem các đơn gần đây."}
           </p>
+          {statusFilter !== "ALL" && (
+            <button
+              type="button"
+              onClick={() => setStatusFilter("ALL")}
+              className="mt-3 px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface border border-border text-brand-600 dark:text-accent-400 hover:bg-surface-elevated transition-colors"
+            >
+              Xem tất cả đơn
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -139,13 +153,13 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle text-xs sm:text-[13px]">
-                {filteredOrders.map((order, idx) => (
+                {displayedOrders.map((order, idx) => (
                   <tr
                     key={`${order.orderCode}-${idx}`}
                     onClick={() => navigate("/dashboard/orders-history")}
-                    className="pos-table-row cursor-pointer group"
+                    className="pos-table-row cursor-pointer group hover:bg-canvas-subtle/80 transition-colors"
                   >
-                    <td className="py-3 px-3">
+                    <td className="py-2.5 px-3">
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono font-bold text-content-heading group-hover:text-brand-600 dark:group-hover:text-accent-400 transition-colors">
                           {order.orderCode}
@@ -166,7 +180,7 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                       </div>
                     </td>
 
-                    <td className="py-3 px-3">
+                    <td className="py-2.5 px-3">
                       <div className="font-medium text-content-primary">
                         {getRelativeTimeLabel(order.createdAt)}
                       </div>
@@ -175,11 +189,11 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                       </div>
                     </td>
 
-                    <td className="py-3 px-3 text-center">
+                    <td className="py-2.5 px-3 text-center">
                       <StatusBadge status={order.status} />
                     </td>
 
-                    <td className="py-3 px-3 text-right font-extrabold text-content-heading tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-extrabold text-content-heading tabular-nums">
                       {formatMoney(order.amount)}
                     </td>
                   </tr>
@@ -190,11 +204,11 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
 
           {/* Mobile Responsive Cards */}
           <div className="md:hidden space-y-2.5 flex-1">
-            {filteredOrders.map((order, idx) => (
+            {displayedOrders.map((order, idx) => (
               <div
                 key={`${order.orderCode}-m-${idx}`}
                 onClick={() => navigate("/dashboard/orders-history")}
-                className="p-3.5 rounded-xl bg-canvas-subtle border border-border-subtle flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-transform"
+                className="p-3 rounded-xl bg-canvas-subtle border border-border-subtle flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-transform"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
@@ -219,6 +233,21 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
           </div>
         </>
       )}
+
+      {/* Footer matching TopProductsLeaderboard */}
+      <div className="pt-3.5 mt-3.5 border-t border-border-subtle flex items-center justify-between text-xs">
+        <span className="text-content-muted text-[11px]">
+          Hiển thị tối đa 5 đơn gần nhất
+        </span>
+        <button
+          type="button"
+          onClick={() => navigate("/dashboard/orders-history")}
+          className="inline-flex items-center gap-1 font-bold text-brand-600 dark:text-accent-400 hover:underline"
+        >
+          <span>Xem tất cả đơn</span>
+          <ChevronRightIcon className="w-3.5 h-3.5" />
+        </button>
+      </div>
     </div>
   );
 }

@@ -369,7 +369,7 @@ export function Discounts() {
         title="Quản Lý Khuyến Mãi & Voucher"
         subtitle="Quản lý danh sách mã giảm giá, mức giảm trừ tiền mặt, thời hạn áp dụng tại quầy thu ngân POS"
         breadcrumbs={[
-          { label: "Bán hàng", path: "/dashboard/pos" },
+          { label: "Bán hàng", path: "/pos" },
           { label: "Khuyến mãi" },
         ]}
         action={
@@ -378,7 +378,7 @@ export function Discounts() {
               size="sm"
               variant="outlined"
               onClick={() => dispatch(fetchDiscounts())}
-              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl transition text-xs"
+              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold text-content-secondary hover:text-content-primary border-border bg-surface hover:bg-surface-elevated rounded-xl transition text-xs"
             >
               <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
               Làm mới
@@ -550,14 +550,14 @@ export function Discounts() {
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-border">
                     {paginatedList.map((discount) => {
                       const st = getDiscountStatus(discount);
 
                       return (
                         <tr
                           key={discount.id}
-                          className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-brand-50/30 dark:hover:bg-surface-elevated transition-colors"
                         >
                           {/* Mã Code */}
                           <td className="py-3.5 px-5">
@@ -658,7 +658,7 @@ export function Discounts() {
                               <button
                                 type="button"
                                 onClick={() => handleDelete(discount)}
-                                className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors"
+                                className="p-1.5 text-content-secondary hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors"
                                 title="Xóa voucher"
                               >
                                 <TrashIcon className="w-4 h-4" />
@@ -674,7 +674,7 @@ export function Discounts() {
 
               {/* Phân trang Client-side */}
               {totalPages > 1 && (
-                <div className="border-t border-slate-100 dark:border-slate-800 p-4">
+                <div className="border-t border-border p-4">
                   <Pagination
                     page={currentPage - 1}
                     totalPages={totalPages}
@@ -691,20 +691,20 @@ export function Discounts() {
       {modalOpen && (
         <div
           onClick={() => setModalOpen(false)}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fade-in"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 animate-scale-up"
+            className="bg-surface rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-pos-modal overflow-hidden border border-border animate-scale-up"
           >
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-850/50">
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-canvas-subtle/50">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded-xl border border-brand-100 dark:border-brand-900/40">
                   <TicketIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <Typography variant="h6" className="font-bold text-slate-900 dark:text-white text-base">
+                  <Typography variant="h6" className="font-bold text-content-primary text-base">
                     {modalMode === "create"
                       ? "Tạo Mã Khuyến Mãi Mới"
                       : "Chỉnh Sửa Mã Khuyến Mãi"}
@@ -717,7 +717,7 @@ export function Discounts() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-content-muted hover:text-content-primary p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="text-content-muted hover:text-content-primary p-1.5 rounded-xl hover:bg-surface-elevated transition"
               >
                 <XMarkIcon className="w-5 h-5" />
               </button>
@@ -728,7 +728,7 @@ export function Discounts() {
               <div className="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto flex-1">
               {/* Mã Voucher */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
                   Mã Voucher / Khuyến Mãi <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -737,7 +737,7 @@ export function Discounts() {
                   placeholder="VD: GIAM20K, CHAOHEXIN..."
                   value={form.code}
                   onChange={handleFormChange}
-                  className="w-full px-3.5 py-2.5 text-xs font-mono font-bold uppercase bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-content-muted focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                  className="w-full px-3.5 py-2.5 text-xs font-mono font-bold uppercase bg-surface border border-border rounded-xl text-content-primary placeholder:text-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   required
                 />
                 <span className="text-[11px] text-content-secondary mt-1 block font-medium">
@@ -747,7 +747,7 @@ export function Discounts() {
 
               {/* Tên chương trình */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
                   Tên Chương Trình <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -756,14 +756,14 @@ export function Discounts() {
                   placeholder="VD: Giảm giá mừng khai trương, Tri ân khách VIP..."
                   value={form.name}
                   onChange={handleFormChange}
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                  className="w-full px-3.5 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   required
                 />
               </div>
 
               {/* Mức giảm giá (VNĐ) */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
                   Giá Trị Giảm Trừ Tiền Mặt (VNĐ) <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -772,9 +772,9 @@ export function Discounts() {
                   placeholder="VD: 20000, 50000..."
                   value={form.value}
                   onChange={handleFormChange}
-                  min="1"
-                  step="1000"
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                  min="0"
+                  step="any"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-surface border border-border rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   required
                 />
                 <div className="flex items-center justify-between mt-1 text-[11px]">
@@ -792,7 +792,7 @@ export function Discounts() {
               {/* Thời gian: Bắt đầu & Kết thúc */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
                     Ngày Giờ Bắt Đầu <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -800,13 +800,13 @@ export function Discounts() {
                     name="startDate"
                     value={form.startDate}
                     onChange={handleFormChange}
-                    className="w-full px-3 py-2.5 text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    className="w-full px-3 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
                     Ngày Giờ Kết Thúc <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -814,7 +814,7 @@ export function Discounts() {
                     name="endDate"
                     value={form.endDate}
                     onChange={handleFormChange}
-                    className="w-full px-3 py-2.5 text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    className="w-full px-3 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     required
                   />
                 </div>
@@ -830,7 +830,7 @@ export function Discounts() {
                     onChange={handleFormChange}
                     className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
                   />
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-semibold text-content-primary">
                     Kích hoạt chương trình ngay lập tức
                   </span>
                 </label>
@@ -838,12 +838,12 @@ export function Discounts() {
               </div>
 
               {/* Footer Buttons */}
-              <div className="flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 dark:border-slate-800 shrink-0 bg-slate-50/50 dark:bg-slate-850/50">
+              <div className="flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-border shrink-0 bg-canvas-subtle/50">
                 <Button
                   type="button"
                   variant="outlined"
                   size="sm"
-                  className="normal-case text-xs font-semibold border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl"
+                  className="normal-case text-xs font-semibold border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated rounded-xl"
                   onClick={() => setModalOpen(false)}
                 >
                   Hủy

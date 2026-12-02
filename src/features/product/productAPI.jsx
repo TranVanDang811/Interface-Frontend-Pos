@@ -46,6 +46,11 @@ export default {
     axiosInstance.get("/products/statistics")
       .then((res) => res.data),
 
+  // Generate next 6-digit product code by category
+  generateProductCode: (categoryName) =>
+    axiosInstance.get("/products/generate-code", { params: { categoryName } })
+      .then((res) => res.data),
+
   // Get products by supplier
   getProductsBySupplier: (supplierId) =>
     axiosInstance.get(`/products/by-supplier/${supplierId}`)

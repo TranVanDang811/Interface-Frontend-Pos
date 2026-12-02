@@ -144,3 +144,16 @@ export const fetchProductsBySupplier = createAsyncThunk(
     }
   }
 );
+
+// Auto-generate 6-digit product code by category
+export const generateProductCode = createAsyncThunk(
+  "product/generateCode",
+  async (categoryName, { rejectWithValue }) => {
+    try {
+      const res = await productAPI.generateProductCode(categoryName);
+      return res.result || res;
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);

@@ -116,13 +116,11 @@ export function Customers() {
     setSubmittingAdd(true);
 
     const payload = {
-      username: addForm.phone.trim(),
-      password: "Customer@" + addForm.phone.trim().slice(-4),
-      email: addForm.email?.trim() || null,
       fullName: addForm.fullName.trim(),
       phone: addForm.phone.trim(),
+      email: addForm.email?.trim() || null,
       status: "ACTIVE",
-      roles: ["CUSTOMER"],
+      roles: "CUSTOMER",
       customerProfile: {
         loyaltyPoints: Number(addForm.loyaltyPoints) || 0,
         membershipLevel: addForm.membershipLevel || "NONE",
@@ -208,7 +206,7 @@ export function Customers() {
         );
       case "SILVER":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+          <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-800 border border-stone-300 dark:bg-stone-800/60 dark:text-stone-300 dark:border-stone-700">
             Silver
           </span>
         );

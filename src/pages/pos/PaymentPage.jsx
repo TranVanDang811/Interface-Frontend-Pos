@@ -194,7 +194,17 @@ export default function PaymentPage() {
 
       const orderRes = await dispatch(createOrder(orderPayload)).unwrap();
 
-      // 2. Tạo bản ghi thanh toán
+      // 2. Tạo bản ghi thanh toán với Idempotency Key & Terminal ID để phòng chống thanh toán trùng lặp
+      const idempotencyKey =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `PAY-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+
+      const terminalId =
+        (typeof localStorage !== "undefined" &&
+          (localStorage.getItem("pos_terminal_id") || localStorage.getItem("terminalId"))) ||
+        "POS_1";
+
       const paymentPayload = {
         userPhone: customerPhone || null,
         orderId: orderRes.id,
@@ -202,6 +212,8 @@ export default function PaymentPage() {
         method: paymentMethod,
         usedPoints: usedPoints,
         note: `POS Payment - ${paymentMethod}`,
+        idempotencyKey,
+        terminalId,
       };
 
       const paymentRes = await dispatch(createPayment(paymentPayload)).unwrap();

@@ -117,7 +117,7 @@ export default function SettlementPos() {
       setIsSubmitting(true);
       const payload = {
         ...cash,
-        terminalId: currentShift?.terminalId || "MAIN_COUNTER",
+        terminalId: currentShift?.terminalId || localStorage.getItem("pos_terminal_id") || "POS_1",
         totalCash: totalAmount,
         note: note ? note.trim() : undefined,
       };
@@ -242,7 +242,7 @@ export default function SettlementPos() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/pos")}
-              className="p-2 rounded-xl bg-surface-elevated hover:bg-slate-200 dark:hover:bg-slate-800 text-content-secondary hover:text-content-primary transition cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+              className="p-2 rounded-xl bg-surface-elevated hover:bg-canvas-subtle text-content-secondary hover:text-content-primary transition cursor-pointer flex items-center gap-1.5 text-xs font-bold"
               title="Quay lại POS (Esc)"
             >
               <ArrowLeftIcon className="w-4 h-4" />
@@ -253,8 +253,15 @@ export default function SettlementPos() {
                 <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                   <BanknotesIcon className="w-5 h-5" />
                 </span>
-                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-content-primary">
+                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-content-primary flex items-center gap-2">
                   Kiểm Tiền & Kết Toán Ca
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                    (currentShift?.terminalId || "").includes("POS_2")
+                      ? "bg-purple-500/10 text-purple-600 border border-purple-500/20"
+                      : "bg-blue-500/10 text-blue-600 border border-blue-500/20"
+                  }`}>
+                    {currentShift?.terminalId ? (currentShift.terminalId === "POS_2" ? "POS 2" : "POS 1") : "POS 1"}
+                  </span>
                 </h1>
               </div>
               <p className="text-xs text-content-secondary mt-0.5">
@@ -264,6 +271,14 @@ export default function SettlementPos() {
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-center">
+            <button
+              onClick={() => navigate("/pos/shift-history")}
+              className="px-3 py-1.5 rounded-xl border border-border hover:bg-surface-elevated text-xs font-semibold text-content-secondary hover:text-content-primary transition flex items-center gap-1.5 cursor-pointer"
+              title="Xem lịch sử các ca đã kết toán"
+            >
+              <ClockIcon className="w-3.5 h-3.5 text-brand-500" />
+              <span>Lịch sử ca</span>
+            </button>
             <button
               onClick={handleReset}
               className="px-3 py-1.5 rounded-xl border border-border hover:bg-surface-elevated text-xs font-semibold text-content-secondary hover:text-content-primary transition flex items-center gap-1.5 cursor-pointer"
@@ -371,7 +386,7 @@ export default function SettlementPos() {
                         type="button"
                         onClick={() => handleStep(item.key, -1)}
                         disabled={count <= 0}
-                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-canvas-subtle disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
                         title="Giảm 1 tờ"
                       >
                         <MinusIcon className="w-3.5 h-3.5" />
@@ -389,7 +404,7 @@ export default function SettlementPos() {
                       <button
                         type="button"
                         onClick={() => handleStep(item.key, 1)}
-                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-canvas-subtle flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
                         title="Tăng 1 tờ"
                       >
                         <PlusIcon className="w-3.5 h-3.5" />

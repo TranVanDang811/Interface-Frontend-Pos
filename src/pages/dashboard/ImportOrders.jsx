@@ -18,6 +18,7 @@ import {
 import importOrderAPI from "@/features/importOrder/importOrderAPI";
 import { useNavigate } from "react-router-dom";
 import { formatDate } from "@/utils/dateUtils";
+import { getLocalDateStr } from "@/utils/format";
 import { fetchSuppliers } from "@/features/supplier/supplierThunks";
 import { showAlert } from "@/features/alert/alertSlice";
 import {
@@ -70,12 +71,13 @@ export function ImportOrders() {
     onConfirm: () => {},
   });
 
-  // Load danh sách đơn nhập
+  // Load danh sách đơn nhập đang xử lý (scope: PENDING)
   useEffect(() => {
     dispatch(
       fetchImportOrders({
         page: 1,
         size: pageSize,
+        scope: "PENDING",
         fromDate: fromDate || undefined,
         toDate: toDate || undefined,
         supplierName: supplierName || undefined,
@@ -89,18 +91,29 @@ export function ImportOrders() {
     dispatch(fetchSuppliers());
   }, [dispatch]);
 
-  // Quick stats calculation
+  // Quick stats calculation cho đơn đang xử lý
   const orderStats = useMemo(() => {
     if (!list || list.length === 0) {
-      return { total: totalElements || 0, imported: 0, pending: 0, overdue: 0 };
+      return { total: totalElements || 0, receiving: 0, draft: 0, overdue: 0 };
     }
-    const imported = list.filter((o) => (o.status || "").toUpperCase() === "IMPORTED").length;
-    const overdue = list.filter((o) => o.overdue && (o.status || "").toUpperCase() !== "IMPORTED" && (o.status || "").toUpperCase() !== "CANCELLED").length;
-    const pending = list.filter((o) => (o.status || "").toUpperCase() !== "IMPORTED" && (o.status || "").toUpperCase() !== "CANCELLED").length;
+    const receiving = list.filter(
+      (o) =>
+        (o.status || "").toUpperCase() === "RECEIVING" ||
+        (o.status || "").toUpperCase() === "PARTIALLY_IMPORTED"
+    ).length;
+    const draft = list.filter(
+      (o) => (o.status || "").toUpperCase() === "DRAFT"
+    ).length;
+    const overdue = list.filter(
+      (o) =>
+        o.overdue &&
+        (o.status || "").toUpperCase() !== "IMPORTED" &&
+        (o.status || "").toUpperCase() !== "CANCELLED"
+    ).length;
     return {
       total: totalElements || list.length,
-      imported,
-      pending,
+      receiving,
+      draft,
       overdue,
     };
   }, [list, totalElements]);
@@ -110,6 +123,7 @@ export function ImportOrders() {
       fetchImportOrders({
         page: newPage,
         size: pageSize,
+        scope: "PENDING",
         fromDate: fromDate || undefined,
         toDate: toDate || undefined,
         supplierName: supplierName || undefined,
@@ -123,7 +137,7 @@ export function ImportOrders() {
     setToDate("");
     setSupplierName("");
     setStatus("");
-    dispatch(fetchImportOrders({ page: 1, size: pageSize }));
+    dispatch(fetchImportOrders({ page: 1, size: pageSize, scope: "PENDING" }));
   };
 
   const handleConfirm = (order) => {
@@ -137,7 +151,26 @@ export function ImportOrders() {
         message: `Đơn hàng này đã quá 3 ngày từ ngày đặt (đã qua ${order.daysSinceOrder} ngày).\nNhà cung cấp không giao hàng (SL nhận = 0).\n\nTheo quy định, hệ thống sẽ xác nhận hoàn tất đơn với số lượng nhập kho = 0.\nBạn có chắc chắn muốn xác nhận chốt đơn không?`,
         confirmColor: "blue",
         confirmText: "Xác nhận chốt đơn",
-        onConfirm: () => dispatch(confirmImportOrder(order.id)),
+        onConfirm: async () => {
+          await dispatch(confirmImportOrder(order.id)).unwrap();
+          dispatch(
+            showAlert({
+              message: "Đã chốt đơn quá hạn! Đơn đã được chuyển sang mục 'Xác Nhận Đơn Hàng'.",
+              type: "green",
+            })
+          );
+          dispatch(
+            fetchImportOrders({
+              page: 1,
+              size: pageSize,
+              scope: "PENDING",
+              fromDate: fromDate || undefined,
+              toDate: toDate || undefined,
+              supplierName: supplierName || undefined,
+              status: status || undefined,
+            })
+          );
+        },
       });
       return;
     }
@@ -149,7 +182,26 @@ export function ImportOrders() {
         message: `Đơn hàng này đã quá 3 ngày (đã qua ${order.daysSinceOrder} ngày) và chỉ nhận được một phần (${totalReceived}/${order.totalQuantity}).\n\nTheo quy định, phần thiếu coi như NCC không giao. Hệ thống sẽ nhập ${totalReceived} sản phẩm vào kho và chốt hoàn thành đơn.\nBạn có chắc chắn muốn xác nhận?`,
         confirmColor: "blue",
         confirmText: "Xác nhận nhập kho",
-        onConfirm: () => dispatch(confirmImportOrder(order.id)),
+        onConfirm: async () => {
+          await dispatch(confirmImportOrder(order.id)).unwrap();
+          dispatch(
+            showAlert({
+              message: "Đã xác nhận nhập kho thành công! Đơn đã được chuyển sang mục 'Xác Nhận Đơn Hàng'.",
+              type: "green",
+            })
+          );
+          dispatch(
+            fetchImportOrders({
+              page: 1,
+              size: pageSize,
+              scope: "PENDING",
+              fromDate: fromDate || undefined,
+              toDate: toDate || undefined,
+              supplierName: supplierName || undefined,
+              status: status || undefined,
+            })
+          );
+        },
       });
       return;
     }
@@ -157,10 +209,29 @@ export function ImportOrders() {
     setConfirmConfig({
       open: true,
       title: "Xác nhận nhập kho",
-      message: "Xác nhận nhập số lượng thực nhận vào kho và cập nhật tồn kho/giá vốn?",
+      message: "Xác nhận nhập số lượng thực nhận vào kho và cập nhật tồn kho/giá vốn? Đơn sau khi nhập kho sẽ chuyển sang mục 'Xác Nhận Đơn Hàng'.",
       confirmColor: "blue",
       confirmText: "Xác nhận nhập kho",
-      onConfirm: () => dispatch(confirmImportOrder(order.id)),
+      onConfirm: async () => {
+        await dispatch(confirmImportOrder(order.id)).unwrap();
+        dispatch(
+          showAlert({
+            message: "Nhập kho thành công! Đơn hàng đã chuyển sang mục 'Xác Nhận Đơn Hàng'.",
+            type: "green",
+          })
+        );
+        dispatch(
+          fetchImportOrders({
+            page: 1,
+            size: pageSize,
+            scope: "PENDING",
+            fromDate: fromDate || undefined,
+            toDate: toDate || undefined,
+            supplierName: supplierName || undefined,
+            status: status || undefined,
+          })
+        );
+      },
     });
   };
 
@@ -171,7 +242,26 @@ export function ImportOrders() {
       message: "Bạn có chắc chắn muốn hủy phiếu nhập hàng này không?",
       confirmColor: "amber",
       confirmText: "Hủy phiếu",
-      onConfirm: () => dispatch(cancelImportOrder(id)),
+      onConfirm: async () => {
+        await dispatch(cancelImportOrder(id)).unwrap();
+        dispatch(
+          showAlert({
+            message: "Đã hủy phiếu nhập hàng thành công!",
+            type: "amber",
+          })
+        );
+        dispatch(
+          fetchImportOrders({
+            page: 1,
+            size: pageSize,
+            scope: "PENDING",
+            fromDate: fromDate || undefined,
+            toDate: toDate || undefined,
+            supplierName: supplierName || undefined,
+            status: status || undefined,
+          })
+        );
+      },
     });
   };
 
@@ -182,7 +272,26 @@ export function ImportOrders() {
       message: "Bạn có chắc muốn xóa hẳn phiếu nháp này khỏi hệ thống?",
       confirmColor: "red",
       confirmText: "Xóa phiếu",
-      onConfirm: () => dispatch(deleteImportOrder(id)),
+      onConfirm: async () => {
+        await dispatch(deleteImportOrder(id)).unwrap();
+        dispatch(
+          showAlert({
+            message: "Đã xóa phiếu nháp thành công!",
+            type: "green",
+          })
+        );
+        dispatch(
+          fetchImportOrders({
+            page: 1,
+            size: pageSize,
+            scope: "PENDING",
+            fromDate: fromDate || undefined,
+            toDate: toDate || undefined,
+            supplierName: supplierName || undefined,
+            status: status || undefined,
+          })
+        );
+      },
     });
   };
 
@@ -210,7 +319,7 @@ export function ImportOrders() {
       link.href = url;
       link.setAttribute(
         "download",
-        `import-orders-${new Date().toISOString().slice(0, 10)}.xlsx`
+        `import-orders-${getLocalDateStr()}.xlsx`
       );
       document.body.appendChild(link);
       link.click();
@@ -229,12 +338,36 @@ export function ImportOrders() {
 
   return (
     <div className="mt-4 mb-8 flex flex-col gap-6 select-none">
+      {/* NAVIGATION TABS: TÁCH RIÊNG ĐƠN NHẬP VÀ ĐƠN XÁC NHẬN */}
+      <div className="flex items-center gap-2 border-b border-border pb-3">
+        <button
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-500/10 text-brand-600 dark:text-accent-400 border border-brand-500/30 transition shadow-xs"
+        >
+          <TruckIcon className="w-4 h-4 text-brand-600 dark:text-accent-400" />
+          <span>Đơn Nhập Hàng (Chờ nhận & Kiểm đếm)</span>
+          <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-brand-600 text-white font-black">
+            {orderStats.total}
+          </span>
+        </button>
+
+        <button
+          onClick={() => navigate("/dashboard/confirmed-import-orders")}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-content-secondary hover:text-content-primary hover:bg-canvas-subtle transition"
+        >
+          <DocumentCheckIcon className="w-4 h-4 text-emerald-500" />
+          <span>Xác Nhận Đơn Hàng (Đã nhập kho)</span>
+        </button>
+      </div>
+
       {/* PAGE HEADER */}
       <PageHeader
         icon={TruckIcon}
-        title="Quản Lý Nhập Hàng (Import Orders)"
-        subtitle="Theo dõi quy trình nhập kho từ nhà cung cấp, kiểm đếm thực nhận và cập nhật giá vốn"
-        breadcrumbs={[{ label: "Đơn nhập hàng" }]}
+        title="Quản Lý Đơn Nhập Hàng"
+        subtitle="Theo dõi quy trình nhập kho từ nhà cung cấp, kiểm đếm thực nhận và chốt nhập kho"
+        breadcrumbs={[
+          { label: "Hàng Hóa & Kho", path: "/dashboard/products" },
+          { label: "Đơn nhập hàng" },
+        ]}
         action={
           <div className="flex items-center gap-2.5">
             <Button
@@ -263,32 +396,32 @@ export function ImportOrders() {
       {/* QUICK KPI METRICS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <StatCard
-          title="Tổng Số Phiếu Nhập"
-          value={`${orderStats.total.toLocaleString()} phiếu`}
-          subtitle="Giao dịch nhập kho ghi nhận"
+          title="Tổng Đơn Đang Xử Lý"
+          value={`${orderStats.total.toLocaleString()} đơn`}
+          subtitle="Đang chờ giao & kiểm đếm"
           icon={TruckIcon}
           iconColor="brand"
-          badge="Phiếu nhập"
+          badge="Đang xử lý"
           badgeColor="brand"
         />
 
         <StatCard
-          title="Đã Nhập Kho Hoàn Tất"
-          value={`${orderStats.imported.toLocaleString()} đơn`}
-          subtitle="Đã cộng tồn kho & giá vốn"
-          icon={CheckCircleIcon}
-          iconColor="emerald"
-          badge="Hoàn tất"
-          badgeColor="emerald"
+          title="Đang Nhận Hàng"
+          value={`${orderStats.receiving.toLocaleString()} đơn`}
+          subtitle="Đang kiểm đếm thực nhận"
+          icon={ClockIcon}
+          iconColor="blue"
+          badge="Nhận hàng"
+          badgeColor="blue"
         />
 
         <StatCard
-          title="Đang Chờ Kiểm Đếm"
-          value={`${orderStats.pending.toLocaleString()} đơn`}
-          subtitle="Đang tiến hành nhận hàng"
-          icon={ClockIcon}
+          title="Phiếu Nháp (Draft)"
+          value={`${orderStats.draft.toLocaleString()} đơn`}
+          subtitle="Chưa gửi NCC / chưa nhận"
+          icon={DocumentCheckIcon}
           iconColor="amber"
-          badge="Chờ nhận"
+          badge="Bản nháp"
           badgeColor="amber"
         />
 
@@ -358,12 +491,10 @@ export function ImportOrders() {
               onChange={(e) => setStatus(e.target.value)}
               className="h-10 px-3 rounded-xl border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
             >
-              <option value="">Tất cả trạng thái</option>
+              <option value="">Tất cả trạng thái đang chờ</option>
               <option value="DRAFT">Bản nháp (Draft)</option>
               <option value="RECEIVING">Đang nhận hàng</option>
               <option value="PARTIALLY_IMPORTED">Nhập một phần</option>
-              <option value="IMPORTED">Đã nhập kho</option>
-              <option value="CANCELLED">Đã hủy</option>
             </select>
           </div>
 
@@ -375,6 +506,7 @@ export function ImportOrders() {
                 fetchImportOrders({
                   page: 1,
                   size: pageSize,
+                  scope: "PENDING",
                   fromDate: fromDate || undefined,
                   toDate: toDate || undefined,
                   supplierName: supplierName || undefined,

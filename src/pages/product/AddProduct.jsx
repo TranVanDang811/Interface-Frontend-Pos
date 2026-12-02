@@ -8,7 +8,7 @@ import {
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { createProduct } from "@/features/product/productThunks";
+import { createProduct, generateProductCode } from "@/features/product/productThunks";
 import { fetchCategories } from "@/features/category/categoryThunks";
 import { fetchSuppliers } from "@/features/supplier/supplierThunks";
 import { showAlert } from "@/features/alert/alertSlice";
@@ -43,7 +43,9 @@ export default function AddProduct() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name === "stock") {
+    if (name === "categoryName") {
+      handleCategorySelect(value);
+    } else if (name === "stock") {
       const numStock = Number(value);
       setForm((prev) => ({
         ...prev,
@@ -55,11 +57,52 @@ export default function AddProduct() {
     }
   };
 
+  const handleCategorySelect = async (catName) => {
+    setForm((prev) => ({ ...prev, categoryName: catName }));
+    if (catName) {
+      try {
+        const res = await dispatch(generateProductCode(catName)).unwrap();
+        if (res?.productCode) {
+          setForm((prev) => ({ ...prev, categoryName: catName, productCode: res.productCode }));
+        }
+      } catch (err) {
+        console.warn("Could not auto-generate product code", err);
+      }
+    }
+  };
+
+  const handleAutoGenerateCode = async () => {
+    if (!form.categoryName) {
+      dispatch(showAlert({ message: "Vui lòng chọn danh mục trước khi sinh mã", type: "amber" }));
+      return;
+    }
+    try {
+      const res = await dispatch(generateProductCode(form.categoryName)).unwrap();
+      if (res?.productCode) {
+        setForm((prev) => ({ ...prev, productCode: res.productCode }));
+        dispatch(showAlert({ message: `Đã sinh mã chuẩn: ${res.productCode}`, type: "green" }));
+      }
+    } catch (err) {
+      dispatch(showAlert({ message: "Không thể sinh mã tự động", type: "red" }));
+    }
+  };
+
   const handleSubmit = async () => {
-    if (!form.productCode.trim()) {
+    const trimmedCode = form.productCode.trim();
+    if (!trimmedCode) {
       dispatch(
         showAlert({
-          message: "Vui lòng nhập mã sản phẩm",
+          message: "Vui lòng nhập hoặc tự động sinh mã sản phẩm",
+          type: "red",
+        })
+      );
+      return;
+    }
+
+    if (!/^\d{6}$/.test(trimmedCode)) {
+      dispatch(
+        showAlert({
+          message: "Mã sản phẩm phải gồm đúng 6 chữ số (VD: Nguyên liệu 990001, Danh mục 1 100001, Danh mục 2 110001)",
           type: "red",
         })
       );
@@ -151,93 +194,74 @@ export default function AddProduct() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Input
-                label="Mã sản phẩm *"
-                name="productCode"
-                value={form.productCode}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Tên sản phẩm *"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Giá bán (VND) *"
-                name="price"
-                type="number"
-                min="0"
-                value={form.price}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Giá vốn ban đầu (VND)"
-                name="cost"
-                type="number"
-                min="0"
-                value={form.cost}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Đơn vị tính (ly, cái, kg...)"
-                name="unit"
-                value={form.unit}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Số lượng tồn kho ban đầu"
-                name="stock"
-                type="number"
-                min="0"
-                value={form.stock}
-                onChange={handleChange}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Danh mục *
+              <label className="block text-xs font-semibold text-content-primary mb-1">
+                Danh mục sản phẩm *
               </label>
               <select
                 name="categoryName"
-                className="w-full border rounded-lg p-2.5 text-sm focus:outline-brand-600 bg-white"
+                className="w-full border border-border rounded-xl p-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
                 onChange={handleChange}
                 value={form.categoryName}
               >
                 <option value="">-- Chọn danh mục --</option>
                 {categories.map((c) => (
                   <option key={c.id || c.name} value={c.name}>
-                    {c.name}
+                    {c.name} {c.prefixCode ? `(Tiền tố: ${c.prefixCode})` : ""}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-content-primary">
+                  Mã sản phẩm (6 chữ số) *
+                </label>
+                {form.categoryName && (
+                  <button
+                    type="button"
+                    onClick={handleAutoGenerateCode}
+                    className="text-[11px] text-brand-600 hover:text-brand-700 font-bold hover:underline cursor-pointer"
+                  >
+                    ⚡ Lấy mã tự động
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                name="productCode"
+                maxLength={6}
+                placeholder="VD: 100001, 110001, 990001"
+                value={form.productCode}
+                onChange={handleChange}
+                className="w-full border border-border rounded-xl px-3.5 py-2 text-xs font-mono font-bold bg-surface text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <span className="text-[10px] text-content-secondary mt-1 block">
+                Quy chuẩn: 6 số (Nguyên liệu: 99xxxx, Danh mục 1: 10xxxx, Danh mục 2: 11xxxx...).
+              </span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-content-primary mb-1">
+                Tên sản phẩm *
+              </label>
+              <input
+                type="text"
+                name="name"
+                placeholder="Nhập tên sản phẩm..."
+                value={form.name}
+                onChange={handleChange}
+                className="w-full border border-border rounded-xl px-3.5 py-2 text-xs font-bold bg-surface text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-content-primary mb-1">
                 Nhà cung cấp *
               </label>
               <select
                 name="supplierName"
-                className="w-full border rounded-lg p-2.5 text-sm focus:outline-brand-600 bg-white"
+                className="w-full border border-border rounded-xl p-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
                 onChange={handleChange}
                 value={form.supplierName}
               >
@@ -248,6 +272,65 @@ export default function AddProduct() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-content-primary mb-1">
+                Giá bán (VND) *
+              </label>
+              <input
+                type="number"
+                min="0"
+                name="price"
+                placeholder="0"
+                value={form.price}
+                onChange={handleChange}
+                className="w-full border border-border rounded-xl px-3.5 py-2 text-xs font-bold bg-surface text-emerald-600 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-content-primary mb-1">
+                Giá vốn ban đầu (VND)
+              </label>
+              <input
+                type="number"
+                min="0"
+                name="cost"
+                placeholder="0"
+                value={form.cost}
+                onChange={handleChange}
+                className="w-full border border-border rounded-xl px-3.5 py-2 text-xs font-mono bg-surface text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-content-primary mb-1">
+                Đơn vị tính (ly, cái, kg...)
+              </label>
+              <input
+                type="text"
+                name="unit"
+                placeholder="ly, cái, kg..."
+                value={form.unit}
+                onChange={handleChange}
+                className="w-full border border-border rounded-xl px-3.5 py-2 text-xs bg-surface text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-content-primary mb-1">
+                Số lượng tồn kho ban đầu
+              </label>
+              <input
+                type="number"
+                min="0"
+                name="stock"
+                placeholder="0"
+                value={form.stock}
+                onChange={handleChange}
+                className="w-full border border-border rounded-xl px-3.5 py-2 text-xs font-bold bg-surface text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
             </div>
           </div>
 

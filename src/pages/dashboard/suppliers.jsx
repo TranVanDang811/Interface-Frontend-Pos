@@ -290,7 +290,7 @@ export function Suppliers() {
               size="sm"
               variant="outlined"
               onClick={() => loadData(page)}
-              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl transition text-xs"
+              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated rounded-xl transition text-xs"
             >
               <ArrowPathIcon className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               Làm mới
@@ -452,7 +452,7 @@ export function Suppliers() {
                       size="sm"
                       variant="outlined"
                       onClick={handleClearSearch}
-                      className="border-slate-200 dark:border-slate-700 normal-case font-semibold text-xs rounded-xl"
+                      className="border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated normal-case font-semibold text-xs rounded-xl"
                     >
                       Xóa bộ lọc tìm kiếm
                     </Button>
@@ -483,7 +483,7 @@ export function Suppliers() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {filteredList.map((supplier) => {
                   const productCount = supplier.productCount || 0;
                   const orderCount = supplier.importOrderCount || 0;
@@ -492,7 +492,7 @@ export function Suppliers() {
                   return (
                     <tr
                       key={supplier.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-brand-50/30 dark:hover:bg-surface-elevated transition-colors"
                     >
                       {/* ID with Copy */}
                       <td className="py-3.5 px-5">
@@ -500,7 +500,7 @@ export function Suppliers() {
                           type="button"
                           onClick={() => handleCopyId(supplier.id)}
                           title="Bấm để sao chép ID"
-                          className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition"
+                          className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-elevated hover:bg-brand-50 dark:hover:bg-brand-950/40 border border-border text-xs font-mono font-medium text-content-primary hover:text-brand-600 dark:hover:text-brand-400 transition"
                         >
                           <span className="max-w-[120px] truncate">{supplier.id}</span>
                           {copiedId === supplier.id ? (
@@ -652,7 +652,7 @@ export function Suppliers() {
           )}
 
           {/* PAGINATION */}
-          <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
             <Typography variant="small" className="text-content-secondary text-xs font-medium">
               Hiển thị {filteredList.length} trên tổng số {totalElements || 0} đối tác nhà cung cấp
             </Typography>
@@ -669,10 +669,10 @@ export function Suppliers() {
       {/* IN-PLACE MODAL: ADD / EDIT SUPPLIER */}
       {/* ======================================================== */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800 animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 animate-fade-in">
+          <div className="bg-surface rounded-2xl shadow-pos-modal w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden border border-border animate-scale-up">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/50">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-canvas-subtle/50">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded-xl border border-brand-100 dark:border-brand-900/40">
                   {isEditMode ? (
@@ -682,7 +682,7 @@ export function Suppliers() {
                   )}
                 </div>
                 <div>
-                  <Typography variant="h6" className="font-bold text-slate-900 dark:text-white text-base">
+                  <Typography variant="h6" className="font-bold text-content-primary text-base">
                     {isEditMode
                       ? "Cập nhật Nhà Cung Cấp"
                       : "Thêm Nhà Cung Cấp Mới"}
@@ -698,7 +698,7 @@ export function Suppliers() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-content-muted hover:text-content-primary p-1.5 rounded-xl hover:bg-canvas-subtle transition"
+                className="text-content-muted hover:text-content-primary p-1.5 rounded-xl hover:bg-surface-elevated transition"
               >
                 <XMarkIcon className="h-5 w-5" />
               </button>
@@ -716,7 +716,7 @@ export function Suppliers() {
 
                 {/* Supplier Name */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
                     Tên Nhà Cung Cấp <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -727,14 +727,14 @@ export function Suppliers() {
                     onChange={(e) =>
                       setFormData({ ...formData, name: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   />
                 </div>
 
                 {/* Phone & Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
                       Số điện thoại
                     </label>
                     <input
@@ -744,12 +744,12 @@ export function Suppliers() {
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
                       }
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                      className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
                       Email liên hệ
                     </label>
                     <input
@@ -759,14 +759,14 @@ export function Suppliers() {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                      className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     />
                   </div>
                 </div>
 
                 {/* Address */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
                     Địa chỉ trụ sở / kho bãi
                   </label>
                   <textarea
@@ -776,20 +776,20 @@ export function Suppliers() {
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   />
                 </div>
               </div>
 
               {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50/70 dark:bg-slate-850/70 border-t border-slate-100 dark:border-slate-800 shrink-0">
+              <div className="flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-canvas-subtle/70 border-t border-border shrink-0">
                 <Button
                   type="button"
                   variant="outlined"
                   size="sm"
                   onClick={() => setModalOpen(false)}
                   disabled={formLoading}
-                  className="normal-case font-semibold text-xs border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl"
+                  className="normal-case font-semibold text-xs border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated rounded-xl"
                 >
                   Hủy bỏ
                 </Button>
@@ -813,8 +813,8 @@ export function Suppliers() {
       {/* SAFE DELETE CONFIRMATION / BLOCKED MODAL */}
       {/* ======================================================== */}
       {deleteModalOpen && selectedSupplier && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-800 animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-fade-in">
+          <div className="bg-surface rounded-2xl shadow-pos-modal w-full max-w-md overflow-hidden border border-border animate-scale-up">
             <div className="p-6 text-center">
               {(selectedSupplier.productCount || 0) > 0 ||
               (selectedSupplier.importOrderCount || 0) > 0 ? (
@@ -823,7 +823,7 @@ export function Suppliers() {
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40">
                     <ExclamationTriangleIcon className="h-7 w-7" />
                   </div>
-                  <Typography variant="h5" className="font-bold text-slate-900 dark:text-white text-lg">
+                  <Typography variant="h5" className="font-bold text-content-primary text-lg">
                     Không thể xóa nhà cung cấp!
                   </Typography>
                   <Typography className="text-xs text-content-secondary mt-2">
@@ -859,7 +859,7 @@ export function Suppliers() {
                     <Button
                       size="sm"
                       onClick={() => setDeleteModalOpen(false)}
-                      className="normal-case font-semibold text-xs px-6 bg-slate-800 hover:bg-slate-700 text-white rounded-xl shadow-xs"
+                      className="normal-case font-semibold text-xs px-6 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-xs"
                     >
                       Đã hiểu
                     </Button>
@@ -871,7 +871,7 @@ export function Suppliers() {
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40">
                     <TrashIcon className="h-7 w-7" />
                   </div>
-                  <Typography variant="h5" className="font-bold text-slate-900 dark:text-white text-lg">
+                  <Typography variant="h5" className="font-bold text-content-primary text-lg">
                     Xác nhận xóa nhà cung cấp?
                   </Typography>
                   <Typography className="text-xs text-content-secondary mt-2">
@@ -887,7 +887,7 @@ export function Suppliers() {
                       variant="outlined"
                       size="sm"
                       onClick={() => setDeleteModalOpen(false)}
-                      className="normal-case font-semibold text-xs border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl"
+                      className="normal-case font-semibold text-xs border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated rounded-xl"
                     >
                       Hủy bỏ
                     </Button>

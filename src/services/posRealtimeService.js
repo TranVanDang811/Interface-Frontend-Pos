@@ -1,6 +1,6 @@
 /**
- * POS Real-time Live Sync Service (Spring WebSocket & STOMP bridge)
- * Tự động kết nối, duy trì heartbeat, tự khôi phục kết nối (auto-reconnect)
+ * POS Real-time Live Sync Service (Spring WebSocket & STOMP Protocol Bridge)
+ * Tự động kết nối, đàm phán STOMP 1.1/1.2 frame, duy trì heartbeat, tự khôi phục kết nối.
  * Đồng bộ giỏ hàng, thông báo đơn mới, giao dịch thanh toán và cảnh báo kho tức thì.
  */
 
@@ -13,7 +13,14 @@ class PosRealtimeClient {
     this.reconnectAttempts = 0;
     this.maxReconnectDelay = 10000;
     this.isConnected = false;
-    this.subscribedTopics = new Set(["ORDERS", "PAYMENTS", "INVENTORY", "SHIFTS"]);
+    this.heartbeatTimer = null;
+    this.serverHeartbeatTimeout = null;
+    this.subscribedTopics = new Set([
+      "/topic/orders",
+      "/topic/payments",
+      "/topic/inventory",
+      "/topic/shifts",
+    ]);
   }
 
   connect() {
@@ -33,40 +40,16 @@ class PosRealtimeClient {
       this.ws = new WebSocket(wsUrl);
 
       this.ws.onopen = () => {
-        this.isConnected = true;
-        this.reconnectAttempts = 0;
-        // Gửi STOMP CONNECT frame nếu giao thức yêu cầu
-        this.emit("CONNECTION_STATUS", { connected: true, timestamp: new Date() });
+        // Gửi STOMP CONNECT frame với JWT token nếu có
+        this.sendConnectFrame();
       };
 
       this.ws.onmessage = (event) => {
-        try {
-          const raw = event.data;
-          // Parse JSON payload hoặc STOMP message
-          let messageData = null;
-          if (typeof raw === "string" && raw.startsWith("{")) {
-            messageData = JSON.parse(raw);
-          } else if (typeof raw === "string" && raw.includes("\n\n")) {
-            const bodyIdx = raw.indexOf("\n\n");
-            const body = raw.substring(bodyIdx + 2).replace(/\0$/, "");
-            messageData = JSON.parse(body);
-          }
-
-          if (messageData) {
-            const channel = messageData.channel || "GENERAL";
-            const eventType = messageData.eventType || "MESSAGE";
-            this.emit(channel, messageData);
-            this.emit(eventType, messageData);
-            this.emit("ALL", messageData);
-          }
-        } catch {
-          // Bỏ qua các frame heartbeat hoặc ping/pong thuần
-        }
+        this.handleRawMessage(event.data);
       };
 
       this.ws.onclose = () => {
-        this.isConnected = false;
-        this.emit("CONNECTION_STATUS", { connected: false });
+        this.cleanupConnection();
         this.scheduleReconnect();
       };
 
@@ -76,7 +59,150 @@ class PosRealtimeClient {
         }
       };
     } catch {
+      this.cleanupConnection();
       this.scheduleReconnect();
+    }
+  }
+
+  sendConnectFrame() {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+
+    let token = null;
+    try {
+      if (typeof window !== "undefined") {
+        token = sessionStorage.getItem("token") || localStorage.getItem("token");
+      }
+    } catch {
+      // Bỏ qua lỗi truy cập storage
+    }
+
+    let frame = "CONNECT\naccept-version:1.1,1.2\nheart-beat:10000,10000\n";
+    if (token) {
+      frame += `authorization:Bearer ${token}\n`;
+      frame += `passcode:${token}\n`;
+    }
+    frame += "\n\0";
+
+    this.ws.send(frame);
+  }
+
+  sendSubscriptions() {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+
+    let subIndex = 0;
+    this.subscribedTopics.forEach((topic) => {
+      const subFrame = `SUBSCRIBE\nid:sub-${subIndex++}\ndestination:${topic}\nack:auto\n\n\0`;
+      this.ws.send(subFrame);
+    });
+  }
+
+  startHeartbeat() {
+    this.stopHeartbeat();
+    this.heartbeatTimer = setInterval(() => {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.send("\n");
+      }
+    }, 10000);
+  }
+
+  stopHeartbeat() {
+    if (this.heartbeatTimer) {
+      clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
+    if (this.serverHeartbeatTimeout) {
+      clearTimeout(this.serverHeartbeatTimeout);
+      this.serverHeartbeatTimeout = null;
+    }
+  }
+
+  cleanupConnection() {
+    this.stopHeartbeat();
+    if (this.isConnected) {
+      this.isConnected = false;
+      this.emit("CONNECTION_STATUS", { connected: false });
+    }
+  }
+
+  handleRawMessage(raw) {
+    if (!raw) return;
+
+    // Heartbeat từ server (\n hoặc \r\n)
+    if (raw === "\n" || raw === "\r\n") {
+      return;
+    }
+
+    // Tách các STOMP frame kết thúc bằng \0
+    const rawFrames = typeof raw === "string" ? raw.split("\0") : [];
+    for (const rawFrame of rawFrames) {
+      const trimmed = rawFrame.trim();
+      if (!trimmed) continue;
+
+      // Phân tách Header và Body của STOMP frame
+      const splitIndex = trimmed.indexOf("\n\n");
+      const headerPart = splitIndex !== -1 ? trimmed.substring(0, splitIndex) : trimmed;
+      const bodyPart = splitIndex !== -1 ? trimmed.substring(splitIndex + 2) : "";
+
+      const headerLines = headerPart.split("\n").map((l) => l.trim()).filter(Boolean);
+      const command = headerLines[0];
+      const headers = {};
+
+      for (let i = 1; i < headerLines.length; i++) {
+        const colonIdx = headerLines[i].indexOf(":");
+        if (colonIdx !== -1) {
+          const key = headerLines[i].substring(0, colonIdx).trim().toLowerCase();
+          const val = headerLines[i].substring(colonIdx + 1).trim();
+          headers[key] = val;
+        }
+      }
+
+      if (command === "CONNECTED") {
+        this.isConnected = true;
+        this.reconnectAttempts = 0;
+        this.startHeartbeat();
+        this.sendSubscriptions();
+        this.emit("CONNECTION_STATUS", { connected: true, timestamp: new Date() });
+      } else if (command === "MESSAGE") {
+        let messageData = null;
+        try {
+          if (bodyPart) {
+            messageData = JSON.parse(bodyPart);
+          }
+        } catch {
+          messageData = { raw: bodyPart };
+        }
+
+        if (messageData) {
+          const destination = headers["destination"] || "";
+          let channel = messageData.channel;
+          if (!channel) {
+            if (destination.includes("orders")) channel = "ORDERS";
+            else if (destination.includes("payments")) channel = "PAYMENTS";
+            else if (destination.includes("inventory")) channel = "INVENTORY";
+            else if (destination.includes("shifts")) channel = "SHIFTS";
+            else channel = "GENERAL";
+          }
+
+          const eventType = messageData.eventType || "MESSAGE";
+          this.emit(channel, messageData);
+          this.emit(eventType, messageData);
+          this.emit("ALL", messageData);
+        }
+      } else if (command === "ERROR") {
+        console.warn("STOMP Error frame:", headers["message"] || bodyPart);
+      } else if (typeof raw === "string" && raw.startsWith("{")) {
+        // Fallback xử lý direct JSON payload nếu không qua STOMP frame
+        try {
+          const messageData = JSON.parse(raw);
+          const channel = messageData.channel || "GENERAL";
+          const eventType = messageData.eventType || "MESSAGE";
+          this.emit(channel, messageData);
+          this.emit(eventType, messageData);
+          this.emit("ALL", messageData);
+        } catch {
+          // Bỏ qua lỗi parse
+        }
+      }
     }
   }
 
@@ -121,11 +247,11 @@ class PosRealtimeClient {
   }
 
   disconnect() {
+    this.cleanupConnection();
     if (this.ws) {
       this.ws.close();
       this.ws = null;
     }
-    this.isConnected = false;
   }
 
   getStatus() {

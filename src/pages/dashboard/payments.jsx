@@ -17,7 +17,7 @@ import { formatDateTime } from "@/utils/dateFormat";
 import PaymentSummaryCards from "./payments/PaymentSummaryCards";
 import PaymentDetailModal from "./payments/PaymentDetailModal";
 import InvoicePreviewModal from "./payments/InvoicePreviewModal";
-import { EmptyState, TableSkeleton, StatusBadge } from "@/components/common";
+import { EmptyState, TableSkeleton, StatusBadge, PageHeader } from "@/components/common";
 import {
   MagnifyingGlassIcon,
   XMarkIcon,
@@ -349,7 +349,7 @@ export function Payments() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-elevated text-content-secondary border border-border">
             {m || "Khác"}
           </span>
         );
@@ -359,34 +359,36 @@ export function Payments() {
   return (
     <div className="mt-4 mb-8 flex flex-col gap-6 select-none">
       {/* ===== HEADER & TITLE ===== */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-surface p-6 rounded-2xl shadow-sm border border-border">
-        <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-brand-50 dark:bg-brand-950/50 rounded-2xl text-brand-600 dark:text-accent-400 border border-brand-200/50 dark:border-brand-900/40">
-            <CurrencyDollarIcon className="w-7 h-7" />
+      <PageHeader
+        icon={CurrencyDollarIcon}
+        title="Lịch Sử Bán Hàng & Doanh Thu"
+        subtitle="Theo dõi chi tiết thanh toán đơn hàng, đối soát dòng tiền và in lại hóa đơn bán lẻ"
+        breadcrumbs={[
+          { label: "Bán hàng", path: "/pos" },
+          { label: "Lịch sử thanh toán" },
+        ]}
+        action={
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outlined"
+              className="flex items-center gap-2 bg-surface hover:bg-surface-elevated text-content-secondary hover:text-content-primary normal-case text-xs font-semibold border-border rounded-xl px-3.5 py-2.5 transition"
+              onClick={() => loadData(page + 1)}
+            >
+              <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              <span>Làm mới</span>
+            </Button>
+            <Button
+              size="sm"
+              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white normal-case text-xs font-semibold rounded-xl px-4 py-2.5 shadow-sm transition"
+              onClick={() => navigate("/pos")}
+            >
+              <ShoppingBagIcon className="w-4 h-4" />
+              <span>Quầy POS</span>
+            </Button>
           </div>
-          <div>
-            <Typography variant="h5" className="font-black text-content-primary tracking-tight">
-              Lịch Sử Bán Hàng & Doanh Thu
-            </Typography>
-            <Typography variant="small" className="text-content-secondary font-normal mt-0.5 text-xs sm:text-sm">
-              Theo dõi chi tiết thanh toán đơn hàng, đối soát dòng tiền và in lại hóa đơn bán lẻ
-            </Typography>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <Button
-            size="sm"
-            variant="outlined"
-            color="blue-gray"
-            className="flex items-center gap-2 bg-surface normal-case text-xs font-bold border-border rounded-xl px-3.5 py-2 shadow-xs"
-            onClick={() => loadData(page + 1)}
-          >
-            <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            <span>Làm mới</span>
-          </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* ===== 4 THẺ KPI TỔNG QUAN TÀI CHÍNH ===== */}
       <PaymentSummaryCards

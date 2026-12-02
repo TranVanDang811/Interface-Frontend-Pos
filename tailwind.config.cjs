@@ -124,6 +124,7 @@ module.exports = withMT({
         "pos-card": "0 1px 3px 0 rgba(41, 35, 31, 0.06), 0 1px 2px 0 rgba(41, 35, 31, 0.04)",
         "pos-modal": "0 20px 25px -5px rgba(41, 35, 31, 0.18), 0 10px 10px -5px rgba(41, 35, 31, 0.08)",
         "pos-action": "0 4px 14px 0 rgba(111, 78, 55, 0.35)",
+        "pos-dropdown": "0 10px 15px -3px rgba(41, 35, 31, 0.1), 0 4px 6px -2px rgba(41, 35, 31, 0.05)",
       },
     },
   },

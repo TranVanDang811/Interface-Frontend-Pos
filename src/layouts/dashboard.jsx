@@ -31,9 +31,9 @@ export function Dashboard() {
       <Configurator />
 
       <div className="xl:pl-[300px] min-h-screen flex flex-col">
-        <div className="w-full max-w-[1560px] mx-auto px-3 sm:px-5 lg:px-7 py-3 sm:py-4 flex-1 flex flex-col">
+        <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 flex-1 flex flex-col">
           <DashboardNavbar />
-          <div className="flex-1 mt-2">
+          <div className="flex-1 mt-3">
             <DashboardErrorBoundary>
               <Routes>
                 {/* Luôn hiển thị trực tiếp Dashboard Home cho index, /, /home, home */}
@@ -125,7 +125,7 @@ export function Dashboard() {
             </DashboardErrorBoundary>
           </div>
 
-          <div className="text-content-secondary mt-6">
+          <div className="mt-auto pt-6">
             <Footer />
           </div>
         </div>

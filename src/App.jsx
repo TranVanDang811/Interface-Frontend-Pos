@@ -15,6 +15,7 @@ const AddCustomerPos = lazy(() => import("@/pages/pos/AddCustomerPos"));
 const SettlementPos = lazy(() => import("@/pages/pos/SettlementPos"));
 const OpenShift = lazy(() => import("@/pages/pos/OpenShift"));
 const ReprintPos = lazy(() => import("@/pages/pos/ReprintPos"));
+const ShiftHistory = lazy(() => import("@/pages/dashboard/ShiftHistory"));
 
 const LoadingFallback = () => (
   <div className="flex items-center justify-center min-h-screen">
@@ -142,6 +143,14 @@ function App() {
             element={
               <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGE", "EMPLOYEE"]}>
                 <ReprintPos />
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/pos/shift-history"
+            element={
+              <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGE", "EMPLOYEE"]}>
+                <ShiftHistory isPosView={true} />
               </RoleProtectedRoute>
             }
           />

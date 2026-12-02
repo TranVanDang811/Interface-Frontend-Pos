@@ -160,7 +160,7 @@ export function Categories() {
   const handleOpenAddModal = () => {
     setIsEditMode(false);
     setEditingId(null);
-    setFormData({ name: "", description: "" });
+    setFormData({ name: "", description: "", prefixCode: "" });
     setFormError(null);
     setModalOpen(true);
   };
@@ -172,6 +172,7 @@ export function Categories() {
     setFormData({
       name: cat.name || "",
       description: cat.description || "",
+      prefixCode: cat.prefixCode || "",
     });
     setFormError(null);
     setModalOpen(true);
@@ -195,6 +196,7 @@ export function Categories() {
             id: editingId,
             name: formData.name.trim(),
             description: formData.description.trim(),
+            prefixCode: formData.prefixCode?.trim() || undefined,
           })
         );
         if (updateCategory.fulfilled.match(action)) {
@@ -211,6 +213,7 @@ export function Categories() {
           createCategory({
             name: formData.name.trim(),
             description: formData.description.trim(),
+            prefixCode: formData.prefixCode?.trim() || undefined,
           })
         );
         if (createCategory.fulfilled.match(action)) {
@@ -271,7 +274,7 @@ export function Categories() {
               size="sm"
               variant="outlined"
               onClick={() => loadData(page)}
-              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl transition text-xs"
+              className="flex items-center gap-2 normal-case py-2.5 px-3.5 font-semibold border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated rounded-xl transition text-xs"
             >
               <ArrowPathIcon className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               Làm mới
@@ -364,33 +367,30 @@ export function Categories() {
               <button
                 type="button"
                 onClick={() => setStatusFilter("ALL")}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  statusFilter === "ALL"
+                className={`px-3 py-1.5 rounded-lg transition-all ${statusFilter === "ALL"
                     ? "bg-surface text-brand-600 dark:text-accent-400 shadow-xs font-semibold"
                     : "text-content-secondary hover:text-content-primary"
-                }`}
+                  }`}
               >
                 Tất cả ({totalElements || 0})
               </button>
               <button
                 type="button"
                 onClick={() => setStatusFilter("HAS_PRODUCTS")}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  statusFilter === "HAS_PRODUCTS"
+                className={`px-3 py-1.5 rounded-lg transition-all ${statusFilter === "HAS_PRODUCTS"
                     ? "bg-surface text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold"
                     : "text-content-secondary hover:text-content-primary"
-                }`}
+                  }`}
               >
                 Có sản phẩm
               </button>
               <button
                 type="button"
                 onClick={() => setStatusFilter("EMPTY")}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  statusFilter === "EMPTY"
+                className={`px-3 py-1.5 rounded-lg transition-all ${statusFilter === "EMPTY"
                     ? "bg-surface text-amber-600 dark:text-amber-400 shadow-xs font-semibold"
                     : "text-content-secondary hover:text-content-primary"
-                }`}
+                  }`}
               >
                 Danh mục trống
               </button>
@@ -454,134 +454,132 @@ export function Categories() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] table-auto text-left">
-              <thead>
-                <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
-                  <th className="py-3.5 px-5">Mã Danh mục</th>
-                  <th className="py-3.5 px-5">Tên Danh mục</th>
-                  <th className="py-3.5 px-5">Mô tả</th>
-                  <th className="py-3.5 px-5 text-center">Số lượng Sản phẩm</th>
-                  <th className="py-3.5 px-5 text-center">Trạng thái</th>
-                  <th className="py-3.5 px-5 text-right">Thao tác</th>
-                </tr>
-              </thead>
+                <thead>
+                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
+                    <th className="py-3.5 px-5">Mã Danh mục</th>
+                    <th className="py-3.5 px-5">Tên Danh mục</th>
+                    <th className="py-3.5 px-5">Mô tả</th>
+                    <th className="py-3.5 px-5 text-center">Số lượng Sản phẩm</th>
+                    <th className="py-3.5 px-5 text-center">Trạng thái</th>
+                    <th className="py-3.5 px-5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
 
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {filteredList.map((category) => {
-                  const productCount = category.productCount || 0;
-                  const hasProducts = productCount > 0;
+                <tbody className="divide-y divide-border">
+                  {filteredList.map((category) => {
+                    const productCount = category.productCount || 0;
+                    const hasProducts = productCount > 0;
 
-                  return (
-                    <tr
-                      key={category.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
-                    >
-                      {/* ID with Copy */}
-                      <td className="py-3.5 px-5">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyId(category.id)}
-                          title="Bấm để sao chép ID"
-                          className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition"
-                        >
-                          <span className="max-w-[130px] truncate">{category.id}</span>
-                          {copiedId === category.id ? (
-                            <CheckIcon className="h-3.5 w-3.5 text-emerald-500" />
-                          ) : (
-                            <span className="text-[10px] text-content-muted group-hover:text-brand-600 font-sans font-semibold">
-                              copy
-                            </span>
-                          )}
-                        </button>
-                      </td>
+                    return (
+                      <tr
+                        key={category.id}
+                        className="hover:bg-brand-50/30 dark:hover:bg-surface-elevated transition-colors"
+                      >
+                        {/* ID with Copy */}
+                        <td className="py-3.5 px-5">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyId(category.id)}
+                            title="Bấm để sao chép ID"
+                            className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-elevated hover:bg-brand-50 dark:hover:bg-brand-950/40 border border-border text-xs font-mono font-medium text-content-primary hover:text-brand-600 dark:hover:text-brand-400 transition"
+                          >
+                            <span className="max-w-[130px] truncate">{category.id}</span>
+                            {copiedId === category.id ? (
+                              <CheckIcon className="h-3.5 w-3.5 text-emerald-500" />
+                            ) : (
+                              <span className="text-[10px] text-content-muted group-hover:text-brand-600 font-sans font-semibold">
+                                copy
+                              </span>
+                            )}
+                          </button>
+                        </td>
 
-                      {/* Name with icon */}
-                      <td className="py-3.5 px-5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="p-2 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded-lg shrink-0 border border-brand-100 dark:border-brand-900/40">
-                            <FolderIcon className="h-4 w-4" />
+                        {/* Name with icon */}
+                        <td className="py-3.5 px-5">
+                          <div className="flex items-center gap-2.5">
+                            <div className="p-2 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded-lg shrink-0 border border-brand-100 dark:border-brand-900/40">
+                              <FolderIcon className="h-4 w-4" />
+                            </div>
+                            <Typography className="text-xs font-bold text-content-primary">
+                              {category.name}
+                            </Typography>
                           </div>
-                          <Typography className="text-xs font-bold text-content-primary">
-                            {category.name}
-                          </Typography>
-                        </div>
-                      </td>
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <Typography className="text-xs font-bold text-content-primary">
+                                {category.name}
+                              </Typography>
+                              {category.prefixCode && (
+                                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800/40" title="Tiền tố mã sản phẩm (2 số đầu)">
+                                  {category.prefixCode}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
 
-                      {/* Description */}
-                      <td className="py-3.5 px-5 max-w-xs">
-                        <Typography className="text-xs text-content-secondary line-clamp-2">
-                          {category.description ? (
-                            category.description
+                        {/* Product Count */}
+                        <td className="py-3.5 px-5 text-center">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${hasProducts
+                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
+                                : "bg-surface-elevated text-content-secondary border border-border"
+                              }`}
+                          >
+                            <CubeIcon className="h-3.5 w-3.5" />
+                            {productCount.toLocaleString()} sản phẩm
+                          </span>
+                        </td>
+
+                        {/* Status */}
+                        <td className="py-3.5 px-5 text-center">
+                          {hasProducts ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                              Đang hoạt động
+                            </span>
                           ) : (
-                            <span className="italic text-content-muted font-normal">
-                              Chưa có mô tả chi tiết
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40">
+                              <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                              Danh mục trống
                             </span>
                           )}
-                        </Typography>
-                      </td>
+                        </td>
 
-                      {/* Product Count */}
-                      <td className="py-3.5 px-5 text-center">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                            hasProducts
-                              ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
-                              : "bg-surface-elevated text-content-secondary border border-border"
-                          }`}
-                        >
-                          <CubeIcon className="h-3.5 w-3.5" />
-                          {productCount.toLocaleString()} sản phẩm
-                        </span>
-                      </td>
+                        {/* Actions */}
+                        <td className="py-3.5 px-5 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {/* Edit button */}
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditModal(category)}
+                              title="Chỉnh sửa danh mục"
+                              className="p-1.5 rounded-lg text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/30 transition"
+                            >
+                              <PencilSquareIcon className="h-4 w-4" />
+                            </button>
 
-                      {/* Status */}
-                      <td className="py-3.5 px-5 text-center">
-                        {hasProducts ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                            Đang hoạt động
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                            Danh mục trống
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Actions */}
-                      <td className="py-3.5 px-5 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* Edit button */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditModal(category)}
-                            title="Chỉnh sửa danh mục"
-                            className="p-1.5 rounded-lg text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/30 transition"
-                          >
-                            <PencilSquareIcon className="h-4 w-4" />
-                          </button>
-
-                          {/* Delete button */}
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteClick(category)}
-                            title="Xóa danh mục"
-                            className="p-1.5 rounded-lg text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
-                          >
-                            <TrashIcon className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                            {/* Delete button */}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClick(category)}
+                              title="Xóa danh mục"
+                              className="p-1.5 rounded-lg text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+                            >
+                              <TrashIcon className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
 
           {/* PAGINATION */}
-          <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
             <Typography variant="small" className="text-content-secondary text-xs font-medium">
               Hiển thị {filteredList.length} trên tổng số {totalElements || 0} danh mục
             </Typography>
@@ -598,10 +596,10 @@ export function Categories() {
       {/* IN-PLACE MODAL: ADD / EDIT CATEGORY */}
       {/* ======================================================== */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800 animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 animate-fade-in">
+          <div className="bg-surface rounded-2xl shadow-pos-modal w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden border border-border animate-scale-up">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/50">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-canvas-subtle/50">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded-xl border border-brand-100 dark:border-brand-900/40">
                   {isEditMode ? (
@@ -611,7 +609,7 @@ export function Categories() {
                   )}
                 </div>
                 <div>
-                  <Typography variant="h6" className="font-bold text-slate-900 dark:text-white text-base">
+                  <Typography variant="h6" className="font-bold text-content-primary text-base">
                     {isEditMode ? "Cập nhật Danh mục" : "Thêm Danh mục Mới"}
                   </Typography>
                   <Typography className="text-xs text-content-secondary">
@@ -625,7 +623,7 @@ export function Categories() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-content-muted hover:text-content-primary p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="text-content-muted hover:text-content-primary p-1.5 rounded-xl hover:bg-surface-elevated transition"
               >
                 <XMarkIcon className="h-5 w-5" />
               </button>
@@ -643,7 +641,7 @@ export function Categories() {
 
                 {/* Name */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
                     Tên Danh mục <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -654,16 +652,36 @@ export function Categories() {
                     onChange={(e) =>
                       setFormData({ ...formData, name: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   />
                   <span className="text-[11px] text-content-secondary mt-1 block">
                     Tên danh mục cần ngắn gọn, rõ ràng và không được trùng lặp.
                   </span>
                 </div>
 
+                {/* Prefix Code */}
+                <div>
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                    Mã tiền tố sản phẩm (2 chữ số)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={2}
+                    placeholder="Tự động (VD: 10, 11... hoặc 99 cho Nguyên liệu)"
+                    value={formData.prefixCode || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, prefixCode: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs font-mono font-bold text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                  />
+                  <span className="text-[11px] text-content-secondary mt-1 block">
+                    Để trống nếu muốn hệ thống tự cấp tiền tố tiếp theo (10, 11...). Nguyên liệu quy định là 99.
+                  </span>
+                </div>
+
                 {/* Description */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
                     Mô tả Danh mục
                   </label>
                   <textarea
@@ -673,20 +691,20 @@ export function Categories() {
                     onChange={(e) =>
                       setFormData({ ...formData, description: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   />
                 </div>
               </div>
 
               {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50/70 dark:bg-slate-850/70 border-t border-slate-100 dark:border-slate-800 shrink-0">
+              <div className="flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-canvas-subtle/70 border-t border-border shrink-0">
                 <Button
                   type="button"
                   variant="outlined"
                   size="sm"
                   onClick={() => setModalOpen(false)}
                   disabled={formLoading}
-                  className="normal-case font-semibold text-xs border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl"
+                  className="normal-case font-semibold text-xs border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated rounded-xl"
                 >
                   Hủy bỏ
                 </Button>
@@ -710,8 +728,8 @@ export function Categories() {
       {/* SAFE DELETE CONFIRMATION / BLOCKED MODAL */}
       {/* ======================================================== */}
       {deleteModalOpen && selectedCategory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-800 animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-fade-in">
+          <div className="bg-surface rounded-2xl shadow-pos-modal w-full max-w-md overflow-hidden border border-border animate-scale-up">
             {/* Header */}
             <div className="p-6 text-center">
               {(selectedCategory.productCount || 0) > 0 ? (
@@ -720,7 +738,7 @@ export function Categories() {
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40">
                     <ExclamationTriangleIcon className="h-7 w-7" />
                   </div>
-                  <Typography variant="h5" className="font-bold text-slate-900 dark:text-white text-lg">
+                  <Typography variant="h5" className="font-bold text-content-primary text-lg">
                     Không thể xóa danh mục!
                   </Typography>
                   <Typography className="text-xs text-content-secondary mt-2">
@@ -746,7 +764,7 @@ export function Categories() {
                     <Button
                       size="sm"
                       onClick={() => setDeleteModalOpen(false)}
-                      className="normal-case font-semibold text-xs px-6 bg-slate-800 hover:bg-slate-700 text-white rounded-xl shadow-xs"
+                      className="normal-case font-semibold text-xs px-6 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-xs"
                     >
                       Đã hiểu
                     </Button>
@@ -758,7 +776,7 @@ export function Categories() {
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40">
                     <TrashIcon className="h-7 w-7" />
                   </div>
-                  <Typography variant="h5" className="font-bold text-slate-900 dark:text-white text-lg">
+                  <Typography variant="h5" className="font-bold text-content-primary text-lg">
                     Xác nhận xóa danh mục?
                   </Typography>
                   <Typography className="text-xs text-content-secondary mt-2">
@@ -774,7 +792,7 @@ export function Categories() {
                       variant="outlined"
                       size="sm"
                       onClick={() => setDeleteModalOpen(false)}
-                      className="normal-case font-semibold text-xs border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl"
+                      className="normal-case font-semibold text-xs border-border text-content-secondary hover:text-content-primary bg-surface hover:bg-surface-elevated rounded-xl"
                     >
                       Hủy bỏ
                     </Button>

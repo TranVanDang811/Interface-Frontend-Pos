@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import RefundModal from "./RefundModal";
 import ThermalInvoiceModal from "@/components/pos/ThermalInvoiceModal";
 import ThermalReceipt from "@/components/pos/ThermalReceipt";
+import { getLocalDateStr } from "@/utils/format";
 import {
   PrinterIcon,
   ArrowUturnLeftIcon,
@@ -117,7 +118,7 @@ const PaymentCard = ({ payment, expanded, onToggle, onReprint, onRefund, isRepri
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-mono font-bold text-sm text-content-primary truncate">
-              {payment.transactionId}
+              {payment.transactionId || payment.orderId || payment.id}
             </span>
             <MethodBadge method={payment.method} />
           </div>
@@ -144,7 +145,7 @@ const PaymentCard = ({ payment, expanded, onToggle, onReprint, onRefund, isRepri
               payment.status === "REFUNDED" ? "text-red-600 line-through" : "text-emerald-700 dark:text-emerald-400"
             }`}
           >
-            {payment.finalAmount?.toLocaleString()} đ
+            {(payment.finalAmount ?? payment.amount ?? 0).toLocaleString()} đ
           </div>
 
           <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -193,18 +194,18 @@ const FilterBar = ({ filters, onChange, onReset }) => {
 
   // Phím lọc nhanh ngày
   const setQuickDate = (type) => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getLocalDateStr(new Date());
     if (type === "today") {
       onChange("fromDate", today);
       onChange("toDate", today);
     } else if (type === "7days") {
       const d = new Date();
       d.setDate(d.getDate() - 7);
-      onChange("fromDate", d.toISOString().split("T")[0]);
+      onChange("fromDate", getLocalDateStr(d));
       onChange("toDate", today);
     } else if (type === "month") {
       const d = new Date();
-      const firstDay = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split("T")[0];
+      const firstDay = getLocalDateStr(new Date(d.getFullYear(), d.getMonth(), 1));
       onChange("fromDate", firstDay);
       onChange("toDate", today);
     } else if (type === "all") {
@@ -386,8 +387,14 @@ export default function ReprintPos() {
   // Tự động tải danh sách & tóm tắt theo bộ lọc
   useEffect(() => {
     const t = setTimeout(() => {
-      dispatch(fetchPayments(filters));
-      dispatch(fetchPaymentSummary(filters));
+      const cleanParams = Object.entries(filters).reduce((acc, [k, v]) => {
+        if (v !== "" && v !== null && v !== undefined) {
+          acc[k] = v;
+        }
+        return acc;
+      }, {});
+      dispatch(fetchPayments(cleanParams));
+      dispatch(fetchPaymentSummary(cleanParams));
     }, 350);
     return () => clearTimeout(t);
   }, [filters, dispatch]);

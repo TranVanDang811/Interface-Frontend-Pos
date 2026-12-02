@@ -9,7 +9,8 @@ import {
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
-import { fetchUserById } from "@/features/user/userThunks";
+import { fetchUserById, changePassword } from "@/features/user/userThunks";
+import { showAlert } from "@/features/alert/alertSlice";
 import paymentAPI from "@/features/payment/paymentAPI";
 import { formatDateTime } from "@/utils/dateFormat";
 import {
@@ -19,6 +20,7 @@ import {
   CalendarDaysIcon,
   ArrowLeftIcon,
   EyeIcon,
+  KeyIcon,
 } from "@heroicons/react/24/solid";
 
 export default function UserDetail() {
@@ -27,6 +29,98 @@ export default function UserDetail() {
   const navigate = useNavigate();
 
   const { selectedUser, loading } = useSelector((state) => state.user);
+  const currentUser = useSelector((state) => state.auth.user);
+
+  const isAdmin = currentUser?.roles?.some(
+    (r) =>
+      (typeof r === "string" ? r : r.name)?.toUpperCase() === "ADMIN" ||
+      (typeof r === "string" ? r : r.name)?.toUpperCase() === "ROLE_ADMIN"
+  );
+
+  const isTargetManageOrEmployee = selectedUser?.roles?.some((r) => {
+    const rName = (typeof r === "string" ? r : r.name)?.toUpperCase();
+    return (
+      rName === "MANAGE" ||
+      rName === "EMPLOYEE" ||
+      rName === "ROLE_MANAGE" ||
+      rName === "ROLE_EMPLOYEE"
+    );
+  });
+
+  // State đổi mật khẩu nhân sự bởi Admin
+  const [resetModal, setResetModal] = useState({
+    open: false,
+    newPassword: "",
+    confirmPassword: "",
+    loading: false,
+    error: "",
+  });
+
+  const handleConfirmResetPassword = async (e) => {
+    e?.preventDefault();
+    const { newPassword, confirmPassword } = resetModal;
+
+    if (!newPassword || newPassword.trim().length < 6) {
+      setResetModal((prev) => ({
+        ...prev,
+        error: "Mật khẩu mới phải có tối thiểu 6 ký tự",
+      }));
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setResetModal((prev) => ({
+        ...prev,
+        error: "Mật khẩu xác nhận không trùng khớp",
+      }));
+      return;
+    }
+
+    setResetModal((prev) => ({ ...prev, loading: true, error: "" }));
+
+    try {
+      const result = await dispatch(
+        changePassword({
+          id: selectedUser.id,
+          data: {
+            newPassword: newPassword.trim(),
+          },
+        })
+      );
+
+      if (changePassword.fulfilled.match(result)) {
+        dispatch(
+          showAlert({
+            type: "green",
+            message: `Đã đổi mật khẩu thành công cho nhân sự ${selectedUser.fullName || selectedUser.username}!`,
+          })
+        );
+        setResetModal({
+          open: false,
+          newPassword: "",
+          confirmPassword: "",
+          loading: false,
+          error: "",
+        });
+      } else {
+        const errorMsg =
+          result.payload?.message ||
+          result.error?.message ||
+          "Không thể đổi mật khẩu cho nhân sự này";
+        setResetModal((prev) => ({
+          ...prev,
+          loading: false,
+          error: errorMsg,
+        }));
+      }
+    } catch (err) {
+      setResetModal((prev) => ({
+        ...prev,
+        loading: false,
+        error: err.message || "Đã xảy ra lỗi khi đổi mật khẩu",
+      }));
+    }
+  };
 
   // Customer stats & purchase history state
   const [customerStats, setCustomerStats] = useState(null);
@@ -386,14 +480,154 @@ export default function UserDetail() {
             </div>
           )}
 
-          {/* Footer Back Button */}
-          <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-100">
+          {/* Footer Buttons */}
+          <div className="flex justify-end items-center gap-3 mt-8 pt-4 border-t border-gray-100">
             <Button variant="outlined" color="gray" onClick={() => navigate(-1)}>
               Quay lại
             </Button>
+
+            {isAdmin && isTargetManageOrEmployee && (
+              <Button
+                color="amber"
+                className="flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
+                onClick={() =>
+                  setResetModal({
+                    open: true,
+                    newPassword: "",
+                    confirmPassword: "",
+                    loading: false,
+                    error: "",
+                  })
+                }
+              >
+                <KeyIcon className="h-4 w-4" />
+                <span>Đổi mật khẩu nhân sự</span>
+              </Button>
+            )}
           </div>
         </CardBody>
       </Card>
+
+      {/* MODAL ADMIN ĐỔI MẬT KHẨU NHÂN SỰ TRONG DETAIL */}
+      {resetModal.open && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full p-6 animate-fade-in text-gray-800 dark:text-gray-100">
+            <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <div className="p-2 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-xl">
+                  <KeyIcon className="w-5 h-5" />
+                </div>
+                <div>
+                  <Typography variant="h6" className="font-bold text-gray-900 dark:text-gray-100">
+                    Đổi Mật Khẩu Nhân Sự
+                  </Typography>
+                  <p className="text-[11px] text-gray-500">
+                    Quyền Admin: Cấp mật khẩu mới cho @{selectedUser.username}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setResetModal({
+                    open: false,
+                    newPassword: "",
+                    confirmPassword: "",
+                    loading: false,
+                    error: "",
+                  })
+                }
+                className="text-gray-400 hover:text-gray-700 text-xl leading-none"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mb-4 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-3 rounded-xl border border-amber-200 dark:border-amber-800/60 leading-relaxed">
+              ⚠️ <strong>Lưu ý:</strong> Sau khi đổi mật khẩu, nhân sự này sẽ bị đăng xuất khỏi tất cả phiên làm việc hiện tại và phải dùng mật khẩu mới để đăng nhập.
+            </div>
+
+            {resetModal.error && (
+              <div className="mb-4 text-xs text-rose-600 bg-rose-50 dark:bg-rose-950/40 p-3 rounded-xl border border-rose-200 dark:border-rose-900/60">
+                {resetModal.error}
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmResetPassword} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Mật khẩu mới (Tối thiểu 6 ký tự) <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  autoFocus
+                  placeholder="Nhập mật khẩu mới..."
+                  value={resetModal.newPassword}
+                  onChange={(e) =>
+                    setResetModal((prev) => ({
+                      ...prev,
+                      newPassword: e.target.value,
+                      error: "",
+                    }))
+                  }
+                  disabled={resetModal.loading}
+                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Xác nhận lại mật khẩu mới <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  placeholder="Nhập lại mật khẩu mới..."
+                  value={resetModal.confirmPassword}
+                  onChange={(e) =>
+                    setResetModal((prev) => ({
+                      ...prev,
+                      confirmPassword: e.target.value,
+                      error: "",
+                    }))
+                  }
+                  disabled={resetModal.loading}
+                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+                />
+              </div>
+
+              <div className="flex gap-2.5 pt-3 border-t border-gray-100 dark:border-slate-800">
+                <Button
+                  type="button"
+                  variant="outlined"
+                  color="gray"
+                  size="sm"
+                  className="flex-1 rounded-xl text-xs normal-case font-semibold"
+                  onClick={() =>
+                    setResetModal({
+                      open: false,
+                      newPassword: "",
+                      confirmPassword: "",
+                      loading: false,
+                      error: "",
+                    })
+                  }
+                  disabled={resetModal.loading}
+                >
+                  Hủy bỏ
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="flex-1 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs normal-case font-bold shadow-sm transition"
+                  disabled={resetModal.loading}
+                >
+                  {resetModal.loading ? "Đang xử lý..." : "Đổi mật khẩu"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

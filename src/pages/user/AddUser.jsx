@@ -10,6 +10,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { createUser } from "@/features/user/userThunks";
 import { fetchRoles } from "@/features/role/roleThunks";
 import { hideAlert, showAlert } from "@/features/alert/alertSlice";
+import { getLocalDateStr } from "@/utils/format";
 import {
   ArrowLeftIcon,
   UserPlusIcon,
@@ -46,7 +47,7 @@ export default function AddUser() {
           { name: "ADMIN", description: "Quản trị viên toàn hệ thống" },
         ];
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = getLocalDateStr();
 
   const [form, setForm] = useState({
     fullName: "",
@@ -665,7 +666,7 @@ export default function AddUser() {
                     </label>
                     <input
                       type="number"
-                      step="500000"
+                      step="any"
                       min="0"
                       placeholder="VD: 6000000"
                       value={form.employeeProfile.salary}

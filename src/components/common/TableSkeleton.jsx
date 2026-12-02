@@ -8,7 +8,7 @@ export default function TableSkeleton({ rows = 5, cols = 6 }) {
           {Array.from({ length: cols }).map((_, cIdx) => (
             <td key={`skeleton-col-${cIdx}`} className="py-4 px-5">
               <div
-                className="h-4 bg-slate-200 dark:bg-surface-elevated rounded-md"
+                className="h-4 bg-canvas-subtle dark:bg-surface-elevated rounded-md"
                 style={{
                   width: `${Math.floor(50 + Math.sin(rIdx + cIdx) * 35)}%`,
                 }}

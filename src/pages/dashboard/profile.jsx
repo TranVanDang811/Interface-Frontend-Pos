@@ -105,8 +105,8 @@ export function Profile() {
         {/* Left Column (2 cols): Details & Permissions */}
         <div className="lg:col-span-2 flex flex-col gap-6">
           {/* Account Details Card */}
-          <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl p-6">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
+            <h3 className="text-base font-bold text-content-primary mb-4 pb-2 border-b border-border flex items-center gap-2">
               <UserCircleIcon className="w-5 h-5 text-brand-600 dark:text-brand-400" />
               Thông Tin Tài Khoản
             </h3>
@@ -153,8 +153,8 @@ export function Profile() {
           </Card>
 
           {/* Work & Shift Card */}
-          <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl p-6">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
+            <h3 className="text-base font-bold text-content-primary mb-4 pb-2 border-b border-border flex items-center gap-2">
               <BriefcaseIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               Công Việc & Ca Làm
             </h3>
@@ -189,8 +189,8 @@ export function Profile() {
         {/* Right Column (1 col): System Security & Quick Links */}
         <div className="flex flex-col gap-6">
           {/* Security & Access Level */}
-          <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl p-6">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
+            <h3 className="text-base font-bold text-content-primary mb-4 pb-2 border-b border-border flex items-center gap-2">
               <ShieldCheckIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               Bảo Mật & Phân Quyền
             </h3>
@@ -216,31 +216,31 @@ export function Profile() {
           </Card>
 
           {/* Quick Shortcuts */}
-          <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl p-6">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">
+          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
+            <h3 className="text-base font-bold text-content-primary mb-3">
               Truy Cập Nhanh
             </h3>
 
             <div className="flex flex-col gap-2 text-xs">
               <Link
-                to="/dashboard/pos"
-                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 hover:bg-brand-50 dark:hover:bg-brand-950/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 font-semibold transition flex items-center justify-between"
+                to="/pos"
+                className="p-3 rounded-xl bg-surface-elevated hover:bg-brand-50 dark:hover:bg-brand-950/30 text-content-primary hover:text-brand-600 font-semibold border border-border transition flex items-center justify-between"
               >
                 <span>Màn hình bán hàng POS</span>
                 <span>→</span>
               </Link>
 
               <Link
-                to="/dashboard/sales-history"
-                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 hover:bg-brand-50 dark:hover:bg-brand-950/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 font-semibold transition flex items-center justify-between"
+                to="/dashboard/orders"
+                className="p-3 rounded-xl bg-surface-elevated hover:bg-brand-50 dark:hover:bg-brand-950/30 text-content-primary hover:text-brand-600 font-semibold border border-border transition flex items-center justify-between"
               >
-                <span>Lịch sử giao dịch & hóa đơn</span>
+                <span>Lịch sử đơn hàng POS</span>
                 <span>→</span>
               </Link>
 
               <Link
                 to="/dashboard/products"
-                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 hover:bg-brand-50 dark:hover:bg-brand-950/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 font-semibold transition flex items-center justify-between"
+                className="p-3 rounded-xl bg-surface-elevated hover:bg-brand-50 dark:hover:bg-brand-950/30 text-content-primary hover:text-brand-600 font-semibold border border-border transition flex items-center justify-between"
               >
                 <span>Tra cứu kho & danh mục hàng</span>
                 <span>→</span>

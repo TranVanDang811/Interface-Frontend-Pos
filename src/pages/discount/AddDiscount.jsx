@@ -145,8 +145,8 @@ export default function AddDiscount() {
                 label="Giá Trị Giảm Tiền Mặt (VNĐ) *"
                 name="value"
                 type="number"
-                min="1"
-                step="1000"
+                min="0"
+                step="any"
                 placeholder="VD: 20000, 50000"
                 value={form.value}
                 onChange={handleChange}

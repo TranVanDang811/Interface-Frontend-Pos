@@ -24,6 +24,7 @@ export function Sidenav({ brandImg, brandName, routes }) {
     Commodity: language === "en" ? "Inventory" : "Hàng Hóa & Kho",
     Products: language === "en" ? "Products" : "Sản Phẩm",
     "Import Orders": language === "en" ? "Import Orders" : "Đơn Nhập Hàng",
+    "Confirmed Orders": language === "en" ? "Confirmed Orders" : "Xác Nhận Đơn Hàng",
     Users: language === "en" ? "Users & CRM" : "Nhân Sự & Khách Hàng",
     Staff: language === "en" ? "Staff List" : "Nhân Viên",
     "Customers History": language === "en" ? "Customers" : "Khách Hàng",
@@ -31,10 +32,12 @@ export function Sidenav({ brandImg, brandName, routes }) {
     "Sales History": language === "en" ? "Sales History" : "Lịch Sử Bán Hàng",
     "Orders History": language === "en" ? "Orders History" : "Lịch Sử Đơn Hàng",
     "Products Sales": language === "en" ? "Sales Analytics" : "Báo Cáo Doanh Số",
+    "Shift History": language === "en" ? "Shift History" : "Lịch Sử Kết Toán Ca",
     Admin: language === "en" ? "Settings" : "Cấu Hình & Quản Trị",
     Discounts: language === "en" ? "Discounts" : "Mã Giảm Giá",
     Categories: language === "en" ? "Categories" : "Danh Mục",
     Suppliers: language === "en" ? "Suppliers" : "Nhà Cung Cấp",
+    "Audit Logs": language === "en" ? "Audit Logs" : "Nhật Ký Hoạt Động",
   };
 
   const badgeMap = {

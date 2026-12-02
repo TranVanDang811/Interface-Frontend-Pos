@@ -16,6 +16,11 @@ export default function OpenShift() {
   // default tiền
   const [openingCash, setOpeningCash] = useState(1765000);
 
+  // Chọn quầy POS (POS_1 / POS_2)
+  const [terminalId, setTerminalId] = useState(
+    () => localStorage.getItem("pos_terminal_id") || "POS_1"
+  );
+
   // chọn option
   const [shiftOption, setShiftOption] = useState("A");
 
@@ -44,6 +49,7 @@ export default function OpenShift() {
         openShift({
           openingCash: Number(openingCash),
           note: finalNote,
+          terminalId,
         })
       ).unwrap();
 
@@ -136,6 +142,36 @@ export default function OpenShift() {
         )}
 
         <div className="flex flex-col gap-4">
+          {/* Quầy POS (POS 1 / POS 2) */}
+          <div>
+            <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+              Chọn Quầy POS / Điểm Bán *
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: "POS_1", name: "POS 1 (Quầy chính)", desc: "Máy thu ngân 1" },
+                { id: "POS_2", name: "POS 2 (Quầy phụ)", desc: "Máy thu ngân 2" },
+              ].map((term) => (
+                <button
+                  key={term.id}
+                  type="button"
+                  onClick={() => {
+                    setTerminalId(term.id);
+                    localStorage.setItem("pos_terminal_id", term.id);
+                  }}
+                  className={`p-3 rounded-2xl border text-left transition-all ${
+                    terminalId === term.id
+                      ? "border-brand-500 bg-brand-500/10 text-brand-600 font-bold shadow-xs ring-2 ring-brand-500/20"
+                      : "border-border bg-surface text-content-secondary hover:border-brand-500/40"
+                  }`}
+                >
+                  <div className="text-xs font-bold">{term.name}</div>
+                  <div className="text-[10px] text-content-muted mt-0.5">{term.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Option A B C */}
           <div>
             <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">

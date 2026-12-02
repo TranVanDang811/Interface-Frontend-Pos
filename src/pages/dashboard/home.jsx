@@ -143,7 +143,11 @@ export function Home() {
       {/* 5. Top Selling Products (5 cols) + Recent Orders Table (7 cols) */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-5">
-          <TopProductsLeaderboard topProductsToday={dashboard.topProductsToday} />
+          <TopProductsLeaderboard
+            topProductsToday={dashboard.topProductsToday}
+            topProductsWeek={dashboard.topProductsWeek}
+            topProductsMonth={dashboard.topProductsMonth}
+          />
         </div>
         <div className="xl:col-span-7">
           <RecentOrdersTable recentOrders={dashboard.recentOrders} />

@@ -489,7 +489,7 @@ export default function POS() {
           onClick={() => setMobileTab("products")}
           className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 ${mobileTab === "products"
               ? "bg-brand-600 text-white shadow-sm"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+              : "bg-canvas-subtle dark:bg-surface-elevated text-content-secondary hover:text-content-primary"
             }`}
         >
           <BuildingStorefrontIcon className="h-4 w-4" />
@@ -499,7 +499,7 @@ export default function POS() {
           onClick={() => setMobileTab("cart")}
           className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 ${mobileTab === "cart"
               ? "bg-emerald-600 text-white shadow-sm"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+              : "bg-canvas-subtle dark:bg-surface-elevated text-content-secondary hover:text-content-primary"
             }`}
         >
           <ShoppingBagIcon className="h-4 w-4" />
@@ -595,7 +595,7 @@ export default function POS() {
             }`}
         >
           {/* CART HEADER */}
-          <div className="p-4 border-b border-border flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
+          <div className="p-4 border-b border-border flex items-center justify-between bg-canvas-subtle/70">
             <div>
               <div className="font-black text-base sm:text-lg text-content-primary flex items-center gap-2">
                 <ShoppingBagIcon className="h-5 w-5 sm:h-6 sm:w-6 text-brand-600 dark:text-accent-400" />
@@ -674,14 +674,10 @@ export default function POS() {
               <button
                 onClick={handleCheckout}
                 disabled={order.length === 0}
-                style={{ backgroundColor: '#059669', color: '#ffffff' }}
                 className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none text-white rounded-xl font-bold text-base shadow-lg shadow-emerald-700/20 transition flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 <span className="text-white font-bold">Thanh toán ngay (F4)</span>
-                <span
-                  style={{ backgroundColor: '#047857', color: '#ffffff' }}
-                  className="text-sm bg-emerald-700/90 text-white px-2.5 py-1 rounded font-mono font-bold shadow-xs"
-                >
+                <span className="text-sm bg-emerald-700/90 text-white px-2.5 py-1 rounded font-mono font-bold shadow-xs">
                   {subtotal.toLocaleString()} đ
                 </span>
               </button>
