@@ -2,13 +2,31 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchImportOrders,
   createImportOrder,
+  updateImportOrder,
+  receiveAllImportOrder,
   confirmImportOrder,
   cancelImportOrder,
   deleteImportOrder,
   fetchImportStatistics,
+  fetchImportOrderSummary,
   fetchImportOrderDetails,
   updateReceivedQuantity,
 } from "./importOrderThunks";
+
+const syncOrderAndDetails = (state, updatedOrder) => {
+  if (!updatedOrder?.id) return;
+  const index = state.list.findIndex((o) => o.id === updatedOrder.id);
+  if (index !== -1) {
+    state.list[index] = updatedOrder;
+  }
+  const cachedDetail = state.details[updatedOrder.id];
+  if (cachedDetail && Array.isArray(updatedOrder.importDetails)) {
+    const freshById = new Map(updatedOrder.importDetails.map((d) => [d.id, d]));
+    cachedDetail.content = cachedDetail.content.map((item) =>
+      freshById.get(item.id) ? { ...item, ...freshById.get(item.id) } : item
+    );
+  }
+};
 
 const initialState = {
   list: [],
@@ -24,6 +42,7 @@ const initialState = {
   detailLoading: {},  // { [orderId]: boolean }
   confirmedMap: {},
   statistics: null,
+  summary: null,
 };
 
 const importOrderSlice = createSlice({
@@ -32,6 +51,14 @@ const importOrderSlice = createSlice({
   reducers: {
     clearImportOrderDetails: (state, action) => {
       delete state.details[action.payload];
+    },
+    clearImportOrders: (state) => {
+      state.list = [];
+      state.page = 0;
+      state.totalPages = 0;
+      state.totalElements = 0;
+      state.loading = false;
+      state.error = null;
     },
   },
   extraReducers: (builder) => {
@@ -64,14 +91,26 @@ const importOrderSlice = createSlice({
       })
 
       // ================================
+      // UPDATE DRAFT
+      // ================================
+      .addCase(updateImportOrder.fulfilled, (state, action) => {
+        syncOrderAndDetails(state, action.payload);
+        delete state.details[action.payload?.id];
+      })
+
+      // ================================
+      // RECEIVE ALL
+      // ================================
+      .addCase(receiveAllImportOrder.fulfilled, (state, action) => {
+        syncOrderAndDetails(state, action.payload);
+      })
+
+      // ================================
       // CONFIRM
       // ================================
       .addCase(confirmImportOrder.fulfilled, (state, action) => {
         const updatedOrder = action.payload;
-        const index = state.list.findIndex((o) => o.id === updatedOrder.id);
-        if (index !== -1) {
-          state.list[index] = updatedOrder;
-        }
+        syncOrderAndDetails(state, updatedOrder);
         state.confirmedMap[updatedOrder.id] = true;
       })
 
@@ -79,11 +118,7 @@ const importOrderSlice = createSlice({
       // CANCEL
       // ================================
       .addCase(cancelImportOrder.fulfilled, (state, action) => {
-        const updatedOrder = action.payload;
-        const index = state.list.findIndex((o) => o.id === updatedOrder.id);
-        if (index !== -1) {
-          state.list[index] = updatedOrder;
-        }
+        syncOrderAndDetails(state, action.payload);
       })
 
       // ================================
@@ -95,10 +130,13 @@ const importOrderSlice = createSlice({
       })
 
       // ================================
-      // STATISTICS
+      // STATISTICS & SUMMARY
       // ================================
       .addCase(fetchImportStatistics.fulfilled, (state, action) => {
         state.statistics = action.payload;
+      })
+      .addCase(fetchImportOrderSummary.fulfilled, (state, action) => {
+        state.summary = action.payload;
       })
 
       // ================================
@@ -125,10 +163,7 @@ const importOrderSlice = createSlice({
         const updatedOrder = action.payload;
         const { orderId, detailId, receivedQuantity } = action.meta.arg;
 
-        const index = state.list.findIndex((o) => o.id === updatedOrder.id);
-        if (index !== -1) {
-          state.list[index] = updatedOrder;
-        }
+        syncOrderAndDetails(state, updatedOrder);
 
         const cachedDetail = state.details[orderId];
         if (cachedDetail) {
@@ -144,5 +179,5 @@ const importOrderSlice = createSlice({
   },
 });
 
-export const { clearImportOrderDetails } = importOrderSlice.actions;
+export const { clearImportOrderDetails, clearImportOrders } = importOrderSlice.actions;
 export default importOrderSlice.reducer;

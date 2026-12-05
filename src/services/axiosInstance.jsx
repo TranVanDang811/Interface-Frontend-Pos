@@ -53,6 +53,7 @@ export const clearTokens = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("shiftCode");
+  localStorage.removeItem("pos_terminal_id");
   localStorage.removeItem("admin_handoff_token");
   localStorage.removeItem("admin_handoff_refresh");
 };

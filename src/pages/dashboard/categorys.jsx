@@ -363,13 +363,13 @@ export function Categories() {
           {/* Filter controls */}
           <div className="flex flex-wrap items-center gap-3">
             {/* Status filter pills */}
-            <div className="inline-flex rounded-xl border border-border p-0.5 bg-canvas-subtle text-xs font-semibold text-content-secondary">
+            <div className="inline-flex flex-wrap rounded-xl border border-border p-0.5 bg-canvas-subtle text-xs font-semibold text-content-secondary gap-0.5">
               <button
                 type="button"
                 onClick={() => setStatusFilter("ALL")}
                 className={`px-3 py-1.5 rounded-lg transition-all ${statusFilter === "ALL"
-                    ? "bg-surface text-brand-600 dark:text-accent-400 shadow-xs font-semibold"
-                    : "text-content-secondary hover:text-content-primary"
+                  ? "bg-surface text-brand-600 dark:text-accent-400 shadow-xs font-semibold"
+                  : "text-content-secondary hover:text-content-primary"
                   }`}
               >
                 Tất cả ({totalElements || 0})
@@ -378,8 +378,8 @@ export function Categories() {
                 type="button"
                 onClick={() => setStatusFilter("HAS_PRODUCTS")}
                 className={`px-3 py-1.5 rounded-lg transition-all ${statusFilter === "HAS_PRODUCTS"
-                    ? "bg-surface text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold"
-                    : "text-content-secondary hover:text-content-primary"
+                  ? "bg-surface text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold"
+                  : "text-content-secondary hover:text-content-primary"
                   }`}
               >
                 Có sản phẩm
@@ -388,8 +388,8 @@ export function Categories() {
                 type="button"
                 onClick={() => setStatusFilter("EMPTY")}
                 className={`px-3 py-1.5 rounded-lg transition-all ${statusFilter === "EMPTY"
-                    ? "bg-surface text-amber-600 dark:text-amber-400 shadow-xs font-semibold"
-                    : "text-content-secondary hover:text-content-primary"
+                  ? "bg-surface text-amber-600 dark:text-amber-400 shadow-xs font-semibold"
+                  : "text-content-secondary hover:text-content-primary"
                   }`}
               >
                 Danh mục trống
@@ -522,8 +522,8 @@ export function Categories() {
                         <td className="py-3.5 px-5 text-center">
                           <span
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${hasProducts
-                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
-                                : "bg-surface-elevated text-content-secondary border border-border"
+                              ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
+                              : "bg-surface-elevated text-content-secondary border border-border"
                               }`}
                           >
                             <CubeIcon className="h-3.5 w-3.5" />
@@ -667,7 +667,7 @@ export function Categories() {
                   <input
                     type="text"
                     maxLength={2}
-                    placeholder="Tự động (VD: 10, 11... hoặc 99 cho Nguyên liệu)"
+                    placeholder="Tự động (VD: 11, 12... hoặc 99 cho Nguyên liệu)"
                     value={formData.prefixCode || ""}
                     onChange={(e) =>
                       setFormData({ ...formData, prefixCode: e.target.value })
@@ -675,7 +675,7 @@ export function Categories() {
                     className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs font-mono font-bold text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   />
                   <span className="text-[11px] text-content-secondary mt-1 block">
-                    Để trống nếu muốn hệ thống tự cấp tiền tố tiếp theo (10, 11...). Nguyên liệu quy định là 99.
+                    Để trống nếu muốn hệ thống tự cấp tiền tố tiếp theo (11, 12...). Nguyên liệu quy định là 99.
                   </span>
                 </div>
 

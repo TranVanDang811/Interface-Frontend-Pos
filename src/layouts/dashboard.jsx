@@ -26,14 +26,14 @@ export function Dashboard() {
   const { darkMode } = controller;
 
   return (
-    <div className="min-h-screen bg-canvas text-content-primary transition-colors duration-200">
+    <div className="min-h-screen bg-canvas text-content-primary transition-colors duration-200 overflow-x-clip">
       <Sidenav routes={routes} />
       <Configurator />
 
-      <div className="xl:pl-[300px] min-h-screen flex flex-col">
-        <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 flex-1 flex flex-col">
+      <div className="xl:pl-[300px] min-h-screen min-w-0 flex flex-col">
+        <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 flex-1 min-w-0 flex flex-col">
           <DashboardNavbar />
-          <div className="flex-1 mt-3">
+          <div className="flex-1 mt-3 min-w-0">
             <DashboardErrorBoundary>
               <Routes>
                 {/* Luôn hiển thị trực tiếp Dashboard Home cho index, /, /home, home */}
@@ -98,6 +98,7 @@ export function Dashboard() {
                   }
                 />
                 <Route path="/import-orders/create" element={<ImportOrderCreate />} />
+                <Route path="/import-orders/edit/:id" element={<ImportOrderCreate />} />
                 <Route path="/users/:id" element={<UserDetail />} />
                 <Route path="/users/create" element={<AddUser />} />
                 <Route path="/customers-history/:id" element={<UserDetail />} />

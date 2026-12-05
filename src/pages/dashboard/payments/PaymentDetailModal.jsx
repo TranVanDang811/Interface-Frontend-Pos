@@ -9,6 +9,7 @@ import {
   ClockIcon,
 } from "@heroicons/react/24/solid";
 import { formatDateTime } from "@/utils/dateFormat";
+import PosTerminalBadge from "@/components/pos/PosTerminalBadge";
 
 export default function PaymentDetailModal({
   detailModal,
@@ -51,9 +52,9 @@ export default function PaymentDetailModal({
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto flex flex-col gap-5">
+        <div className="p-4 sm:p-6 overflow-y-auto flex flex-col gap-5">
           {/* Box 1: Tổng quan trạng thái & đơn hàng */}
-          <div className="grid grid-cols-2 gap-3.5 p-4 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl border border-brand-200/60 dark:border-brand-900/40">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl border border-brand-200/60 dark:border-brand-900/40">
             <div>
               <div className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
                 Mã đơn hàng
@@ -92,10 +93,11 @@ export default function PaymentDetailModal({
 
             <div>
               <div className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
-                Trạng thái
+                Trạng thái & Quầy POS
               </div>
-              <div className="mt-1">
+              <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                 {renderStatusBadge(payment.status)}
+                <PosTerminalBadge terminalId={payment.terminalId} />
               </div>
             </div>
           </div>
@@ -107,7 +109,7 @@ export default function PaymentDetailModal({
               <span>Thông tin khách hàng</span>
             </div>
             {payment.fullName || payment.userPhone ? (
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
                   <span className="text-content-secondary font-medium">Họ và tên:</span>{" "}
                   <strong className="text-content-primary font-bold">

@@ -61,6 +61,7 @@ export function DashboardNavbar() {
     home: "Tổng quan",
     products: "Sản phẩm",
     "import-orders": "Đơn nhập hàng",
+    "confirmed-import-orders": "Xác nhận nhập hàng",
     users: "Nhân sự",
     "customers-history": "Khách hàng",
     payments: "Lịch sử bán hàng",
@@ -82,9 +83,9 @@ export function DashboardNavbar() {
       color="transparent"
       fullWidth
       blurred={false}
-      className="sticky top-3 z-30 rounded-2xl border border-border/90 bg-surface/95 backdrop-blur-md px-3.5 sm:px-5 py-2.5 shadow-pos-card transition-all duration-200"
+      className="sticky top-2 sm:top-3 z-30 rounded-2xl border border-border/90 bg-surface/95 backdrop-blur-md px-2.5 sm:px-5 py-2 sm:py-2.5 shadow-pos-card transition-all duration-200"
     >
-      <div className="flex items-center justify-between gap-2 sm:gap-3 w-full">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-3 w-full min-w-0">
         {/* Left: Mobile Toggle & Breadcrumbs */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
           <button

@@ -69,10 +69,10 @@ export default function AddSupplier() {
   };
 
   return (
-    <div className="mt-8 mb-12 flex justify-center px-4">
+    <div className="mt-4 sm:mt-8 mb-12 flex justify-center sm:px-4">
       <Card className="w-full max-w-2xl border border-border bg-surface text-content-primary shadow-pos-card rounded-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center gap-3 px-6 py-5 border-b border-border bg-surface-elevated/50">
+        <div className="flex items-center gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-border bg-surface-elevated/50">
           <div className="p-2.5 bg-brand-50 text-brand-600 rounded-xl">
             <TruckIcon className="h-6 w-6" />
           </div>

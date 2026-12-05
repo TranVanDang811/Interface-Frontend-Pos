@@ -13,6 +13,7 @@ import {
   fetchProducts,
   updateProduct,
   fetchProductStatistics,
+  generateProductCode,
 } from "@/features/product/productThunks";
 import { fetchCategories } from "@/features/category/categoryThunks";
 import { fetchSuppliers } from "@/features/supplier/supplierThunks";
@@ -149,8 +150,39 @@ export function Products() {
     setSubmittingEdit(false);
   };
 
-  const handleEditChange = (e) => {
-    setEditForm({ ...editForm, [e.target.name]: e.target.value });
+  const handleEditChange = async (e) => {
+    const { name, value } = e.target;
+    setEditForm((prev) => ({ ...prev, [name]: value }));
+    if (name === "categoryName" && value) {
+      const cat = categories.find((c) => c.name === value);
+      const expectedPrefix = cat?.prefixCode;
+      if (expectedPrefix && (!editForm.productCode || !editForm.productCode.startsWith(expectedPrefix))) {
+        try {
+          const res = await dispatch(generateProductCode(value)).unwrap();
+          if (res?.productCode) {
+            setEditForm((prev) => ({ ...prev, categoryName: value, productCode: res.productCode }));
+          }
+        } catch (err) {
+          console.warn("Could not auto-generate product code on category change", err);
+        }
+      }
+    }
+  };
+
+  const handleAutoGenerateEditCode = async () => {
+    if (!editForm.categoryName) {
+      dispatch(showAlert({ message: "Vui lòng chọn danh mục trước khi sinh mã", type: "amber" }));
+      return;
+    }
+    try {
+      const res = await dispatch(generateProductCode(editForm.categoryName)).unwrap();
+      if (res?.productCode) {
+        setEditForm((prev) => ({ ...prev, productCode: res.productCode }));
+        dispatch(showAlert({ message: `Đã sinh mã chuẩn: ${res.productCode}`, type: "green" }));
+      }
+    } catch (err) {
+      dispatch(showAlert({ message: "Không thể sinh mã tự động", type: "red" }));
+    }
   };
 
   const handleImageChange = (e) => {
@@ -174,7 +206,7 @@ export function Products() {
     if (!/^\d{6}$/.test(trimmedCode)) {
       dispatch(
         showAlert({
-          message: "Mã sản phẩm phải gồm đúng 6 chữ số (VD: Nguyên liệu 990001, Danh mục 1 100001, Danh mục 2 110001)",
+          message: "Mã sản phẩm phải gồm đúng 6 chữ số (VD: Nguyên liệu 990001, Danh mục 1: 110001, Danh mục 2: 120001)",
           type: "amber",
         })
       );
@@ -366,7 +398,7 @@ export function Products() {
         {/* BỘ LỌC TÌM KIẾM */}
         <div className="p-4 sm:p-5 border-b border-border bg-canvas-subtle/70 flex flex-wrap items-end gap-3">
           {/* Ô tìm kiếm đa năng */}
-          <div className="flex flex-col flex-1 min-w-[240px]">
+          <div className="flex flex-col w-full sm:w-auto sm:flex-1 sm:min-w-[240px]">
             <label className="text-xs font-bold text-content-secondary mb-1">
               Tìm kiếm (Tên hoặc Mã SP)
             </label>
@@ -395,7 +427,7 @@ export function Products() {
           </div>
 
           {/* Lọc theo danh mục */}
-          <div className="flex flex-col min-w-[170px]">
+          <div className="flex flex-col w-full sm:w-auto sm:min-w-[170px]">
             <label className="text-xs font-bold text-content-secondary mb-1">
               Danh mục
             </label>
@@ -418,7 +450,7 @@ export function Products() {
           </div>
 
           {/* Lọc theo trạng thái */}
-          <div className="flex flex-col min-w-[160px]">
+          <div className="flex flex-col w-full sm:w-auto sm:min-w-[160px]">
             <label className="text-xs font-bold text-content-secondary mb-1">
               Trạng thái
             </label>
@@ -696,9 +728,20 @@ export function Products() {
             {/* Form Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4 text-xs sm:text-sm overflow-y-auto flex-1 pr-1">
               <div>
-                <label className="block text-xs font-bold text-content-secondary mb-1">
-                  Mã sản phẩm (6 chữ số) *
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-content-secondary">
+                    Mã sản phẩm (6 chữ số) *
+                  </label>
+                  {editForm.categoryName && (
+                    <button
+                      type="button"
+                      onClick={handleAutoGenerateEditCode}
+                      className="text-[11px] text-brand-600 hover:text-brand-700 font-bold hover:underline cursor-pointer"
+                    >
+                      ⚡ Lấy mã tự động
+                    </button>
+                  )}
+                </div>
                 <input
                   type="text"
                   name="productCode"
@@ -708,7 +751,7 @@ export function Products() {
                   className="w-full h-10 px-3.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-canvas dark:bg-surface-elevated text-content-primary font-mono font-bold"
                 />
                 <span className="text-[10px] text-content-secondary mt-1 block">
-                  Quy chuẩn 6 số: Nguyên liệu 99xxxx, Danh mục 1 10xxxx, Danh mục 2 11xxxx...
+                  Quy chuẩn 6 số: Nguyên liệu 99xxxx, Danh mục 1: 11xxxx, Danh mục 2: 12xxxx...
                 </span>
               </div>
 

@@ -44,18 +44,10 @@ const PAYMENT_METHODS = [
 
 export default function PaymentMethodSelector({ selectedMethod, onSelectMethod }) {
   return (
-    <div className="bg-canvas-subtle/80 rounded-2xl p-4 sm:p-5 border border-border mb-4 shadow-2xs">
-      <div className="flex items-center gap-2.5 mb-3.5">
-        <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-          <BanknotesIcon className="h-4 w-4" />
-        </div>
-        <div>
-          <h2 className="text-sm font-bold text-content-primary uppercase tracking-wide">
-            Phương Thức Thanh Toán
-          </h2>
-          <p className="text-[11px] text-content-muted">Chọn kênh thanh toán khách yêu cầu</p>
-        </div>
-      </div>
+    <div className="space-y-3">
+      <h2 className="text-sm font-extrabold text-content-primary uppercase tracking-wide">
+        Phương thức thanh toán
+      </h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {PAYMENT_METHODS.map((method) => {
@@ -67,23 +59,23 @@ export default function PaymentMethodSelector({ selectedMethod, onSelectMethod }
               key={method.id}
               type="button"
               onClick={() => onSelectMethod(method.id)}
-              className={`p-3 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between select-none ${
+              className={`min-h-[84px] p-3.5 rounded-xl border-2 text-left transition-all duration-150 flex flex-col justify-between select-none cursor-pointer active:scale-[0.98] ${
                 isSelected
-                  ? `${method.bgActive} border-2 shadow-sm -translate-y-0.5`
-                  : "border-border bg-surface hover:border-brand-500/40 hover:bg-canvas-subtle"
+                  ? `${method.bgActive} shadow-sm`
+                  : "border-border bg-canvas-subtle/60 dark:bg-[#2B231E] hover:border-brand-500/50 hover:bg-canvas-subtle dark:hover:bg-[#362C25]"
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <Icon className={`w-5 h-5 ${method.color}`} />
+                <Icon className={`w-6 h-6 ${method.color}`} />
                 {isSelected && (
-                  <span className="w-2 h-2 rounded-full bg-brand-600 dark:bg-accent-400 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 )}
               </div>
               <div>
-                <div className="text-xs font-bold text-content-primary leading-tight">
+                <div className="text-sm font-extrabold text-content-primary leading-tight">
                   {method.name}
                 </div>
-                <div className="text-[10px] text-content-muted mt-0.5 line-clamp-1">
+                <div className="text-[11px] text-content-secondary mt-0.5 line-clamp-1">
                   {method.subtext}
                 </div>
               </div>

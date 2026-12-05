@@ -16,6 +16,20 @@ export const ERROR_MESSAGES = {
   DEFAULT: "Đã xảy ra lỗi không xác định. Vui lòng thử lại.",
 };
 
+function normalizeRawAuthText(msg) {
+  if (typeof msg !== "string") return msg;
+  const trimmed = msg.trim();
+  if (!trimmed) return trimmed;
+  const lower = trimmed.toLowerCase();
+  if (lower === "unauthenticated" || lower === "unauthorized") {
+    return ERROR_MESSAGES.UNAUTHORIZED;
+  }
+  if (lower === "user not found") {
+    return "Tài khoản không tồn tại hoặc chưa được đăng ký.";
+  }
+  return trimmed;
+}
+
 /**
  * Extracts a friendly human-readable Vietnamese error string from an error object.
  * @param {any} error Axios error or generic Error
@@ -26,7 +40,7 @@ export function getErrorMessage(error, fallback = ERROR_MESSAGES.DEFAULT) {
   if (!error) return fallback;
 
   // 1. Direct string error
-  if (typeof error === "string") return error;
+  if (typeof error === "string") return normalizeRawAuthText(error);
 
   // 2. Axios Network or Timeout error
   if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
@@ -43,7 +57,7 @@ export function getErrorMessage(error, fallback = ERROR_MESSAGES.DEFAULT) {
 
     // Direct message in ApiResponse
     if (typeof data.message === "string" && data.message.trim()) {
-      return data.message;
+      return normalizeRawAuthText(data.message);
     }
 
     // Validation errors map or array
@@ -90,7 +104,7 @@ export function getErrorMessage(error, fallback = ERROR_MESSAGES.DEFAULT) {
 
   // 5. Standard Error instance
   if (error.message && typeof error.message === "string") {
-    return error.message;
+    return normalizeRawAuthText(error.message);
   }
 
   return fallback;

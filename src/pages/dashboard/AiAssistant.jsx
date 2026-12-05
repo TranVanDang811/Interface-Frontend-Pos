@@ -47,6 +47,7 @@ export function AiAssistant() {
 
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
+  const skipNextLoadRef = useRef(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -65,6 +66,10 @@ export function AiAssistant() {
   // Load messages when conversation changes
   useEffect(() => {
     if (activeConversationId) {
+      if (skipNextLoadRef.current) {
+        skipNextLoadRef.current = false;
+        return;
+      }
       loadMessages(activeConversationId);
     } else {
       setMessages([]);
@@ -132,6 +137,7 @@ export function AiAssistant() {
     try {
       const response = await aiService.sendMessage(trimmed, activeConversationId);
       if (!activeConversationId && response?.conversationId) {
+        skipNextLoadRef.current = true;
         setActiveConversationId(response.conversationId);
       }
       const assistantMsg = {
@@ -192,6 +198,7 @@ export function AiAssistant() {
           onMeta: (meta) => {
             capturedMeta = meta;
             if (meta?.conversationId && !activeConversationId) {
+              skipNextLoadRef.current = true;
               setActiveConversationId(meta.conversationId);
             }
           },
@@ -247,12 +254,44 @@ export function AiAssistant() {
   const renderMarkdown = (content) => {
     if (!content) return null;
 
-    // Check if contains markdown table
     const lines = content.split("\n");
     const elements = [];
     let inTable = false;
     let tableHeaders = [];
     let tableRows = [];
+
+    const flushTable = (key) => {
+      if (!inTable) return;
+      elements.push(
+        <div key={key} className="overflow-x-auto my-3 border border-amber-900/20 dark:border-amber-700/30 rounded-lg">
+          <table className="min-w-full text-xs text-left">
+            <thead className="bg-amber-100/70 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 uppercase font-semibold">
+              <tr>
+                {tableHeaders.map((th, idx) => (
+                  <th key={idx} className="px-3 py-2 border-b border-amber-900/10">
+                    {th}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-amber-900/10 dark:divide-amber-800/20">
+              {tableRows.map((row, rIdx) => (
+                <tr key={rIdx} className="hover:bg-amber-50/50 dark:hover:bg-amber-900/10">
+                  {row.map((cell, cIdx) => (
+                    <td key={cIdx} className="px-3 py-2 text-content-primary">
+                      {cell.replace(/`/g, "").replace(/\*\*/g, "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      inTable = false;
+      tableHeaders = [];
+      tableRows = [];
+    };
 
     lines.forEach((line, lineIdx) => {
       const trimmed = line.trim();
@@ -269,55 +308,29 @@ export function AiAssistant() {
           tableRows.push(cols);
         }
         return;
-      } else if (inTable) {
-        // End of table block
-        elements.push(
-          <div key={`table-${lineIdx}`} className="overflow-x-auto my-3 border border-amber-900/20 dark:border-amber-700/30 rounded-lg">
-            <table className="min-w-full text-xs text-left">
-              <thead className="bg-amber-100/70 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 uppercase font-semibold">
-                <tr>
-                  {tableHeaders.map((th, idx) => (
-                    <th key={idx} className="px-3 py-2 border-b border-amber-900/10">
-                      {th}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-amber-900/10 dark:divide-amber-800/20">
-                {tableRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-amber-50/50 dark:hover:bg-amber-900/10">
-                    {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-3 py-2 text-content-primary">
-                        {cell.replace(/`/g, "").replace(/\*\*/g, "")}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        );
-        inTable = false;
-        tableHeaders = [];
-        tableRows = [];
+      }
+
+      if (inTable) {
+        flushTable(`table-${lineIdx}`);
       }
 
       // Headers
-      if (trimmed.startsWith("### ")) {
+      if (trimmed.startsWith("### ") || trimmed.startsWith("## ") || trimmed.startsWith("# ")) {
+        const headingText = trimmed.replace(/^#{1,3}\s+/, "");
         elements.push(
           <Typography key={lineIdx} variant="h6" className="text-amber-800 dark:text-amber-300 font-bold mt-3 mb-1">
-            {trimmed.replace("### ", "")}
+            {formatInlineMarkdown(headingText)}
           </Typography>
         );
       } else if (trimmed.startsWith("#### ")) {
         elements.push(
           <Typography key={lineIdx} variant="small" className="text-amber-700 dark:text-amber-400 font-bold mt-2 mb-1">
-            {trimmed.replace("#### ", "")}
+            {formatInlineMarkdown(trimmed.replace("#### ", ""))}
           </Typography>
         );
-      } else if (trimmed.startsWith("- ")) {
+      } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
         // Bullet list
-        const text = trimmed.replace("- ", "");
+        const text = trimmed.slice(2);
         elements.push(
           <div key={lineIdx} className="flex items-start gap-2 my-0.5 text-xs text-content-primary">
             <span className="text-amber-500 font-bold mt-0.5">•</span>
@@ -332,6 +345,10 @@ export function AiAssistant() {
         );
       }
     });
+
+    if (inTable) {
+      flushTable(`table-end`);
+    }
 
     return elements;
   };
@@ -355,9 +372,9 @@ export function AiAssistant() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-140px)] min-h-[600px]">
+    <div className="flex flex-col lg:flex-row gap-4 min-h-[calc(100dvh-140px)] lg:h-[calc(100vh-140px)] lg:h-[calc(100dvh-140px)]">
       {/* LEFT SIDEBAR: Conversations List */}
-      <Card className="w-full lg:w-80 flex flex-col bg-surface border border-border shadow-sm shrink-0">
+      <Card className="w-full lg:w-72 xl:w-80 max-h-60 lg:max-h-none flex flex-col bg-surface border border-border shadow-sm shrink-0">
         <div className="p-3 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <SparklesIcon className="w-5 h-5 text-amber-500" />
@@ -419,7 +436,7 @@ export function AiAssistant() {
                     variant="text"
                     color="red"
                     onClick={(e) => handleDeleteConversation(conv.id, e)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity w-6 h-6 shrink-0"
+                    className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity w-7 h-7 sm:w-6 sm:h-6 shrink-0"
                   >
                     <TrashIcon className="w-3.5 h-3.5" />
                   </IconButton>
@@ -431,28 +448,28 @@ export function AiAssistant() {
       </Card>
 
       {/* RIGHT MAIN: Chat thread & Composer */}
-      <Card className="flex-1 flex flex-col bg-surface border border-border shadow-sm overflow-hidden">
+      <Card className="flex-1 min-w-0 min-h-[460px] lg:min-h-0 flex flex-col bg-surface border border-border shadow-sm overflow-hidden">
         {/* Header */}
-        <div className="px-4 py-3 border-b border-border flex items-center justify-between bg-canvas/40">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600">
+        <div className="px-3 sm:px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas/40">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 shrink-0">
               <CpuChipIcon className="w-5 h-5" />
             </div>
-            <div>
-              <Typography variant="small" className="font-bold text-content-primary">
+            <div className="min-w-0">
+              <Typography variant="small" className="font-bold text-content-primary truncate">
                 Trợ Lý Phân Tích Kinh Doanh Đẳng Cấp Coffee
               </Typography>
-              <div className="flex items-center gap-2 text-[11px] text-content-muted">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-content-muted">
                 <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                  <CheckCircleIcon className="w-3 h-3" /> Chế độ Read-Only an toàn
+                  <CheckCircleIcon className="w-3 h-3 shrink-0" /> Chế độ Read-Only an toàn
                 </span>
-                <span>•</span>
-                <span>Công cụ: Spring AI Tool Calling</span>
+                <span className="hidden sm:inline">•</span>
+                <span className="hidden sm:inline">Công cụ: Spring AI Tool Calling</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setUseStreaming((prev) => !prev)}
@@ -530,7 +547,7 @@ export function AiAssistant() {
                   )}
 
                   <div
-                    className={`max-w-[85%] sm:max-w-[75%] rounded-2xl p-3 text-xs shadow-sm ${
+                    className={`max-w-[92%] sm:max-w-[78%] min-w-0 break-words rounded-2xl p-3 text-xs shadow-sm ${
                       isUser
                         ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-tr-none"
                         : "bg-card border border-border rounded-tl-none text-content-primary"
@@ -567,7 +584,7 @@ export function AiAssistant() {
               <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 shrink-0 mt-0.5">
                 <SparklesIcon className="w-4 h-4 animate-spin text-amber-500" />
               </div>
-              <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl p-3 text-xs shadow-sm bg-card border border-amber-500/40 rounded-tl-none text-content-primary">
+              <div className="max-w-[92%] sm:max-w-[78%] min-w-0 break-words rounded-2xl p-3 text-xs shadow-sm bg-card border border-amber-500/40 rounded-tl-none text-content-primary">
                 <div className="flex items-center gap-1.5 mb-1.5 text-[10px] text-amber-600 font-bold uppercase tracking-wider">
                   <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
                   <span>AI Streaming SSE...</span>

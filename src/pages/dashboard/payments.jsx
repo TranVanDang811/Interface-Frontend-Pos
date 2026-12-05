@@ -17,6 +17,7 @@ import { formatDateTime } from "@/utils/dateFormat";
 import PaymentSummaryCards from "./payments/PaymentSummaryCards";
 import PaymentDetailModal from "./payments/PaymentDetailModal";
 import InvoicePreviewModal from "./payments/InvoicePreviewModal";
+import PosTerminalBadge from "@/components/pos/PosTerminalBadge";
 import { EmptyState, TableSkeleton, StatusBadge, PageHeader } from "@/components/common";
 import {
   MagnifyingGlassIcon,
@@ -88,6 +89,7 @@ export function Payments() {
   const [keyword, setKeyword] = useState("");
   const [method, setMethod] = useState("");
   const [status, setStatus] = useState("");
+  const [terminalId, setTerminalId] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [datePreset, setDatePreset] = useState("all");
@@ -124,7 +126,8 @@ export function Payments() {
   }, [invoiceModal.open, detailModal.open]);
 
   // Load data function
-  const loadData = (pageNum = 1) => {
+  const loadData = (pageNum = 1, overrideTerminal = undefined) => {
+    const effectiveTerminal = overrideTerminal !== undefined ? overrideTerminal : terminalId;
     const params = {
       page: pageNum,
       size: pageSize,
@@ -132,6 +135,7 @@ export function Payments() {
     if (keyword.trim()) params.keyword = keyword.trim();
     if (method) params.method = method;
     if (status) params.status = status;
+    if (effectiveTerminal) params.terminalId = effectiveTerminal;
     if (fromDate) params.fromDate = fromDate;
     if (toDate) params.toDate = toDate;
 
@@ -141,6 +145,7 @@ export function Payments() {
     if (keyword.trim()) summaryParams.keyword = keyword.trim();
     if (method) summaryParams.method = method;
     if (status) summaryParams.status = status;
+    if (effectiveTerminal) summaryParams.terminalId = effectiveTerminal;
     if (fromDate) summaryParams.fromDate = fromDate;
     if (toDate) summaryParams.toDate = toDate;
     dispatch(fetchPaymentSummary(summaryParams));
@@ -191,6 +196,7 @@ export function Payments() {
     if (keyword.trim()) params.keyword = keyword.trim();
     if (method) params.method = method;
     if (status) params.status = status;
+    if (terminalId) params.terminalId = terminalId;
     if (start) params.fromDate = start;
     if (end) params.toDate = end;
 
@@ -200,6 +206,7 @@ export function Payments() {
     if (keyword.trim()) summaryParams.keyword = keyword.trim();
     if (method) summaryParams.method = method;
     if (status) summaryParams.status = status;
+    if (terminalId) summaryParams.terminalId = terminalId;
     if (start) summaryParams.fromDate = start;
     if (end) summaryParams.toDate = end;
     dispatch(fetchPaymentSummary(summaryParams));
@@ -216,6 +223,7 @@ export function Payments() {
     setKeyword("");
     setMethod("");
     setStatus("");
+    setTerminalId("");
     setFromDate("");
     setToDate("");
     setDatePreset("all");
@@ -397,14 +405,14 @@ export function Payments() {
       />
 
       {/* ===== BỘ LỌC & TÌM KIẾM NÂNG CAO ===== */}
-      <Card className="border border-border bg-surface shadow-sm rounded-2xl p-5">
+      <Card className="border border-border bg-surface shadow-sm rounded-2xl p-4 sm:p-5">
         <form onSubmit={handleSearchSubmit} className="flex flex-col gap-4">
           {/* Hàng 1: Nút chọn khoảng thời gian nhanh */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex items-center gap-2 flex-wrap">
               <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
               <span className="text-xs font-bold text-content-secondary">Thời gian:</span>
-              <div className="inline-flex rounded-xl border border-border p-1 bg-canvas-subtle gap-1">
+              <div className="inline-flex flex-wrap rounded-xl border border-border p-1 bg-canvas-subtle gap-1">
                 {[
                   { key: "all", label: "Tất cả" },
                   { key: "today", label: "Hôm nay" },
@@ -415,11 +423,10 @@ export function Payments() {
                     key={item.key}
                     type="button"
                     onClick={() => handleDatePreset(item.key)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                      datePreset === item.key
-                        ? "bg-brand-600 text-white shadow-sm"
-                        : "text-content-secondary hover:text-content-primary"
-                    }`}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${datePreset === item.key
+                      ? "bg-brand-600 text-white shadow-sm"
+                      : "text-content-secondary hover:text-content-primary"
+                      }`}
                   >
                     {item.label}
                   </button>
@@ -427,8 +434,33 @@ export function Payments() {
               </div>
             </div>
 
-            <div className="text-xs text-content-secondary">
-              Hiển thị <span className="font-bold text-content-primary">{list?.length || 0}</span> giao dịch trên trang
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-xl border border-border p-1 bg-canvas-subtle gap-1">
+                {[
+                  { key: "", label: "Tất cả quầy" },
+                  { key: "POS_1", label: "POS 1" },
+                  { key: "POS_2", label: "POS 2" },
+                ].map((term) => (
+                  <button
+                    key={term.key || "ALL"}
+                    type="button"
+                    onClick={() => {
+                      setTerminalId(term.key);
+                      loadData(1, term.key);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                      terminalId === term.key
+                        ? "bg-brand-600 text-white shadow-sm"
+                        : "text-content-secondary hover:text-content-primary"
+                    }`}
+                  >
+                    {term.label}
+                  </button>
+                ))}
+              </div>
+              <div className="text-xs text-content-secondary">
+                Hiển thị <span className="font-bold text-content-primary">{list?.length || 0}</span> giao dịch trên trang
+              </div>
             </div>
           </div>
 
@@ -548,6 +580,7 @@ export function Payments() {
                 <tr className="bg-canvas-subtle/80 border-b border-border">
                   {[
                     "Mã Hóa Đơn",
+                    "Quầy POS",
                     "Mã Đơn Hàng",
                     "Khách Hàng",
                     "Số Tiền Thực Thu",
@@ -569,11 +602,11 @@ export function Payments() {
               </thead>
 
               {loading ? (
-                <TableSkeleton rows={pageSize} cols={8} />
+                <TableSkeleton rows={pageSize} cols={9} />
               ) : !list || list.length === 0 ? (
                 <tbody>
                   <tr>
-                    <td colSpan={8} className="p-8">
+                    <td colSpan={9} className="p-8">
                       <EmptyState
                         icon={ShoppingBagIcon}
                         title="Không tìm thấy giao dịch nào"
@@ -603,6 +636,11 @@ export function Payments() {
                           >
                             #{payment.id}
                           </span>
+                        </td>
+
+                        {/* Quầy POS */}
+                        <td className="py-3.5 px-5">
+                          <PosTerminalBadge terminalId={payment.terminalId} />
                         </td>
 
                         {/* Mã Đơn Hàng */}
@@ -644,11 +682,10 @@ export function Payments() {
                         <td className="py-3.5 px-5">
                           <div className="flex flex-col">
                             <span
-                              className={`text-xs font-black tracking-tight ${
-                                payment.status === "REFUNDED"
-                                  ? "text-red-500 line-through"
-                                  : "text-emerald-600 dark:text-emerald-400"
-                              }`}
+                              className={`text-xs font-black tracking-tight ${payment.status === "REFUNDED"
+                                ? "text-red-500 line-through"
+                                : "text-emerald-600 dark:text-emerald-400"
+                                }`}
                             >
                               {formatMoney(payment.amount)}
                             </span>

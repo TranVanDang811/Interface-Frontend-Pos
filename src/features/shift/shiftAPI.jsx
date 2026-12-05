@@ -21,6 +21,42 @@ export default {
       .get("/shifts/report", { params: terminalId ? { terminalId } : {} })
       .then((res) => res.data),
 
+  // Get live terminal occupancy status
+  getTerminalsStatus: () =>
+    axiosInstance.get("/shifts/terminals").then((res) => res.data),
+
+  // Acquire exclusive lock on POS terminal for current user
+  acquireTerminal: (terminalId) =>
+    axiosInstance
+      .post("/shifts/terminals/acquire", null, {
+        params: terminalId ? { terminalId } : {},
+      })
+      .then((res) => res.data),
+
+  // Refresh heartbeat for occupied POS terminal
+  heartbeatTerminal: (terminalId) =>
+    axiosInstance
+      .post("/shifts/terminals/heartbeat", null, {
+        params: terminalId ? { terminalId } : {},
+      })
+      .then((res) => res.data),
+
+  // Release idle POS terminal lock for current user
+  releaseTerminal: (terminalId) =>
+    axiosInstance
+      .post("/shifts/terminals/release", null, {
+        params: terminalId ? { terminalId } : {},
+      })
+      .then((res) => res.data),
+
+  // Admin/Manager force unlock an idle occupied terminal
+  forceUnlockTerminal: (terminalId) =>
+    axiosInstance
+      .post("/shifts/terminals/force-unlock", null, {
+        params: terminalId ? { terminalId } : {},
+      })
+      .then((res) => res.data),
+
   // Export shift report HTML
   exportShiftReport: (shiftCode) =>
     axiosInstance

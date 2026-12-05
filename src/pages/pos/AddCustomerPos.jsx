@@ -217,15 +217,15 @@ export default function AddCustomerPos({
 
   // UI FORM CONTENT
   const formContent = (
-    <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col w-full max-w-xl">
+    <div className="bg-surface text-content-primary rounded-2xl shadow-xl border-2 border-border overflow-hidden flex flex-col w-full max-w-xl">
       {/* HEADER */}
-      <div className="bg-gradient-to-r from-brand-800 to-secondary-700 text-white p-5 flex items-center justify-between shadow-md">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur-xs">
+      <div className="bg-gradient-to-r from-brand-800 to-secondary-700 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur-xs flex-shrink-0">
             <UserPlusIcon className="h-6 w-6 text-accent-300" />
           </div>
-          <div>
-            <h2 className="text-lg font-bold tracking-wide">Thêm Khách Hàng Mới</h2>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-extrabold tracking-wide">Thêm Khách Hàng Mới</h2>
             <p className="text-xs text-accent-200 mt-0.5">
               Đăng ký thông tin nhanh tại quầy để tích lũy điểm & ưu đãi
             </p>
@@ -236,7 +236,7 @@ export default function AddCustomerPos({
           <button
             type="button"
             onClick={onClose}
-            className="hover:bg-white/20 p-2 rounded-xl text-white transition cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center bg-white/15 hover:bg-white/25 rounded-xl text-white transition cursor-pointer"
             title="Đóng (Esc)"
           >
             <XMarkIcon className="h-6 w-6" />
@@ -245,7 +245,7 @@ export default function AddCustomerPos({
           <button
             type="button"
             onClick={() => navigate("/pos")}
-            className="hover:bg-white/20 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/20"
+            className="h-11 bg-white/15 hover:bg-white/25 text-white px-4 rounded-xl text-sm font-extrabold transition flex items-center gap-2 border border-white/25 cursor-pointer"
           >
             <ArrowLeftIcon className="h-4 w-4" />
             <span>Quay lại POS</span>
@@ -254,15 +254,15 @@ export default function AddCustomerPos({
       </div>
 
       {/* FORM BODY */}
-      <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto max-h-[calc(85vh-130px)]">
+      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 overflow-y-auto max-h-[calc(88dvh-110px)]">
         {/* SỐ ĐIỆN THOẠI & CHECK TRÙNG LẶP */}
         <div>
-          <label className="flex items-center justify-between text-sm font-bold text-gray-800 mb-1.5">
+          <label className="flex items-center justify-between text-sm font-bold text-content-primary mb-1.5">
             <span className="flex items-center gap-1.5">
               <PhoneIcon className="h-4 w-4 text-brand-600" />
               Số điện thoại <span className="text-red-500">*</span>
             </span>
-            <span className="text-xs font-normal text-gray-500">
+            <span className="text-xs font-normal text-content-secondary">
               {form.phone.length}/10 số
             </span>
           </label>
@@ -274,13 +274,12 @@ export default function AddCustomerPos({
               placeholder="Nhập 10 số SĐT (VD: 0912345678)..."
               value={form.phone}
               onChange={handlePhoneInput}
-              className={`w-full h-12 px-4 rounded-xl text-base font-semibold border transition focus:outline-none focus:ring-2 bg-white ${
-                errors.phone
-                  ? "border-red-400 focus:ring-red-400 text-red-900"
-                  : existingCustomer
-                  ? "border-amber-400 focus:ring-amber-400 text-amber-900"
-                  : "border-gray-300 focus:ring-brand-500 text-gray-900"
-              }`}
+              className={`w-full h-12 px-4 rounded-xl text-base font-semibold border-2 transition focus:outline-none focus:ring-2 bg-canvas dark:bg-[#191411] text-content-primary ${errors.phone
+                ? "border-red-400 focus:ring-red-400 text-red-600 dark:text-red-300"
+                : existingCustomer
+                  ? "border-amber-400 focus:ring-amber-400 text-amber-700 dark:text-amber-300"
+                  : "border-border-strong focus:ring-brand-500"
+                }`}
             />
             {isCheckingPhone && (
               <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-brand-600 font-semibold flex items-center gap-1">
@@ -323,7 +322,7 @@ export default function AddCustomerPos({
               <button
                 type="button"
                 onClick={handleUseExisting}
-                className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition shrink-0 ml-2"
+                className="h-10 bg-amber-600 hover:bg-amber-700 text-white text-sm font-extrabold px-4 rounded-xl shadow-xs transition shrink-0 ml-2 cursor-pointer"
               >
                 Chọn dùng ngay
               </button>
@@ -333,7 +332,7 @@ export default function AddCustomerPos({
 
         {/* HỌ VÀ TÊN KHÁCH HÀNG */}
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-bold text-gray-800 mb-1.5">
+          <label className="flex items-center gap-1.5 text-sm font-bold text-content-primary mb-1.5">
             <UserIcon className="h-4 w-4 text-brand-600" />
             Họ và tên khách hàng <span className="text-red-500">*</span>
           </label>
@@ -342,11 +341,10 @@ export default function AddCustomerPos({
             placeholder="Ví dụ: Nguyễn Văn A, Trần Thị B..."
             value={form.fullName}
             onChange={(e) => handleChange("fullName", e.target.value)}
-            className={`w-full h-12 px-4 rounded-xl text-base font-semibold border transition focus:outline-none focus:ring-2 bg-white ${
-              errors.fullName
-                ? "border-red-400 focus:ring-red-400 text-red-900"
-                : "border-gray-300 focus:ring-brand-500 text-gray-900"
-            }`}
+            className={`w-full h-12 px-4 rounded-xl text-base font-semibold border-2 transition focus:outline-none focus:ring-2 bg-canvas dark:bg-[#191411] text-content-primary ${errors.fullName
+              ? "border-red-400 focus:ring-red-400 text-red-600 dark:text-red-300"
+              : "border-border-strong focus:ring-brand-500"
+              }`}
           />
           {errors.fullName && (
             <p className="text-xs font-semibold text-red-500 mt-1.5 flex items-center gap-1">
@@ -358,23 +356,22 @@ export default function AddCustomerPos({
 
         {/* EMAIL (TÙY CHỌN) */}
         <div>
-          <label className="flex items-center justify-between text-sm font-bold text-gray-800 mb-1.5">
+          <label className="flex items-center justify-between text-sm font-bold text-content-primary mb-1.5">
             <span className="flex items-center gap-1.5">
               <EnvelopeIcon className="h-4 w-4 text-brand-600" />
               Địa chỉ Email
             </span>
-            <span className="text-xs font-normal text-gray-500">Tùy chọn (Gửi hóa đơn e-invoice)</span>
+            <span className="text-xs font-normal text-content-secondary">Tùy chọn (Gửi hóa đơn e-invoice)</span>
           </label>
           <input
             type="email"
             placeholder="khachhang@gmail.com..."
             value={form.email}
             onChange={(e) => handleChange("email", e.target.value)}
-            className={`w-full h-11 px-4 rounded-xl text-sm border transition focus:outline-none focus:ring-2 bg-white ${
-              errors.email
-                ? "border-red-400 focus:ring-red-400 text-red-900"
-                : "border-gray-300 focus:ring-brand-500 text-gray-900"
-            }`}
+            className={`w-full h-12 px-4 rounded-xl text-base border-2 transition focus:outline-none focus:ring-2 bg-canvas dark:bg-[#191411] text-content-primary ${errors.email
+              ? "border-red-400 focus:ring-red-400 text-red-600 dark:text-red-300"
+              : "border-border-strong focus:ring-brand-500"
+              }`}
           />
           {errors.email && (
             <p className="text-xs font-semibold text-red-500 mt-1.5 flex items-center gap-1">
@@ -386,11 +383,11 @@ export default function AddCustomerPos({
 
         {/* HẠNG THÀNH VIÊN BAN ĐẦU */}
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-bold text-gray-800 mb-2">
+          <label className="flex items-center gap-1.5 text-sm font-bold text-content-primary mb-2">
             <SparklesIcon className="h-4 w-4 text-amber-500" />
             Hạng thành viên ban đầu
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             {MEMBERSHIP_LEVELS.map((level) => {
               const isSelected = form.membershipLevel === level.key;
               return (
@@ -398,14 +395,13 @@ export default function AddCustomerPos({
                   key={level.key}
                   type="button"
                   onClick={() => handleChange("membershipLevel", level.key)}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-between ${
-                    isSelected
-                      ? "bg-brand-600 text-white border-brand-600 shadow-sm ring-2 ring-brand-300"
-                      : "bg-gray-50 text-gray-700 hover:bg-gray-100 border-gray-200"
-                  }`}
+                  className={`min-h-[44px] py-2.5 px-3.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition flex items-center justify-between gap-1.5 cursor-pointer ${isSelected
+                    ? "bg-brand-600 text-white border-brand-400 shadow-sm ring-2 ring-brand-500/30"
+                    : "bg-canvas-subtle dark:bg-[#382D25] text-content-primary hover:bg-surface-elevated border-border-strong"
+                    }`}
                 >
-                  <span>{level.label}</span>
-                  {isSelected && <CheckCircleIcon className="h-4 w-4 text-white" />}
+                  <span className="truncate">{level.label}</span>
+                  {isSelected && <CheckCircleIcon className="h-4 w-4 text-white flex-shrink-0" />}
                 </button>
               );
             })}
@@ -414,22 +410,21 @@ export default function AddCustomerPos({
 
         {/* ĐIỂM TÍCH LŨY BAN ĐẦU */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="flex items-center gap-1.5 text-sm font-bold text-gray-800">
-              <GiftIcon className="h-4 w-4 text-purple-600" />
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label className="flex items-center gap-1.5 text-sm font-bold text-content-primary">
+              <GiftIcon className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               Điểm tích lũy khởi tạo
             </label>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {[0, 10, 20, 50].map((pts) => (
                 <button
                   key={pts}
                   type="button"
                   onClick={() => handleChange("loyaltyPoints", pts)}
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-md border transition ${
-                    form.loyaltyPoints === pts
-                      ? "bg-purple-600 text-white border-purple-600"
-                      : "bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300"
-                  }`}
+                  className={`h-9 px-3 rounded-lg text-xs font-extrabold border-2 transition cursor-pointer ${form.loyaltyPoints === pts
+                    ? "bg-purple-600 text-white border-purple-500"
+                    : "bg-canvas-subtle dark:bg-[#382D25] hover:bg-surface-elevated text-content-primary border-border-strong"
+                    }`}
                 >
                   +{pts}đ
                 </button>
@@ -444,19 +439,19 @@ export default function AddCustomerPos({
             onChange={(e) =>
               handleChange("loyaltyPoints", Math.max(0, parseInt(e.target.value) || 0))
             }
-            className="w-full h-11 px-4 rounded-xl text-sm font-bold border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white"
+            className="w-full h-12 px-4 rounded-xl text-base font-bold border-2 border-border-strong focus:outline-none focus:ring-2 focus:ring-brand-500 bg-canvas dark:bg-[#191411] text-content-primary"
           />
-          <p className="text-[11px] text-gray-500 mt-1">
+          <p className="text-xs text-content-secondary mt-1">
             Mặc định là 0 điểm. Có thể cộng sẵn điểm thưởng chào mừng thành viên mới.
           </p>
         </div>
 
         {/* NÚT THAO TÁC */}
-        <div className="pt-3 border-t border-gray-100 flex items-center justify-end gap-3">
+        <div className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
           <button
             type="button"
             onClick={isModal ? onClose : () => navigate("/pos")}
-            className="px-5 py-3 rounded-xl border border-gray-300 text-sm font-bold text-gray-700 hover:bg-gray-100 transition"
+            className="h-12 px-6 rounded-xl border-2 border-border-strong text-sm font-extrabold text-content-primary bg-canvas-subtle dark:bg-[#382D25] hover:bg-surface-elevated transition cursor-pointer"
           >
             Hủy bỏ (Esc)
           </button>
@@ -464,7 +459,7 @@ export default function AddCustomerPos({
           <button
             type="submit"
             disabled={loading || isCheckingPhone}
-            className="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-sm font-bold shadow-md transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="h-12 sm:h-14 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-base font-extrabold shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? (
               <>

@@ -117,7 +117,11 @@ export default function SettlementPos() {
       setIsSubmitting(true);
       const payload = {
         ...cash,
-        terminalId: currentShift?.terminalId || localStorage.getItem("pos_terminal_id") || "POS_1",
+        terminalId:
+          currentShift?.terminalId ||
+          sessionStorage.getItem("pos_terminal_id") ||
+          localStorage.getItem("pos_terminal_id") ||
+          "POS_1",
         totalCash: totalAmount,
         note: note ? note.trim() : undefined,
       };
@@ -239,28 +243,27 @@ export default function SettlementPos() {
       <div className="max-w-6xl mx-auto space-y-5">
         {/* TOP BAR / BREADCRUMB */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-border shadow-xs">
-          <div className="flex items-center gap-3">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
             <button
               onClick={() => navigate("/pos")}
-              className="p-2 rounded-xl bg-surface-elevated hover:bg-canvas-subtle text-content-secondary hover:text-content-primary transition cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+              className="h-11 px-4 rounded-xl bg-surface-elevated dark:bg-[#382D25] hover:bg-canvas-subtle border-2 border-border-strong text-content-primary transition cursor-pointer flex items-center gap-2 text-sm font-extrabold flex-shrink-0 active:scale-95"
               title="Quay lại POS (Esc)"
             >
-              <ArrowLeftIcon className="w-4 h-4" />
+              <ArrowLeftIcon className="w-5 h-5" />
               <span className="hidden sm:inline">Quay lại POS</span>
             </button>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex-shrink-0">
                   <BanknotesIcon className="w-5 h-5" />
                 </span>
-                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-content-primary flex items-center gap-2">
+                <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-content-primary flex flex-wrap items-center gap-2">
                   Kiểm Tiền & Kết Toán Ca
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                    (currentShift?.terminalId || "").includes("POS_2")
-                      ? "bg-purple-500/10 text-purple-600 border border-purple-500/20"
-                      : "bg-blue-500/10 text-blue-600 border border-blue-500/20"
-                  }`}>
-                    {currentShift?.terminalId ? (currentShift.terminalId === "POS_2" ? "POS 2" : "POS 1") : "POS 1"}
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${(currentShift?.terminalId || sessionStorage.getItem("pos_terminal_id") || "").includes("POS_2")
+                    ? "bg-purple-500/10 text-purple-600 border border-purple-500/20"
+                    : "bg-blue-500/10 text-blue-600 border border-blue-500/20"
+                    }`}>
+                    {(currentShift?.terminalId || sessionStorage.getItem("pos_terminal_id") || "POS_1") === "POS_2" ? "POS 2" : "POS 1"}
                   </span>
                 </h1>
               </div>
@@ -270,28 +273,28 @@ export default function SettlementPos() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-center">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center flex-shrink-0">
             <button
               onClick={() => navigate("/pos/shift-history")}
-              className="px-3 py-1.5 rounded-xl border border-border hover:bg-surface-elevated text-xs font-semibold text-content-secondary hover:text-content-primary transition flex items-center gap-1.5 cursor-pointer"
+              className="h-11 px-4 rounded-xl border-2 border-border-strong bg-surface dark:bg-[#382D25] hover:bg-surface-elevated text-sm font-bold text-content-primary transition flex items-center gap-2 cursor-pointer active:scale-95"
               title="Xem lịch sử các ca đã kết toán"
             >
-              <ClockIcon className="w-3.5 h-3.5 text-brand-500" />
+              <ClockIcon className="w-4 h-4 text-brand-500" />
               <span>Lịch sử ca</span>
             </button>
             <button
               onClick={handleReset}
-              className="px-3 py-1.5 rounded-xl border border-border hover:bg-surface-elevated text-xs font-semibold text-content-secondary hover:text-content-primary transition flex items-center gap-1.5 cursor-pointer"
+              className="h-11 px-4 rounded-xl border-2 border-border-strong bg-surface dark:bg-[#382D25] hover:bg-surface-elevated text-sm font-bold text-content-primary transition flex items-center gap-2 cursor-pointer active:scale-95"
               title="Đặt lại bảng đếm về 0 (F7)"
             >
-              <ArrowPathIcon className="w-3.5 h-3.5" />
+              <ArrowPathIcon className="w-4 h-4" />
               <span>Xóa đếm (F7)</span>
             </button>
           </div>
         </div>
 
         {/* THÔNG TIN CA HIỆN TẠI (KPI BAR) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-xs flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <ClockIcon className="w-5 h-5" />
@@ -323,7 +326,7 @@ export default function SettlementPos() {
             <div className="min-w-0">
               <p className="text-[11px] font-medium text-content-secondary uppercase tracking-wider truncate">Điểm Bán / Quầy</p>
               <p className="text-sm font-bold text-content-primary truncate font-mono">
-                {currentShift?.terminalId || "MAIN_COUNTER"}
+                {currentShift?.terminalId || sessionStorage.getItem("pos_terminal_id") || "POS_1"}
               </p>
             </div>
           </div>
@@ -344,8 +347,8 @@ export default function SettlementPos() {
         {/* MAIN GRID: BẢNG ĐẾM TIỀN (TRÁI) & TỔNG KẾT BÀN GIAO (PHẢI) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* CỘT TRÁI: BẢNG KÊ CHI TIẾT CÁC MỆNH GIÁ */}
-          <div className="lg:col-span-7 xl:col-span-8 bg-surface rounded-2xl border border-border shadow-xs p-4 sm:p-5">
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
+          <div className="lg:col-span-7 xl:col-span-8 bg-surface rounded-2xl border border-border shadow-xs p-3.5 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-border">
               <div className="flex items-center gap-2">
                 <CalculatorIcon className="w-5 h-5 text-brand-600" />
                 <h2 className="text-sm sm:text-base font-bold text-content-primary">
@@ -365,31 +368,39 @@ export default function SettlementPos() {
                 return (
                   <div
                     key={item.key}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border transition-all ${
-                      count > 0
-                        ? "bg-surface-elevated/70 border-brand-300 dark:border-brand-800 shadow-xs"
-                        : "bg-surface hover:bg-surface-elevated/30 border-border"
-                    }`}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border transition-all ${count > 0
+                      ? "bg-surface-elevated/70 border-brand-300 dark:border-brand-800 shadow-xs"
+                      : "bg-surface hover:bg-surface-elevated/30 border-border"
+                      }`}
                   >
                     {/* Badge mệnh giá */}
-                    <div className="flex items-center gap-3 min-w-[140px]">
+                    <div className="flex items-center justify-between sm:justify-start gap-3 sm:min-w-[140px]">
                       <span
                         className={`px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-mono font-extrabold shadow-2xs tracking-tight ${item.color}`}
                       >
                         {item.label} đ
                       </span>
+                      <span className="sm:hidden font-mono font-bold text-xs text-content-primary">
+                        {rowTotal > 0 ? (
+                          <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">
+                            {rowTotal.toLocaleString()} đ
+                          </span>
+                        ) : (
+                          <span className="text-content-muted font-normal">0 đ</span>
+                        )}
+                      </span>
                     </div>
 
                     {/* Bộ điều khiển số lượng (+ / - / Quick chips) */}
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleStep(item.key, -1)}
                         disabled={count <= 0}
-                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-canvas-subtle disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
+                        className="w-11 h-11 rounded-xl bg-surface dark:bg-[#382D25] border-2 border-border-strong hover:bg-canvas-subtle disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-content-primary font-bold transition cursor-pointer active:scale-95"
                         title="Giảm 1 tờ"
                       >
-                        <MinusIcon className="w-3.5 h-3.5" />
+                        <MinusIcon className="w-4 h-4" />
                       </button>
 
                       <input
@@ -398,26 +409,26 @@ export default function SettlementPos() {
                         value={count === 0 ? "" : count}
                         placeholder="0"
                         onChange={(e) => handleChange(item.key, e.target.value)}
-                        className="w-16 h-8 text-center font-mono font-bold text-sm bg-surface border border-border rounded-lg text-content-primary focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+                        className="w-20 h-11 text-center font-mono font-black text-base bg-surface dark:bg-[#191411] border-2 border-border-strong rounded-xl text-content-primary focus:outline-hidden focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
                       />
 
                       <button
                         type="button"
                         onClick={() => handleStep(item.key, 1)}
-                        className="w-8 h-8 rounded-lg bg-surface-elevated border border-border hover:bg-canvas-subtle flex items-center justify-center text-content-primary font-bold transition cursor-pointer"
+                        className="w-11 h-11 rounded-xl bg-surface dark:bg-[#382D25] border-2 border-border-strong hover:bg-canvas-subtle flex items-center justify-center text-content-primary font-bold transition cursor-pointer active:scale-95"
                         title="Tăng 1 tờ"
                       >
-                        <PlusIcon className="w-3.5 h-3.5" />
+                        <PlusIcon className="w-4 h-4" />
                       </button>
 
                       {/* Quick Add Chips */}
-                      <div className="hidden sm:flex items-center gap-1 ml-1.5">
+                      <div className="flex items-center gap-1.5 ml-1">
                         {[5, 10, 20].map((inc) => (
                           <button
                             key={inc}
                             type="button"
                             onClick={() => handleStep(item.key, inc)}
-                            className="px-1.5 py-1 text-[11px] font-mono font-semibold text-content-secondary hover:text-brand-600 bg-surface-elevated hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded border border-border transition cursor-pointer"
+                            className="h-11 px-3 text-xs sm:text-sm font-mono font-extrabold text-content-primary hover:text-brand-600 bg-surface dark:bg-[#382D25] hover:bg-brand-50 dark:hover:bg-[#46382E] rounded-xl border-2 border-border-strong transition cursor-pointer active:scale-95"
                           >
                             +{inc}
                           </button>
@@ -425,8 +436,8 @@ export default function SettlementPos() {
                       </div>
                     </div>
 
-                    {/* Thành tiền của dòng */}
-                    <div className="text-right min-w-[130px] font-mono font-bold text-xs sm:text-sm text-content-primary">
+                    {/* Thành tiền của dòng (Desktop/Tablet) */}
+                    <div className="hidden sm:block text-right min-w-[110px] md:min-w-[130px] font-mono font-bold text-xs sm:text-sm text-content-primary">
                       {rowTotal > 0 ? (
                         <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">
                           {rowTotal.toLocaleString()} đ
@@ -492,11 +503,10 @@ export default function SettlementPos() {
                 <div className="pt-2 border-t border-border flex items-center justify-between">
                   <span className="font-semibold text-content-primary">3. Tiền nộp két (2 - 1):</span>
                   <span
-                    className={`font-mono font-bold text-sm ${
-                      depositDifference >= 0
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-red-500"
-                    }`}
+                    className={`font-mono font-bold text-sm ${depositDifference >= 0
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-red-500"
+                      }`}
                   >
                     {depositDifference > 0 ? "+" : ""}
                     {depositDifference.toLocaleString()} đ
@@ -527,22 +537,22 @@ export default function SettlementPos() {
               </div>
 
               {/* NÚT HÀNH ĐỘNG CHÍNH */}
-              <div className="pt-2 space-y-2">
+              <div className="pt-2 space-y-2.5">
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleSubmit}
                   style={{ backgroundColor: '#059669', color: '#ffffff' }}
-                  className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-700/20 transition flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full h-14 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none text-white rounded-2xl font-extrabold text-base shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2.5 cursor-pointer"
                 >
-                  <CheckCircleIcon className="w-5 h-5 text-white" />
+                  <CheckCircleIcon className="w-6 h-6 text-white" />
                   <span>{isSubmitting ? "Đang xử lý kết ca..." : "Xác nhận kết ca (F4)"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => navigate("/pos")}
-                  className="w-full py-2.5 rounded-xl border border-border hover:bg-surface-elevated text-xs font-semibold text-content-secondary hover:text-content-primary transition cursor-pointer text-center"
+                  className="w-full h-12 rounded-xl border-2 border-border-strong bg-surface dark:bg-[#382D25] hover:bg-surface-elevated text-sm font-extrabold text-content-primary transition cursor-pointer text-center"
                 >
                   Hủy & Quay lại POS (Esc)
                 </button>

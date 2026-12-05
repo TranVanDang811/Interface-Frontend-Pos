@@ -292,7 +292,7 @@ export function Customers() {
       <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
         {/* BỘ LỌC TÌM KIẾM */}
         <div className="p-4 sm:p-5 border-b border-border bg-canvas-subtle/70 flex flex-wrap items-end gap-3">
-          <div className="flex flex-col flex-1 min-w-[220px]">
+          <div className="flex flex-col w-full sm:w-auto sm:flex-1 sm:min-w-[220px]">
             <label className="text-xs font-bold text-content-secondary mb-1">
               Tìm kiếm khách hàng
             </label>
@@ -318,7 +318,7 @@ export function Customers() {
           </div>
 
           {/* Lọc theo hạng thành viên */}
-          <div className="flex flex-col min-w-[160px]">
+          <div className="flex flex-col w-full sm:w-auto sm:min-w-[160px]">
             <label className="text-xs font-bold text-content-secondary mb-1">
               Hạng thành viên
             </label>
@@ -337,7 +337,7 @@ export function Customers() {
           </div>
 
           {/* Lọc theo trạng thái */}
-          <div className="flex flex-col min-w-[150px]">
+          <div className="flex flex-col w-full sm:w-auto sm:min-w-[150px]">
             <label className="text-xs font-bold text-content-secondary mb-1">
               Trạng thái
             </label>
@@ -562,7 +562,7 @@ export function Customers() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-content-secondary mb-1">
                     Điểm ban đầu

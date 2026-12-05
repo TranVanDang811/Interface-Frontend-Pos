@@ -128,8 +128,8 @@ export function ChangePassword() {
   };
 
   return (
-    <section className="flex items-center justify-center min-h-screen bg-slate-50 p-4">
-      <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg border border-slate-100">
+    <section className="flex items-center justify-center min-h-screen min-h-[100dvh] bg-canvas p-4">
+      <div className="w-full max-w-md p-5 sm:p-8 bg-surface rounded-2xl shadow-pos-modal border border-border">
         <div className="text-center mb-6">
           <Typography variant="h4" className="font-extrabold text-slate-900 tracking-tight">
             Đổi Mật Khẩu

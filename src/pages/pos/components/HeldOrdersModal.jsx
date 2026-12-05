@@ -54,10 +54,10 @@ export default function HeldOrdersModal({
             heldOrders.map((held, idx) => (
               <div
                 key={held.id}
-                className="bg-surface-elevated rounded-xl p-3.5 border border-border flex items-center justify-between hover:border-brand-500/50 transition-colors"
+                className="bg-surface-elevated rounded-xl p-3.5 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-brand-500/50 transition-colors"
               >
-                <div>
-                  <div className="font-bold text-sm text-content-primary flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-sm text-content-primary flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span>Đơn tạm #{idx + 1}</span>
                     <span className="text-xs font-mono font-medium text-content-muted">
                       • {held.createdAt}
@@ -69,22 +69,22 @@ export default function HeldOrdersModal({
                       {(held.subtotal || 0).toLocaleString()} đ
                     </strong>
                   </div>
-                  <div className="text-xs text-content-muted truncate max-w-[280px] mt-1 font-medium">
+                  <div className="text-xs text-content-muted truncate mt-1 font-medium">
                     {held.items.map((i) => `${i.name} (x${i.quantity})`).join(", ")}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2.5 flex-shrink-0">
                   <button
                     onClick={() => onRestore(held)}
-                    className="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1.5"
+                    className="h-11 bg-emerald-600 hover:bg-emerald-500 text-white px-5 rounded-xl text-sm font-extrabold shadow-sm transition flex items-center gap-2 cursor-pointer"
                   >
-                    <ArrowUturnLeftIcon className="h-4 w-4" />
+                    <ArrowUturnLeftIcon className="h-5 w-5" />
                     <span>Mở đơn</span>
                   </button>
                   <button
                     onClick={() => onDelete(held.id)}
-                    className="p-2 text-content-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition"
+                    className="w-11 h-11 flex items-center justify-center text-red-500 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/60 border border-red-200 dark:border-red-900/50 rounded-xl transition cursor-pointer"
                     title="Xóa đơn tạm này"
                   >
                     <TrashIcon className="h-5 w-5" />
@@ -96,10 +96,10 @@ export default function HeldOrdersModal({
         </div>
 
         {/* Footer */}
-        <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex justify-end">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition"
+            className="h-11 px-6 text-sm font-extrabold text-slate-700 dark:text-slate-200 border-2 border-slate-300 dark:border-slate-700 rounded-xl hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer"
           >
             Đóng (Esc)
           </button>

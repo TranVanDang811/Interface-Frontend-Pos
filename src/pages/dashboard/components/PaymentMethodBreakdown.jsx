@@ -106,9 +106,9 @@ export default function PaymentMethodBreakdown({ daily, darkMode = false }) {
   );
 
   return (
-    <div className="bg-surface border border-border/90 rounded-2xl p-5 sm:p-6 shadow-pos-card flex flex-col justify-between h-full">
+    <div className="bg-surface border border-border/90 rounded-2xl p-4 sm:p-6 shadow-pos-card flex flex-col justify-between h-full min-w-0">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 mb-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-secondary-50 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-300 border border-secondary-200/80 dark:border-secondary-600/30 flex items-center justify-center flex-shrink-0">
             <CreditCardIcon className="w-5 h-5" />

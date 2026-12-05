@@ -9,7 +9,10 @@ import { createPayment, exportInvoice } from "@/features/payment/paymentThunks";
 import { findUserByPhone } from "@/features/user/userThunks";
 import { showAlert } from "@/features/alert/alertSlice";
 import { fetchActiveDiscounts } from "@/features/discount/discountThunks";
+import { fetchCurrentShift } from "@/features/shift/shiftThunks";
 import { getErrorMessage } from "@/services/apiErrorHandler";
+import { getPosTerminalId, setPosTerminalId } from "@/utils/posTerminal";
+import PosTerminalBadge from "@/components/pos/PosTerminalBadge";
 
 import CustomerLoyaltySection from "./components/CustomerLoyaltySection";
 import VoucherDiscountSection from "./components/VoucherDiscountSection";
@@ -28,6 +31,9 @@ export default function PaymentPage() {
   const reduxOrder = useSelector((state) => state.posCart?.items) || [];
   const order = reduxOrder.length > 0 ? reduxOrder : location.state?.order || [];
   const { currentUser, customer } = useSelector((state) => state.user);
+  const { currentShift } = useSelector((state) => state.shift);
+  const activeTerminalId = currentShift?.terminalId || getPosTerminalId();
+  const shiftCode = currentShift?.shiftCode || sessionStorage.getItem("shiftCode");
 
   // Customer & Loyalty state
   const [customerPhone, setCustomerPhone] = useState("");
@@ -55,9 +61,13 @@ export default function PaymentPage() {
     loading: false,
   });
 
-  // Tải danh sách mã giảm giá khả dụng
+  // Tải danh sách mã giảm giá & thông tin ca/quầy POS hiện tại
   useEffect(() => {
     dispatch(fetchActiveDiscounts());
+    const tabTerminal = getPosTerminalId();
+    if (!currentShift || currentShift.terminalId !== tabTerminal) {
+      dispatch(fetchCurrentShift(tabTerminal));
+    }
   }, [dispatch]);
 
   // Tự động điền tên khi tìm thấy khách hàng
@@ -181,10 +191,12 @@ export default function PaymentPage() {
     setIsSubmitting(true);
 
     try {
-      // 1. Tạo đơn hàng
+      const resolvedTerminalId = setPosTerminalId(activeTerminalId);
+      // 1. Tạo đơn hàng gắn với quầy POS
       const orderPayload = {
         userPhone: customerPhone || currentUser?.phone || null,
         discountCode: appliedDiscount?.code || null,
+        terminalId: resolvedTerminalId,
         orderDetails: order.map((item) => ({
           productId: item.id,
           quantity: item.quantity,
@@ -200,10 +212,7 @@ export default function PaymentPage() {
           ? crypto.randomUUID()
           : `PAY-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
-      const terminalId =
-        (typeof localStorage !== "undefined" &&
-          (localStorage.getItem("pos_terminal_id") || localStorage.getItem("terminalId"))) ||
-        "POS_1";
+      const terminalLabel = resolvedTerminalId === "POS_2" ? "POS 2" : "POS 1";
 
       const paymentPayload = {
         userPhone: customerPhone || null,
@@ -211,30 +220,39 @@ export default function PaymentPage() {
         cashReceived: paymentMethod === "CASH" ? safeCustomerMoney : totalAfterDiscount,
         method: paymentMethod,
         usedPoints: usedPoints,
-        note: `POS Payment - ${paymentMethod}`,
+        note: `POS Payment (${terminalLabel}) - ${paymentMethod}`,
         idempotencyKey,
-        terminalId,
+        terminalId: resolvedTerminalId,
       };
 
       const paymentRes = await dispatch(createPayment(paymentPayload)).unwrap();
 
       dispatch(showAlert({ type: "green", message: "Thanh toán đơn hàng thành công!" }));
 
-      // 3. Mở modal in hóa đơn nhiệt K80
-      setPrintModal({
-        open: true,
-        paymentId: paymentRes.id,
-        htmlContent: "",
-        loading: true,
-      });
+      // 3. Mở modal in hóa đơn nhiệt K80 (dùng ngay HTML backend trả về, fallback API nếu thiếu)
+      if (paymentRes?.invoiceHtml) {
+        setPrintModal({
+          open: true,
+          paymentId: paymentRes.id,
+          htmlContent: paymentRes.invoiceHtml,
+          loading: false,
+        });
+      } else {
+        setPrintModal({
+          open: true,
+          paymentId: paymentRes.id,
+          htmlContent: "",
+          loading: true,
+        });
 
-      const invoiceRes = await dispatch(exportInvoice(paymentRes.id));
-      setPrintModal({
-        open: true,
-        paymentId: paymentRes.id,
-        htmlContent: invoiceRes.payload || "",
-        loading: false,
-      });
+        const invoiceRes = await dispatch(exportInvoice(paymentRes.id));
+        setPrintModal({
+          open: true,
+          paymentId: paymentRes.id,
+          htmlContent: invoiceRes.payload || "",
+          loading: false,
+        });
+      }
     } catch (err) {
       console.error("Payment error:", err);
       dispatch(showAlert({ type: "red", message: getErrorMessage(err, "Thanh toán thất bại. Vui lòng thử lại!") }));
@@ -250,88 +268,147 @@ export default function PaymentPage() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row min-h-screen lg:h-screen w-full bg-canvas text-content-primary overflow-y-auto lg:overflow-hidden select-none">
-      {/* CỘT TRÁI: KHÁCH HÀNG, VOUCHER, PHƯƠNG THỨC & TIỀN MẶT */}
-      <div className="flex-1 min-w-0 p-4 lg:p-6 bg-surface overflow-y-auto border-b lg:border-b-0 lg:border-r border-border">
-        {/* Header điều hướng */}
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-border">
+    <div className="min-h-screen min-h-[100dvh] w-full bg-canvas text-content-primary select-none flex flex-col">
+      {/* HEADER ĐIỀU HƯỚNG GỌN GÀNG */}
+      <header className="w-full bg-surface border-b border-border px-4 sm:px-6 py-3 sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate("/pos")}
-            className="flex items-center gap-2 text-sm font-bold text-content-secondary hover:text-brand-600 transition"
+            className="h-11 px-4 rounded-xl bg-canvas-subtle dark:bg-[#2F2620] hover:bg-brand-50 dark:hover:bg-[#3A2F28] border border-border-strong text-sm font-bold text-content-primary transition flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <ArrowLeftIcon className="h-4 w-4" />
             <span>Quay lại POS (Esc)</span>
           </button>
-          <h1 className="text-lg sm:text-xl font-bold text-content-primary">
-            Thu Ngân & Thanh Toán
-          </h1>
-          <span className="text-xs text-content-muted font-mono">
-            {new Date().toLocaleDateString("vi-VN")}
-          </span>
+
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-lg sm:text-xl font-black text-content-primary tracking-tight">
+              Thu Ngân & Thanh Toán
+            </h1>
+            <PosTerminalBadge terminalId={activeTerminalId} size="md" />
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-content-secondary font-mono">
+            {shiftCode && (
+              <span className="px-2.5 py-1 rounded-lg bg-canvas-subtle border border-border text-content-secondary font-semibold">
+                {shiftCode}
+              </span>
+            )}
+            <span>{new Date().toLocaleDateString("vi-VN")}</span>
+          </div>
         </div>
+      </header>
 
-        {/* 1. Khách hàng & Điểm tích lũy */}
-        <CustomerLoyaltySection
-          customerPhone={customerPhone}
-          customerName={customerName}
-          customer={customer}
-          usedPoints={usedPoints}
-          pointError={pointError}
-          maxAvailablePoints={maxAvailablePoints}
-          subtotalAfterVoucher={subtotalAfterVoucher}
-          onPhoneChange={handlePhoneChange}
-          onNameChange={(e) => setCustomerName(e.target.value)}
-          onPointChange={handlePointChange}
-          onUseMaxPoints={handleUseMaxPoints}
-          onOpenAddCustomer={() => setShowAddCustomerModal(true)}
-        />
+      {/* BỐ CỤC 2 CỘT CÂN ĐỐI & THOÁNG MẮT */}
+      <main className="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          {/* CỘT TRÁI (5/12): TỔNG TIỀN ĐƠN + KHÁCH HÀNG & VOUCHER */}
+          <div className="lg:col-span-5 space-y-4 min-w-0">
+            <OrderSummaryColumn
+              order={order}
+              subtotal={subtotal}
+              voucherAmount={voucherAmount}
+              pointDiscount={pointDiscount}
+              totalAfterDiscount={totalAfterDiscount}
+            />
 
-        {/* 2. Mã giảm giá / Voucher */}
-        <VoucherDiscountSection
-          voucherCode={voucherCode}
-          appliedDiscount={appliedDiscount}
-          voucherAmount={voucherAmount}
-          activeDiscounts={activeDiscounts}
-          showDiscountList={showDiscountList}
-          onVoucherCodeChange={(e) => setVoucherCode(e.target.value)}
-          onApplyCode={handleApplyCode}
-          onSelectDiscount={handleApplyDiscount}
-          onRemoveDiscount={handleRemoveDiscount}
-          onToggleList={() => setShowDiscountList((prev) => !prev)}
-        />
+            <div className="bg-surface rounded-2xl border border-border divide-y divide-border shadow-2xs overflow-hidden">
+              <CustomerLoyaltySection
+                customerPhone={customerPhone}
+                customerName={customerName}
+                customer={customer}
+                usedPoints={usedPoints}
+                pointError={pointError}
+                maxAvailablePoints={maxAvailablePoints}
+                subtotalAfterVoucher={subtotalAfterVoucher}
+                onPhoneChange={handlePhoneChange}
+                onNameChange={(e) => setCustomerName(e.target.value)}
+                onPointChange={handlePointChange}
+                onUseMaxPoints={handleUseMaxPoints}
+                onOpenAddCustomer={() => setShowAddCustomerModal(true)}
+              />
 
-        {/* 3. Phương thức thanh toán */}
-        <PaymentMethodSelector
-          selectedMethod={paymentMethod}
-          onSelectMethod={setPaymentMethod}
-        />
+              <VoucherDiscountSection
+                voucherCode={voucherCode}
+                appliedDiscount={appliedDiscount}
+                voucherAmount={voucherAmount}
+                activeDiscounts={activeDiscounts}
+                showDiscountList={showDiscountList}
+                onVoucherCodeChange={(e) => setVoucherCode(e.target.value)}
+                onApplyCode={handleApplyCode}
+                onSelectDiscount={handleApplyDiscount}
+                onRemoveDiscount={handleRemoveDiscount}
+                onToggleList={() => setShowDiscountList((prev) => !prev)}
+              />
+            </div>
+          </div>
 
-        {/* 4. Tiền khách đưa & Tiền thối (Chỉ hiển thị khi thanh toán Tiền mặt) */}
-        {paymentMethod === "CASH" && (
-          <QuickCashCalculator
-            totalAmount={totalAfterDiscount}
-            customerMoney={customerMoney}
-            onCustomerMoneyChange={setCustomerMoney}
-            onQuickAdd={(val) => setCustomerMoney((prev) => (Number(prev) || 0) + val)}
-            onSetExact={() => setCustomerMoney(totalAfterDiscount)}
-            onClear={() => setCustomerMoney(0)}
-          />
-        )}
-      </div>
+          {/* CỘT PHẢI (7/12): KHU VỰC THU TIỀN & CHỐT ĐƠN */}
+          <div className="lg:col-span-7 min-w-0">
+            <div className="bg-surface rounded-2xl border border-border p-5 sm:p-6 shadow-2xs space-y-5">
+              <PaymentMethodSelector
+                selectedMethod={paymentMethod}
+                onSelectMethod={setPaymentMethod}
+              />
 
-      {/* CỘT PHẢI: CHI TIẾT ĐƠN HÀNG & NÚT XÁC NHẬN */}
-      <OrderSummaryColumn
-        order={order}
-        subtotal={subtotal}
-        voucherAmount={voucherAmount}
-        pointDiscount={pointDiscount}
-        totalAfterDiscount={totalAfterDiscount}
-        paymentMethod={paymentMethod}
-        customerMoney={customerMoney}
-        isSubmitting={isSubmitting}
-        onConfirmPayment={handlePayment}
-      />
+              {paymentMethod === "CASH" ? (
+                <QuickCashCalculator
+                  totalAmount={totalAfterDiscount}
+                  customerMoney={customerMoney}
+                  onCustomerMoneyChange={setCustomerMoney}
+                  onQuickAdd={(val) => setCustomerMoney((prev) => (Number(prev) || 0) + val)}
+                  onSetExact={() => setCustomerMoney(totalAfterDiscount)}
+                  onClear={() => setCustomerMoney(0)}
+                />
+              ) : (
+                <div className="pt-5 border-t border-border">
+                  <div className="rounded-xl bg-canvas-subtle/80 border border-border p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-bold text-content-primary">
+                        Thanh toán không tiền mặt
+                      </div>
+                      <p className="text-xs text-content-secondary mt-0.5">
+                        Hệ thống tự điền đúng số tiền cần thu theo kênh đã chọn.
+                      </p>
+                    </div>
+                    <div className="text-lg sm:text-xl font-mono font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                      {totalAfterDiscount.toLocaleString()} đ
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* NÚT XÁC NHẬN THANH TOÁN */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={handlePayment}
+                  disabled={
+                    isSubmitting ||
+                    order.length === 0 ||
+                    (paymentMethod === "CASH" && (Number(customerMoney) || 0) < totalAfterDiscount)
+                  }
+                  className="w-full h-14 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 dark:disabled:bg-[#2F2620] disabled:text-slate-500 dark:disabled:text-content-muted disabled:border disabled:border-border disabled:pointer-events-none text-white rounded-xl font-extrabold text-base sm:text-lg transition shadow-md shadow-emerald-700/20 active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>Đang xử lý thanh toán...</span>
+                    </>
+                  ) : paymentMethod === "CASH" && (Number(customerMoney) || 0) < totalAfterDiscount ? (
+                    <span>
+                      Nhập đủ tiền để thanh toán (thiếu{" "}
+                      {Math.max(0, totalAfterDiscount - (Number(customerMoney) || 0)).toLocaleString()} đ)
+                    </span>
+                  ) : (
+                    <span>Xác nhận thanh toán (F4)</span>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
 
       {/* MODAL IN HÓA ĐƠN NHIỆT K80 */}
       <ThermalInvoiceModal
@@ -339,17 +416,22 @@ export default function PaymentPage() {
         htmlContent={printModal.htmlContent}
         loading={printModal.loading}
         paymentId={printModal.paymentId}
+        terminalId={activeTerminalId}
+        shiftCode={shiftCode}
         onClose={handleClosePrintModal}
       />
 
       {/* MODAL THÊM KHÁCH HÀNG MỚI */}
       {showAddCustomerModal && (
         <AddCustomerPos
+          isModal={true}
+          initialPhone={customerPhone}
           onClose={() => setShowAddCustomerModal(false)}
-          onCustomerCreated={(newCust) => {
+          onSuccess={(newCust) => {
             setShowAddCustomerModal(false);
             if (newCust?.phone) {
               setCustomerPhone(newCust.phone);
+              setCustomerName(newCust.fullName || newCust.username || "");
               dispatch(findUserByPhone(newCust.phone));
             }
           }}

@@ -50,19 +50,19 @@ export function Profile() {
       />
 
       {/* EXECUTIVE HERO BANNER */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-800 p-6 sm:p-8 text-white shadow-lg border border-brand-900/60">
+      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-800 p-5 sm:p-8 text-white shadow-lg border border-brand-900/60">
         <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 rounded-full bg-brand-500/20 blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 -mb-10 w-48 h-48 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
           {/* Avatar Initials Bubble */}
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/10 backdrop-blur-md border-2 border-white/30 flex items-center justify-center text-3xl sm:text-4xl font-extrabold text-white shadow-xl shrink-0">
+          <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-3xl bg-white/10 backdrop-blur-md border-2 border-white/30 flex items-center justify-center text-2xl sm:text-4xl font-extrabold text-white shadow-xl shrink-0">
             {initials}
           </div>
 
-          <div className="flex-1 text-center sm:text-left">
+          <div className="flex-1 min-w-0 text-center sm:text-left">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-1.5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words">
                 {fullName}
               </h2>
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-md text-white border border-white/20">
@@ -134,11 +134,11 @@ export function Profile() {
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-surface-elevated border border-border">
+              <div className="p-3.5 rounded-xl bg-surface-elevated border border-border min-w-0">
                 <span className="text-content-secondary block mb-1 font-semibold">Địa chỉ Email:</span>
-                <span className="font-semibold text-content-primary flex items-center gap-1.5">
-                  <EnvelopeIcon className="w-3.5 h-3.5 text-content-muted" />
-                  {user?.email || "Chưa cập nhật"}
+                <span className="font-semibold text-content-primary flex items-center gap-1.5 break-all">
+                  <EnvelopeIcon className="w-3.5 h-3.5 text-content-muted shrink-0" />
+                  <span>{user?.email || "Chưa cập nhật"}</span>
                 </span>
               </div>
 
@@ -196,17 +196,17 @@ export function Profile() {
             </h3>
 
             <div className="flex flex-col gap-3.5 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated border border-border">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface-elevated border border-border">
                 <span className="text-content-secondary font-medium">Trạng thái tài khoản:</span>
                 <StatusBadge status="ACTIVE" label="Đang hoạt động" />
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated border border-border">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface-elevated border border-border">
                 <span className="text-content-secondary font-medium">Xác thực 2 lớp (2FA):</span>
                 <span className="font-semibold text-content-muted">Chưa kích hoạt</span>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated border border-border">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface-elevated border border-border">
                 <span className="text-content-secondary font-medium">Phiên đăng nhập:</span>
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                   <CheckCircleIcon className="w-3.5 h-3.5" /> Hợp lệ

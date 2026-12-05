@@ -7,6 +7,15 @@ import { fetchCategories } from "@/features/category/categoryThunks";
 import { fetchMyInfo } from "@/features/user/userThunks";
 import { showAlert } from "@/features/alert/alertSlice";
 import { fetchCurrentShift } from "@/features/shift/shiftThunks";
+import { clearShiftState } from "@/features/shift/shiftSlice";
+import shiftAPI from "@/features/shift/shiftAPI";
+import { logout } from "@/features/auth/authThunks";
+import {
+  getPosTerminalId,
+  setPosTerminalId,
+  getHeldOrdersStorageKey,
+  KNOWN_POS_TERMINALS,
+} from "@/utils/posTerminal";
 import AddCustomerPos from "@/pages/pos/AddCustomerPos";
 import CurrentTimeBadge from "@/pages/pos/components/CurrentTimeBadge";
 import ProductCard from "@/pages/pos/components/ProductCard";
@@ -50,9 +59,7 @@ export default function POS() {
 
   const { currentShift } = useSelector((state) => state.shift);
   const shiftCode =
-    currentShift?.shiftCode ||
-    sessionStorage.getItem("shiftCode") ||
-    localStorage.getItem("shiftCode");
+    currentShift?.shiftCode || sessionStorage.getItem("shiftCode");
 
   const { currentUser } = useSelector((state) => state.user);
   const authUser = useSelector((state) => state.auth?.user);
@@ -75,6 +82,9 @@ export default function POS() {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mobileTab, setMobileTab] = useState("products"); // "products" | "cart"
+  const [terminalId, setTerminalId] = useState(() => getPosTerminalId());
+  const [terminalConflict, setTerminalConflict] = useState("");
+  const [acquiringTerminal, setAcquiringTerminal] = useState(true);
 
   // Modal xác nhận xóa giỏ hàng
   const [showClearConfirm, setShowClearConfirm] = useState(false);
@@ -82,7 +92,11 @@ export default function POS() {
   // Modal quản lý đơn tạm (Park / Hold orders)
   const [heldOrders, setHeldOrders] = useState(() => {
     try {
-      const saved = localStorage.getItem("pos_held_orders");
+      const activeTerm = getPosTerminalId();
+      const key = getHeldOrdersStorageKey(activeTerm);
+      const saved =
+        localStorage.getItem(key) ||
+        (activeTerm === "POS_1" ? localStorage.getItem("pos_held_orders") : null);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -109,17 +123,119 @@ export default function POS() {
     dispatch(fetchProducts({ page: 1, size: 200 }));
     dispatch(fetchCategories({ page: 1, size: 50 }));
     dispatch(fetchMyInfo());
-    dispatch(fetchCurrentShift());
   }, [dispatch]);
 
-  // POS REAL-TIME LIVE SYNC (WebSocket / STOMP)
-  usePosRealtime("PAYMENTS", () => {
-    dispatch(fetchProducts({ page: 1, size: 200 }));
-  });
+  // CHIẾM QUYỀN QUẦY POS & DUY TRÌ HEARTBEAT
+  useEffect(() => {
+    let active = true;
+    let heartbeatTimer = null;
 
-  usePosRealtime("INVENTORY", () => {
-    dispatch(fetchProducts({ page: 1, size: 200 }));
-  });
+    const acquireAndWatch = async () => {
+      setAcquiringTerminal(true);
+      try {
+        await shiftAPI.acquireTerminal(terminalId);
+        if (!active) return;
+        setTerminalConflict("");
+        setAcquiringTerminal(false);
+        dispatch(fetchCurrentShift(terminalId));
+
+        heartbeatTimer = setInterval(async () => {
+          try {
+            await shiftAPI.heartbeatTerminal(terminalId);
+          } catch (hbErr) {
+            if (!active) return;
+            const hbMsg =
+              hbErr?.response?.data?.message ||
+              hbErr?.message ||
+              "Phiên quầy POS đã bị thay thế hoặc hết hạn.";
+            if (hbErr?.response?.status === 409 || hbErr?.response?.data?.code === 5019) {
+              setTerminalConflict(hbMsg);
+            }
+          }
+        }, 45000);
+      } catch (err) {
+        if (!active) return;
+        const msg =
+          err?.response?.data?.message ||
+          err?.message ||
+          `Quầy ${terminalId} đang được tài khoản khác sử dụng.`;
+        setTerminalConflict(msg);
+        setAcquiringTerminal(false);
+      }
+    };
+
+    acquireAndWatch();
+
+    return () => {
+      active = false;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+    };
+  }, [dispatch, terminalId]);
+
+  const handleSwitchTerminal = async (nextTerminalId) => {
+    if (!nextTerminalId || nextTerminalId === terminalId) return;
+    if (shiftCode) {
+      dispatch(
+        showAlert({
+          type: "orange",
+          message: "Vui lòng kết toán đóng ca hiện tại trước khi chuyển sang quầy POS khác.",
+        })
+      );
+      return;
+    }
+    try {
+      await shiftAPI.releaseTerminal(terminalId);
+    } catch {
+      // Ignore release errors when switching away from an unowned terminal
+    }
+    const normalized = setPosTerminalId(nextTerminalId);
+    dispatch(clearShiftState());
+    setTerminalId(normalized);
+  };
+
+  const handleForceUnlockTerminal = async () => {
+    try {
+      await shiftAPI.forceUnlockTerminal(terminalId);
+      dispatch(
+        showAlert({
+          type: "green",
+          message: `Đã mở khóa ${terminalId}. Đang kết nối lại...`,
+        })
+      );
+      setTerminalConflict("");
+      await shiftAPI.acquireTerminal(terminalId);
+      dispatch(fetchCurrentShift(terminalId));
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Không thể mở khóa quầy khi đang có ca làm việc mở.";
+      dispatch(showAlert({ type: "red", message: msg }));
+    }
+  };
+
+  // POS REAL-TIME LIVE SYNC (WebSocket / STOMP) — gộp burst nhiều sự kiện (PAYMENTS + N INVENTORY_UPDATED) thành 1 lượt fetch
+  const productSyncTimerRef = useRef(null);
+  const scheduleProductsSync = () => {
+    if (productSyncTimerRef.current) {
+      clearTimeout(productSyncTimerRef.current);
+    }
+    productSyncTimerRef.current = setTimeout(() => {
+      productSyncTimerRef.current = null;
+      dispatch(fetchProducts({ page: 1, size: 200 }));
+    }, 600);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (productSyncTimerRef.current) {
+        clearTimeout(productSyncTimerRef.current);
+      }
+    };
+  }, []);
+
+  usePosRealtime("PAYMENTS", scheduleProductsSync);
+  usePosRealtime("INVENTORY", scheduleProductsSync);
 
   // HOTKEYS (F2: Search, F4: Checkout, F8: Clear, F9: Held orders)
   useEffect(() => {
@@ -146,11 +262,23 @@ export default function POS() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [order, shiftCode]);
 
-  // Lưu danh sách đơn tạm vào localStorage
+  // Lưu danh sách đơn tạm theo quầy POS vào localStorage
   const saveHeldOrders = (newList) => {
     setHeldOrders(newList);
-    localStorage.setItem("pos_held_orders", JSON.stringify(newList));
+    localStorage.setItem(getHeldOrdersStorageKey(terminalId), JSON.stringify(newList));
   };
+
+  useEffect(() => {
+    try {
+      const key = getHeldOrdersStorageKey(terminalId);
+      const saved =
+        localStorage.getItem(key) ||
+        (terminalId === "POS_1" ? localStorage.getItem("pos_held_orders") : null);
+      setHeldOrders(saved ? JSON.parse(saved) : []);
+    } catch {
+      setHeldOrders([]);
+    }
+  }, [terminalId]);
 
   // Lọc sản phẩm
   const filteredProducts = useMemo(() => {
@@ -337,13 +465,76 @@ export default function POS() {
     });
   };
 
+  if (terminalConflict) {
+    const alternateTerminal = KNOWN_POS_TERMINALS.find((t) => t.id !== terminalId) || {
+      id: terminalId === "POS_1" ? "POS_2" : "POS_1",
+      label: terminalId === "POS_1" ? "Quầy POS 2" : "Quầy POS 1",
+    };
+
+    return (
+      <div className="min-h-screen min-h-[100dvh] bg-canvas text-content-primary flex items-center justify-center p-4">
+        <div className="w-full max-w-lg rounded-3xl bg-surface border border-red-200 dark:border-red-900/50 shadow-pos-modal p-6 sm:p-8 text-center space-y-5">
+          <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-600 flex items-center justify-center mx-auto">
+            <ExclamationTriangleIcon className="w-9 h-9" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-content-primary">
+              Quầy {terminalId === "POS_2" ? "POS 2" : "POS 1"} đang có người sử dụng
+            </h2>
+            <p className="text-sm text-content-secondary leading-relaxed">{terminalConflict}</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => handleSwitchTerminal(alternateTerminal.id)}
+              className="flex-1 px-4 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              Chuyển sang {alternateTerminal.label}
+            </button>
+            {hasDashboardAccess && (
+              <button
+                type="button"
+                onClick={handleForceUnlockTerminal}
+                className="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition cursor-pointer"
+              >
+                Mở khóa quầy
+              </button>
+            )}
+          </div>
+          <div className="flex items-center justify-center gap-4 pt-1 text-xs font-semibold">
+            {hasDashboardAccess && (
+              <button
+                type="button"
+                onClick={() => navigate("/dashboard/home")}
+                className="text-brand-600 hover:underline cursor-pointer"
+              >
+                Quay về Quản trị
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                await dispatch(logout());
+                dispatch(clearShiftState());
+                navigate("/auth/sign-in");
+              }}
+              className="text-red-600 hover:underline cursor-pointer"
+            >
+              Đăng xuất tài khoản
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col h-screen bg-canvas pb-11 select-none text-content-primary">
+    <div className="flex flex-col h-screen h-[100dvh] bg-canvas pb-11 select-none text-content-primary overflow-hidden">
       {/* TOP BAR */}
-      <header className="h-14 bg-brand-600 text-white flex items-center px-3 sm:px-6 gap-2 sm:gap-3.5 font-medium shadow-md flex-shrink-0 z-30 overflow-x-auto scrollbar-none">
+      <header className="min-h-[64px] py-2 bg-brand-600 text-white flex items-center px-3 sm:px-6 gap-2 sm:gap-3 font-medium shadow-md flex-shrink-0 z-30 overflow-x-auto scrollbar-none">
         {/* Logo & Brand */}
-        <div className="flex items-center gap-2.5 font-bold text-lg sm:text-xl tracking-tight mr-1 sm:mr-3 flex-shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-black flex items-center justify-center overflow-hidden border border-white/20 shadow-xs flex-shrink-0">
+        <div className="flex items-center gap-2.5 font-bold text-lg sm:text-xl tracking-tight mr-1 sm:mr-2 flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center overflow-hidden border border-white/25 shadow-xs flex-shrink-0">
             <img
               src="/img/logo-ct.png"
               alt="DANGCAP POS"
@@ -357,126 +548,168 @@ export default function POS() {
         {/* Nút quay lại Quản trị (Dành cho Admin/Quản lý) */}
         {hasDashboardAccess && (
           <button
-            onClick={() => navigate("/dashboard/home")}
-            className="hover:bg-brand-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-brand-700/80 border border-brand-400/40 shadow-sm flex-shrink-0"
+            onClick={() => {
+              if (!shiftCode) {
+                shiftAPI.releaseTerminal(terminalId).catch(() => { });
+              }
+              navigate("/dashboard/home");
+            }}
+            className="h-11 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-brand-700/85 hover:bg-brand-800 border border-white/20 shadow-sm flex-shrink-0 cursor-pointer active:scale-95"
             title="Quay lại Bảng điều khiển Quản trị"
           >
-            <ComputerDesktopIcon className="h-4 w-4 sm:h-5 sm:w-5 text-accent-300" />
+            <ComputerDesktopIcon className="h-5 w-5 text-accent-300" />
             <span className="hidden md:inline">Quản trị</span>
           </button>
         )}
 
+        {/* Quầy POS hiện tại */}
+        <button
+          type="button"
+          onClick={() => {
+            if (!shiftCode) {
+              handleSwitchTerminal(terminalId === "POS_1" ? "POS_2" : "POS_1");
+            }
+          }}
+          className={`h-11 px-3.5 rounded-xl text-sm font-black border-2 flex-shrink-0 transition ${terminalId === "POS_2"
+            ? "bg-purple-600/40 border-purple-200/60 text-white"
+            : "bg-sky-600/40 border-sky-200/60 text-white"
+            } ${!shiftCode ? "hover:bg-brand-700 cursor-pointer active:scale-95" : "cursor-default"}`}
+          title={
+            shiftCode
+              ? `Đang khóa trên ${terminalId}`
+              : "Nhấn để đổi nhanh giữa POS 1 và POS 2"
+          }
+        >
+          {acquiringTerminal ? "..." : terminalId === "POS_2" ? "POS 2" : "POS 1"}
+        </button>
+
         {/* Trạng thái ca làm việc */}
         {shiftCode ? (
-          <div
+          <button
+            type="button"
             onClick={() => navigate("/pos/settlement")}
-            className="flex items-center gap-2 bg-brand-700 hover:bg-brand-800 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold cursor-pointer transition border border-brand-400/40 shadow-sm flex-shrink-0"
+            className="h-11 flex items-center gap-2 bg-brand-700 hover:bg-brand-800 px-3.5 rounded-xl text-sm font-bold cursor-pointer transition border border-white/20 shadow-sm flex-shrink-0 active:scale-95"
             title="Nhấn để xem kết toán hoặc đóng ca"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span className="hidden sm:inline">Ca:</span> {shiftCode}
-          </div>
+          </button>
         ) : (
-          <div
+          <button
+            type="button"
             onClick={() => navigate("/pos/open-shift")}
-            className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold cursor-pointer transition shadow-sm flex-shrink-0"
+            className="h-11 flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-4 rounded-xl text-sm font-extrabold cursor-pointer transition shadow-md flex-shrink-0 border border-amber-300/40 active:scale-95"
             title="Chưa mở ca - Nhấn để mở ca ngay"
           >
-            <ExclamationTriangleIcon className="h-4 w-4" />
-            <span>Mở ca</span>
-          </div>
+            <ExclamationTriangleIcon className="h-5 w-5" />
+            <span>Mở ca ({terminalId === "POS_2" ? "POS 2" : "POS 1"})</span>
+          </button>
         )}
 
         {/* Realtime Live Sync Status */}
         <div
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border flex-shrink-0 transition-colors ${
-            connectionStatus?.connected
-              ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/30"
-              : "bg-amber-500/20 text-amber-200 border-amber-400/30"
-          }`}
+          className={`h-11 flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border flex-shrink-0 transition-colors ${connectionStatus?.connected
+            ? "bg-emerald-500/20 text-emerald-100 border-emerald-300/35"
+            : "bg-amber-500/20 text-amber-100 border-amber-300/35"
+            }`}
           title={connectionStatus?.connected ? "Hệ thống Realtime đang kết nối ổn định" : "Hệ thống Realtime đang tự động kết nối lại..."}
         >
-          <span className={`w-2 h-2 rounded-full ${connectionStatus?.connected ? "bg-emerald-400" : "bg-amber-400 animate-pulse"}`} />
+          <span className={`w-2.5 h-2.5 rounded-full ${connectionStatus?.connected ? "bg-emerald-400" : "bg-amber-400 animate-pulse"}`} />
           <span className="hidden xl:inline">{connectionStatus?.connected ? "Realtime" : "Đang kết nối lại"}</span>
         </div>
 
-        <div className="h-6 w-[1px] bg-brand-400/40 mx-1 hidden sm:block"></div>
+        <div className="h-7 w-[1px] bg-white/25 mx-0.5 hidden sm:block"></div>
 
         {/* Menu phím tắt nhanh */}
         <button
           onClick={() => navigate("/pos/manage")}
-          className="hover:bg-brand-700/80 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
           title="Quản lý ca & Hệ thống"
         >
-          <AdjustmentsHorizontalIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+          <AdjustmentsHorizontalIcon className="h-5 w-5" />
           <span className="hidden xl:inline">Quản lý ca</span>
         </button>
 
         <button
           onClick={() => setShowAddCustomerModal(true)}
-          className="hover:bg-brand-700/80 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer"
+          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer flex-shrink-0 whitespace-nowrap active:scale-95"
           title="Đăng ký nhanh khách hàng mới ngay tại quầy"
         >
-          <UserPlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+          <UserPlusIcon className="h-5 w-5" />
           <span className="hidden lg:inline">Thêm khách</span>
         </button>
 
         <button
           onClick={() => navigate("/pos/reprint")}
-          className="hover:bg-brand-700/80 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
           title="Tra cứu danh sách đơn hàng đã bán & in lại hóa đơn"
         >
-          <DocumentMagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+          <DocumentMagnifyingGlassIcon className="h-5 w-5" />
           <span className="hidden xl:inline">Tra cứu & In lại</span>
         </button>
 
         {/* Nút đơn tạm */}
         <button
           onClick={() => setShowHeldModal(true)}
-          className="relative hover:bg-brand-700/80 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+          className="h-11 relative bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
           title="Xem danh sách các đơn đang treo (F9)"
         >
-          <BookmarkIcon className="h-4 w-4 sm:h-5 sm:w-5 text-amber-300" />
+          <BookmarkIcon className="h-5 w-5 text-amber-300" />
           <span className="hidden md:inline">Đơn tạm</span>
           {heldOrders.length > 0 && (
-            <span className="bg-red-500 text-white text-[11px] font-black px-1.5 py-0.2 rounded-full">
+            <span className="bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded-full">
               {heldOrders.length}
             </span>
           )}
         </button>
 
-        {/* Fullscreen Toggle */}
-        <button
-          onClick={toggleFullscreen}
-          className="ml-auto bg-brand-700 hover:bg-brand-800 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition border border-brand-500/40"
-          title="Bật/Tắt toàn màn hình"
-        >
-          {isFullscreen ? (
-            <>
-              <ArrowsPointingInIcon className="h-4 w-4" />
-              <span className="hidden sm:inline">Thu nhỏ</span>
-            </>
-          ) : (
-            <>
-              <ArrowsPointingOutIcon className="h-4 w-4" />
-              <span className="hidden sm:inline">Toàn màn hình</span>
-            </>
-          )}
-        </button>
+        {/* Fullscreen Toggle + Đăng xuất nhanh */}
+        <div className="ml-auto flex items-center gap-2 flex-shrink-0">
+          <button
+            onClick={toggleFullscreen}
+            className="h-11 bg-brand-700 hover:bg-brand-800 px-3.5 rounded-xl text-sm font-bold flex items-center gap-2 transition border border-white/20 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
+            title="Bật/Tắt toàn màn hình"
+          >
+            {isFullscreen ? (
+              <>
+                <ArrowsPointingInIcon className="h-5 w-5" />
+                <span className="hidden sm:inline">Thu nhỏ</span>
+              </>
+            ) : (
+              <>
+                <ArrowsPointingOutIcon className="h-5 w-5" />
+                <span className="hidden sm:inline">Toàn màn hình</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              await dispatch(logout());
+              dispatch(clearShiftState());
+              navigate("/auth/sign-in");
+            }}
+            className="h-11 bg-red-600 hover:bg-red-500 text-white px-4 rounded-xl text-sm font-extrabold transition shadow-sm border border-red-400/40 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
+            title="Đăng xuất tài khoản khỏi quầy POS (giữ ca đang mở cho nhân viên tiếp theo)"
+          >
+            Đăng xuất
+          </button>
+        </div>
       </header>
 
       {/* CẢNH BÁO CHƯA MỞ CA */}
       {!shiftCode && (
-        <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ExclamationTriangleIcon className="h-4 w-4 text-amber-600 flex-shrink-0" />
-            <span>
+        <div className="bg-amber-50 dark:bg-amber-950/50 border-b border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 px-3 sm:px-6 py-2.5 text-sm font-bold flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <ExclamationTriangleIcon className="h-5 w-5 text-amber-600 flex-shrink-0" />
+            <span className="leading-snug">
               <strong>Cảnh báo:</strong> Bạn chưa mở ca làm việc. Doanh thu của đơn hàng này chưa được tính vào ca của bạn!
             </span>
           </div>
           <button
             onClick={() => navigate("/pos/open-shift")}
-            className="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1 rounded-lg text-xs font-bold transition shadow-sm flex-shrink-0 ml-2"
+            className="h-10 bg-amber-600 hover:bg-amber-700 text-white px-5 rounded-xl text-sm font-extrabold transition shadow-sm flex-shrink-0 cursor-pointer"
           >
             Mở ca ngay
           </button>
@@ -484,59 +717,63 @@ export default function POS() {
       )}
 
       {/* MOBILE / TABLET SWITCHER TABS (Chỉ xuất hiện khi màn hình < lg) */}
-      <div className="lg:hidden flex border-b border-border bg-surface px-4 py-2 gap-2 flex-shrink-0">
+      <div className="lg:hidden flex border-b border-border bg-surface px-2.5 sm:px-4 py-2.5 gap-2.5 flex-shrink-0">
         <button
           onClick={() => setMobileTab("products")}
-          className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 ${mobileTab === "products"
-              ? "bg-brand-600 text-white shadow-sm"
-              : "bg-canvas-subtle dark:bg-surface-elevated text-content-secondary hover:text-content-primary"
+          className={`flex-1 min-w-0 h-12 px-3 text-sm font-extrabold rounded-xl transition-colors flex items-center justify-center gap-2 ${mobileTab === "products"
+            ? "bg-brand-600 text-white shadow-sm"
+            : "bg-canvas-subtle dark:bg-surface-elevated text-content-secondary hover:text-content-primary border border-border"
             }`}
         >
-          <BuildingStorefrontIcon className="h-4 w-4" />
-          <span>Sản phẩm ({filteredProducts.length})</span>
+          <BuildingStorefrontIcon className="h-5 w-5 flex-shrink-0" />
+          <span className="truncate">Sản phẩm ({filteredProducts.length})</span>
         </button>
         <button
           onClick={() => setMobileTab("cart")}
-          className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 ${mobileTab === "cart"
-              ? "bg-emerald-600 text-white shadow-sm"
-              : "bg-canvas-subtle dark:bg-surface-elevated text-content-secondary hover:text-content-primary"
+          className={`flex-1 min-w-0 h-12 px-3 text-sm font-extrabold rounded-xl transition-colors flex items-center justify-center gap-2 ${mobileTab === "cart"
+            ? "bg-emerald-600 text-white shadow-sm"
+            : "bg-canvas-subtle dark:bg-surface-elevated text-content-secondary hover:text-content-primary border border-border"
             }`}
         >
-          <ShoppingBagIcon className="h-4 w-4" />
-          <span>
-            Giỏ hàng ({totalItemsCount}) - {subtotal.toLocaleString()} đ
+          <ShoppingBagIcon className="h-5 w-5 flex-shrink-0" />
+          <span className="truncate">
+            Giỏ ({totalItemsCount}) • {subtotal.toLocaleString()}đ
           </span>
         </button>
       </div>
 
       {/* MAIN LAYOUT */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
         {/* PRODUCT AREA */}
         <div
-          className={`flex-1 p-3 sm:p-5 flex flex-col overflow-hidden ${mobileTab === "cart" ? "hidden lg:flex" : "flex"
+          className={`flex-1 min-w-0 min-h-0 p-3 sm:p-5 flex flex-col overflow-hidden ${mobileTab === "cart" ? "hidden lg:flex" : "flex"
             }`}
         >
           {/* SEARCH BAR */}
-          <div className="flex items-center gap-3 mb-3">
-            <div className="relative flex-1">
-              <MagnifyingGlassIcon className="h-5 w-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-content-muted" />
+          <div className="flex items-center gap-3 mb-3.5">
+            <div className="relative flex-1 min-w-0">
+              <MagnifyingGlassIcon className="h-5 w-5 sm:h-6 sm:w-6 absolute left-4 top-1/2 -translate-y-1/2 text-content-muted" />
               <input
                 ref={searchInputRef}
-                placeholder="Tìm món theo tên hoặc mã SP... (Phím tắt F2, Enter chọn nhanh)"
+                placeholder="Tìm món theo tên hoặc mã SP... (F2)"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                className="w-full h-11 sm:h-12 pl-11 pr-24 bg-surface border border-border rounded-xl text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-sm transition-all text-content-primary placeholder:text-content-muted"
+                className={`w-full h-12 sm:h-14 pl-12 ${search ? "pr-28" : "pr-4"} bg-surface border-2 border-border-strong rounded-2xl text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-sm transition-all text-content-primary placeholder:text-content-muted`}
               />
               {search && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-                  <span className="text-[11px] font-mono font-bold bg-canvas-subtle border border-border px-1.5 py-0.5 rounded text-content-muted">
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                  <span className="text-xs font-mono font-bold bg-canvas-subtle border border-border px-2 py-1 rounded-lg text-content-secondary">
                     {filteredProducts.length} món
                   </span>
-                  <XMarkIcon
+                  <button
+                    type="button"
                     onClick={() => setSearch("")}
-                    className="h-4 w-4 text-content-muted hover:text-red-500 cursor-pointer"
-                  />
+                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-canvas-subtle hover:bg-red-50 dark:hover:bg-red-950/40 text-content-muted hover:text-red-500 transition cursor-pointer"
+                    title="Xóa tìm kiếm"
+                  >
+                    <XMarkIcon className="h-5 w-5" />
+                  </button>
                 </div>
               )}
             </div>
@@ -591,11 +828,11 @@ export default function POS() {
 
         {/* ORDER CART PANEL */}
         <div
-          className={`w-full lg:w-[380px] xl:w-[420px] bg-surface shadow-xl flex flex-col border-l border-border flex-shrink-0 ${mobileTab === "products" ? "hidden lg:flex" : "flex"
+          className={`w-full lg:w-[350px] xl:w-[410px] 2xl:w-[450px] min-h-0 bg-surface shadow-xl flex flex-col lg:border-l border-border flex-shrink-0 ${mobileTab === "products" ? "hidden lg:flex" : "flex"
             }`}
         >
           {/* CART HEADER */}
-          <div className="p-4 border-b border-border flex items-center justify-between bg-canvas-subtle/70">
+          <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2 bg-canvas-subtle/70">
             <div>
               <div className="font-black text-base sm:text-lg text-content-primary flex items-center gap-2">
                 <ShoppingBagIcon className="h-5 w-5 sm:h-6 sm:w-6 text-brand-600 dark:text-accent-400" />
@@ -610,7 +847,7 @@ export default function POS() {
             <button
               onClick={handleHoldOrder}
               disabled={order.length === 0}
-              className="px-3 py-1.5 text-xs sm:text-sm font-bold text-brand-600 dark:text-accent-400 border border-brand-300 dark:border-brand-500/40 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950/30 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5"
+              className="h-11 px-4 text-sm font-extrabold text-brand-700 dark:text-accent-300 bg-surface dark:bg-[#382D25] border-2 border-brand-400/60 dark:border-brand-500/50 rounded-xl hover:bg-brand-50 dark:hover:bg-[#46382E] disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2 cursor-pointer shadow-xs"
               title="Lưu đơn này để phục vụ khách khác trước (F9)"
             >
               <BookmarkIcon className="h-4 w-4" />
@@ -670,14 +907,14 @@ export default function POS() {
             </div>
 
             {/* Nút hành động */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <button
                 onClick={handleCheckout}
                 disabled={order.length === 0}
-                className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none text-white rounded-xl font-bold text-base shadow-lg shadow-emerald-700/20 transition flex items-center justify-center gap-2.5 cursor-pointer"
+                className="w-full h-14 sm:h-[60px] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] disabled:opacity-45 disabled:pointer-events-none text-white rounded-2xl font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-3 cursor-pointer"
               >
-                <span className="text-white font-bold">Thanh toán ngay (F4)</span>
-                <span className="text-sm bg-emerald-700/90 text-white px-2.5 py-1 rounded font-mono font-bold shadow-xs">
+                <span className="text-white font-extrabold">Thanh toán ngay (F4)</span>
+                <span className="text-sm sm:text-base bg-emerald-800/80 text-white px-3 py-1 rounded-xl font-mono font-extrabold shadow-xs">
                   {subtotal.toLocaleString()} đ
                 </span>
               </button>
@@ -685,7 +922,7 @@ export default function POS() {
               <button
                 onClick={() => setShowClearConfirm(true)}
                 disabled={order.length === 0}
-                className="w-full py-2 text-xs sm:text-sm font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 disabled:opacity-30 rounded-lg transition cursor-pointer"
+                className="w-full h-11 text-sm font-bold text-red-600 dark:text-red-400 bg-red-50/60 dark:bg-red-950/20 hover:bg-red-100 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900/50 disabled:opacity-35 disabled:pointer-events-none rounded-xl transition cursor-pointer"
               >
                 Xóa sạch giỏ hàng (F8)
               </button>
@@ -697,29 +934,39 @@ export default function POS() {
       {/* BOTTOM STATUS BAR */}
       <footer
         style={{ backgroundColor: '#0f172a', color: '#cbd5e1' }}
-        className="fixed bottom-0 left-0 w-full h-11 bg-slate-900 text-slate-300 flex items-center justify-between px-4 sm:px-6 text-xs sm:text-sm z-30 border-t border-slate-800 shadow-inner"
+        className="fixed bottom-0 left-0 w-full h-11 bg-slate-900 text-slate-300 flex items-center justify-between gap-2 px-3 sm:px-6 text-xs sm:text-sm z-30 border-t border-slate-800 shadow-inner"
       >
-        <CurrentTimeBadge />
+        <div className="flex-shrink-0">
+          <CurrentTimeBadge />
+        </div>
 
-        <div className="flex items-center gap-3 sm:gap-5">
-          <div className="text-slate-400 text-xs hidden md:block">
+        <div className="flex items-center gap-2 sm:gap-5 min-w-0">
+          <div className="text-slate-400 text-xs hidden lg:block whitespace-nowrap">
             Phím tắt: <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F2</kbd> Tìm món |{" "}
             <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F4</kbd> Thanh toán |{" "}
             <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F8</kbd> Xóa giỏ |{" "}
             <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F9</kbd> Đơn tạm
           </div>
 
-          <div className="h-4 w-[1px] bg-slate-700 hidden sm:block"></div>
+          <div className="h-4 w-[1px] bg-slate-700 hidden lg:block"></div>
 
-          <div className="text-xs sm:text-sm">
-            Thu ngân:{" "}
+          <div className="text-[11px] sm:text-xs md:text-sm truncate min-w-0">
+            <span className="hidden sm:inline">Thu ngân: </span>
             <strong className="text-white font-semibold">
               {currentUser?.fullName || currentUser?.username || "Đang tải..."}
             </strong>{" "}
-            <span className="hidden sm:inline">| Ca: </span>
+            <span>| </span>
+            <span className="hidden sm:inline">Ca: </span>
             <strong className={shiftCode ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
               {shiftCode || "Chưa mở ca"}
             </strong>
+            {currentShift?.openedByName &&
+              currentUser?.fullName &&
+              currentShift.openedByName !== currentUser.fullName && (
+                <span className="hidden md:inline text-slate-400 text-xs">
+                  {" "}(Mở ca: {currentShift.openedByName})
+                </span>
+              )}
           </div>
         </div>
       </footer>

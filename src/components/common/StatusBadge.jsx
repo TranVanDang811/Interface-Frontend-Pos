@@ -43,6 +43,8 @@ const STATUS_CONFIGS = {
 
   // Import Orders
   DRAFT: { label: "Phiếu nháp", bg: "bg-canvas-subtle text-content-secondary border-border" },
+  RECEIVING: { label: "Đang kiểm nhận", bg: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border-blue-200 dark:border-blue-800" },
+  PARTIALLY_IMPORTED: { label: "Nhập một phần", bg: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800" },
   ORDERED: { label: "Đã đặt hàng", bg: "bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-accent-400 border-brand-200 dark:border-brand-800" },
   SHIPPING: { label: "Đang vận chuyển", bg: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800" },
   IMPORTED: { label: "Đã nhập kho", bg: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" },

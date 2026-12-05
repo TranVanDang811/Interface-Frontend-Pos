@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import RefundModal from "./RefundModal";
 import ThermalInvoiceModal from "@/components/pos/ThermalInvoiceModal";
 import ThermalReceipt from "@/components/pos/ThermalReceipt";
+import PosTerminalBadge from "@/components/pos/PosTerminalBadge";
 import { getLocalDateStr } from "@/utils/format";
 import {
   PrinterIcon,
@@ -89,8 +90,9 @@ const ExpandedDetail = ({ payment }) => {
   );
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 px-5 py-3.5 border-t border-gray-100 bg-gray-50/80 text-xs">
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-3 px-5 py-3.5 border-t border-gray-100 bg-gray-50/80 text-xs">
       <Item label="Mã đơn hàng (Order ID)" value={payment.orderId || "—"} />
+      <Item label="Quầy POS" value={<PosTerminalBadge terminalId={payment.terminalId} />} />
       <Item label="Phương thức" value={<MethodBadge method={payment.method} />} />
       <Item label="Trạng thái" value={<StatusBadge status={payment.status} />} />
       <Item
@@ -116,10 +118,11 @@ const PaymentCard = ({ payment, expanded, onToggle, onReprint, onRefund, isRepri
       >
         {/* LEFT: Mã giao dịch & Khách hàng */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono font-bold text-sm text-content-primary truncate">
               {payment.transactionId || payment.orderId || payment.id}
             </span>
+            <PosTerminalBadge terminalId={payment.terminalId} />
             <MethodBadge method={payment.method} />
           </div>
           <div className="text-xs text-content-secondary mt-0.5 truncate">
@@ -137,7 +140,7 @@ const PaymentCard = ({ payment, expanded, onToggle, onReprint, onRefund, isRepri
         </div>
 
         {/* RIGHT: Trạng thái, Số tiền & Thao tác */}
-        <div className="flex items-center gap-3 justify-between sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 justify-between sm:justify-end">
           <StatusBadge status={payment.status} />
 
           <div
@@ -148,16 +151,16 @@ const PaymentCard = ({ payment, expanded, onToggle, onReprint, onRefund, isRepri
             {(payment.finalAmount ?? payment.amount ?? 0).toLocaleString()} đ
           </div>
 
-          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
             {/* Nút In Lại */}
             <button
               type="button"
               onClick={() => onReprint(payment.id)}
               disabled={isReprinting}
-              className="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1 shadow-sm disabled:opacity-50"
+              className="h-10 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-4 rounded-xl transition flex items-center gap-1.5 shadow-sm disabled:opacity-50 cursor-pointer"
               title="Xem trước & In lại hóa đơn K80"
             >
-              <PrinterIcon className="h-3.5 w-3.5" />
+              <PrinterIcon className="h-4 w-4" />
               <span>In bill</span>
             </button>
 
@@ -166,10 +169,10 @@ const PaymentCard = ({ payment, expanded, onToggle, onReprint, onRefund, isRepri
               <button
                 type="button"
                 onClick={() => onRefund(payment)}
-                className="bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 border border-red-200 dark:border-red-900/60 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1"
+                className="h-10 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/50 border-2 border-red-200 dark:border-red-800/60 text-xs sm:text-sm font-extrabold px-3.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
                 title="Hoàn tiền trả món"
               >
-                <ArrowUturnLeftIcon className="h-3 w-3" />
+                <ArrowUturnLeftIcon className="h-4 w-4" />
                 <span>Hoàn tiền</span>
               </button>
             )}
@@ -190,7 +193,7 @@ const PaymentCard = ({ payment, expanded, onToggle, onReprint, onRefund, isRepri
 
 /* ---------------- FILTER BAR ---------------- */
 const FilterBar = ({ filters, onChange, onReset }) => {
-  const base = "border border-border rounded-xl px-3 py-2 text-xs bg-surface text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500";
+  const base = "h-11 border-2 border-border-strong rounded-xl px-3.5 text-sm bg-surface dark:bg-[#191411] text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500";
 
   // Phím lọc nhanh ngày
   const setQuickDate = (type) => {
@@ -216,44 +219,67 @@ const FilterBar = ({ filters, onChange, onReset }) => {
 
   return (
     <div className="bg-surface p-4 rounded-2xl border border-border shadow-pos-card mb-5 space-y-3">
-      {/* Hàng 1: Nút bấm lọc nhanh theo ngày */}
-      <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-border text-xs">
-        <span className="font-semibold text-content-secondary mr-1 flex items-center gap-1">
-          <CalendarDaysIcon className="h-4 w-4 text-brand-600" />
-          Lọc nhanh:
-        </span>
-        <button
-          type="button"
-          onClick={() => setQuickDate("all")}
-          className={`px-3 py-1 rounded-lg font-semibold transition border ${
-            !filters.fromDate && !filters.toDate
-              ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-              : "bg-canvas-subtle hover:bg-brand-50 text-content-secondary border-border"
-          }`}
-        >
-          Tất cả thời gian
-        </button>
-        <button
-          type="button"
-          onClick={() => setQuickDate("today")}
-          className="px-3 py-1 rounded-lg font-semibold bg-canvas-subtle hover:bg-brand-50 text-content-secondary border border-border transition"
-        >
-          Hôm nay
-        </button>
-        <button
-          type="button"
-          onClick={() => setQuickDate("7days")}
-          className="px-3 py-1 rounded-lg font-semibold bg-canvas-subtle hover:bg-brand-50 text-content-secondary border border-border transition"
-        >
-          7 ngày qua
-        </button>
-        <button
-          type="button"
-          onClick={() => setQuickDate("month")}
-          className="px-3 py-1 rounded-lg font-semibold bg-canvas-subtle hover:bg-brand-50 text-content-secondary border border-border transition"
-        >
-          Tháng này
-        </button>
+      {/* Hàng 1: Nút bấm lọc nhanh theo ngày + Quầy POS */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-content-secondary mr-1 flex items-center gap-1">
+            <CalendarDaysIcon className="h-4 w-4 text-brand-600" />
+            Lọc nhanh:
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuickDate("all")}
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border-2 cursor-pointer ${
+              !filters.fromDate && !filters.toDate
+                ? "bg-brand-600 text-white border-brand-500 shadow-sm"
+                : "bg-canvas-subtle dark:bg-[#382D25] hover:bg-brand-50 text-content-primary border-border-strong"
+            }`}
+          >
+            Tất cả thời gian
+          </button>
+          <button
+            type="button"
+            onClick={() => setQuickDate("today")}
+            className="min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-canvas-subtle dark:bg-[#382D25] hover:bg-brand-50 text-content-primary border-2 border-border-strong transition cursor-pointer"
+          >
+            Hôm nay
+          </button>
+          <button
+            type="button"
+            onClick={() => setQuickDate("7days")}
+            className="min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-canvas-subtle dark:bg-[#382D25] hover:bg-brand-50 text-content-primary border-2 border-border-strong transition cursor-pointer"
+          >
+            7 ngày qua
+          </button>
+          <button
+            type="button"
+            onClick={() => setQuickDate("month")}
+            className="min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-canvas-subtle dark:bg-[#382D25] hover:bg-brand-50 text-content-primary border-2 border-border-strong transition cursor-pointer"
+          >
+            Tháng này
+          </button>
+        </div>
+
+        <div className="inline-flex items-center rounded-xl border-2 border-border-strong p-1 bg-canvas-subtle dark:bg-[#2B231E] gap-1">
+          {[
+            { id: "", label: "Tất cả quầy" },
+            { id: "POS_1", label: "POS 1" },
+            { id: "POS_2", label: "POS 2" },
+          ].map((term) => (
+            <button
+              key={term.id || "ALL"}
+              type="button"
+              onClick={() => onChange("terminalId", term.id)}
+              className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                (filters.terminalId || "") === term.id
+                  ? "bg-brand-600 text-white shadow-sm"
+                  : "text-content-primary hover:bg-surface/60"
+              }`}
+            >
+              {term.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Hàng 2: Các ô nhập điều kiện lọc */}
@@ -326,9 +352,9 @@ const FilterBar = ({ filters, onChange, onReset }) => {
         <button
           type="button"
           onClick={onReset}
-          className="text-xs text-gray-500 hover:text-red-600 font-semibold flex items-center gap-1 transition"
+          className="h-10 px-4 rounded-xl border border-border-strong bg-canvas-subtle dark:bg-[#382D25] text-xs sm:text-sm text-content-primary hover:text-red-500 font-bold flex items-center gap-1.5 transition cursor-pointer"
         >
-          <ArrowPathIcon className="h-3.5 w-3.5" />
+          <ArrowPathIcon className="h-4 w-4" />
           <span>Đặt lại bộ lọc</span>
         </button>
       </div>
@@ -343,6 +369,7 @@ const INITIAL_FILTERS = {
   toDate: "",
   status: "",
   method: "",
+  terminalId: "",
   keyword: "",
 };
 
@@ -490,15 +517,15 @@ export default function ReprintPos() {
         <button
           type="button"
           onClick={() => navigate("/pos")}
-          className="bg-surface border border-border hover:bg-canvas-subtle text-content-secondary px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm self-start sm:self-auto"
+          className="h-11 bg-surface dark:bg-[#382D25] border-2 border-border-strong hover:bg-canvas-subtle text-content-primary px-5 rounded-xl text-sm font-extrabold transition flex items-center gap-2 shadow-sm self-start sm:self-auto cursor-pointer active:scale-95"
         >
-          <ArrowLeftIcon className="h-4 w-4" />
+          <ArrowLeftIcon className="h-5 w-5" />
           <span>Quay lại POS</span>
         </button>
       </div>
 
       {/* THẺ THỐNG KÊ DOANH THU & GIAO DỊCH */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-5">
         <div className="bg-surface p-4 rounded-2xl border border-border shadow-pos-card">
           <div className="text-[11px] font-bold text-content-muted uppercase tracking-wide">
             Tổng giao dịch
@@ -580,17 +607,17 @@ export default function ReprintPos() {
 
       {/* PHÂN TRANG */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between bg-white px-5 py-3 rounded-2xl border border-gray-200 shadow-sm mt-4">
-          <div className="text-xs text-gray-500 font-medium">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 bg-surface px-4 sm:px-5 py-3 rounded-2xl border border-border shadow-sm mt-4">
+          <div className="text-xs text-content-secondary font-medium">
             Trang <strong>{filters.page}</strong> / <strong>{totalPages}</strong>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               disabled={filters.page <= 1}
               onClick={() => handlePageChange(filters.page - 1)}
-              className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              className="h-10 px-4 border-2 border-border-strong rounded-xl text-sm font-bold text-content-primary bg-surface dark:bg-[#382D25] hover:bg-surface-elevated disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
             >
               ← Trang trước
             </button>
@@ -598,7 +625,7 @@ export default function ReprintPos() {
               type="button"
               disabled={filters.page >= totalPages}
               onClick={() => handlePageChange(filters.page + 1)}
-              className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              className="h-10 px-4 border-2 border-border-strong rounded-xl text-sm font-bold text-content-primary bg-surface dark:bg-[#382D25] hover:bg-surface-elevated disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
             >
               Trang sau →
             </button>
@@ -611,6 +638,7 @@ export default function ReprintPos() {
         open={modal.open}
         htmlContent={modal.htmlContent}
         paymentId={modal.paymentId}
+        terminalId={modal.payment?.terminalId}
         onClose={closeInvoiceModal}
         title="In Lại Hóa Đơn Bán Hàng"
       />

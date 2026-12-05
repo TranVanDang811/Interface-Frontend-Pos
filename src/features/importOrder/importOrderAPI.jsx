@@ -24,9 +24,21 @@ const importOrderAPI = {
     axiosInstance.get(`${BASE_URL}/${id}`)
       .then(res => res.data.result),
 
+  // RECEIVE ALL
+  receiveAll: (orderId) =>
+    axiosInstance.put(`${BASE_URL}/${orderId}/receive-all`)
+      .then(res => res.data.result),
+
   // CONFIRM FINALIZE
-  confirmImportOrder: (orderId) =>
-    axiosInstance.put(`${BASE_URL}/${orderId}/confirm-finalize`)
+  confirmImportOrder: (orderId, receiveAll = false) =>
+    axiosInstance.put(`${BASE_URL}/${orderId}/confirm-finalize`, null, {
+      params: receiveAll ? { receiveAll: true } : undefined,
+    })
+      .then(res => res.data.result),
+
+  // SUMMARY KPIS
+  getSummary: () =>
+    axiosInstance.get(`${BASE_URL}/summary`)
       .then(res => res.data.result),
 
   // CANCEL

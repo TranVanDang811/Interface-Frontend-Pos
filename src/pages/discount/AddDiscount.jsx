@@ -91,10 +91,10 @@ export default function AddDiscount() {
   };
 
   return (
-    <div className="mt-8 flex justify-center pb-12">
+    <div className="mt-4 sm:mt-8 flex justify-center pb-12">
       <Card className="w-full max-w-xl border border-border bg-surface text-content-primary rounded-2xl shadow-pos-card">
-        <CardBody className="flex flex-col gap-5 p-6">
-          <div className="flex items-center justify-between border-b pb-4">
+        <CardBody className="flex flex-col gap-5 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-2.5">
               <div className="p-2 bg-brand-50 text-brand-600 rounded-lg">
                 <TicketIcon className="w-6 h-6" />

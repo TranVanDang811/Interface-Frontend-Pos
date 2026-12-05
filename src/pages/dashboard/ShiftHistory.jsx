@@ -297,7 +297,7 @@ export default function ShiftHistory({ isPosView = false }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isPos ? (
             <button
               onClick={() => navigate("/pos")}
@@ -417,7 +417,7 @@ export default function ShiftHistory({ isPosView = false }) {
           <div className="flex items-center gap-2 flex-wrap">
             <BuildingStorefrontIcon className="w-4 h-4 text-content-muted" />
             <span className="text-xs font-bold text-content-secondary">Quầy POS:</span>
-            <div className="inline-flex rounded-xl border border-border p-1 bg-surface-elevated gap-1">
+            <div className="inline-flex flex-wrap rounded-xl border border-border p-1 bg-surface-elevated gap-1">
               {TERMINALS.map((t) => (
                 <button
                   key={t.id}
@@ -438,7 +438,7 @@ export default function ShiftHistory({ isPosView = false }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleReset}
               className="text-xs font-semibold text-content-muted hover:text-rose-500 transition-colors"
@@ -453,7 +453,7 @@ export default function ShiftHistory({ isPosView = false }) {
           <div className="flex items-center gap-2 flex-wrap">
             <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
             <span className="text-xs font-bold text-content-secondary">Mốc ngày:</span>
-            <div className="inline-flex rounded-xl border border-border p-1 bg-surface-elevated gap-1">
+            <div className="inline-flex flex-wrap rounded-xl border border-border p-1 bg-surface-elevated gap-1">
               {[
                 { id: "all", label: "Toàn bộ" },
                 { id: "today", label: "Hôm nay" },
@@ -494,8 +494,8 @@ export default function ShiftHistory({ isPosView = false }) {
 
       {/* ===== BẢNG LỊCH SỬ KẾT TOÁN CA ===== */}
       <div className="bg-surface border border-border rounded-2xl shadow-pos-card overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-content-primary">
               Danh Sách Ca Đã Kết Toán
             </span>
@@ -630,7 +630,7 @@ export default function ShiftHistory({ isPosView = false }) {
 
         {/* Phân trang */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-border flex items-center justify-between gap-3">
+          <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
             <span className="text-xs text-content-muted">
               Hiển thị {shifts.length} trên tổng số {totalElements} phiên kết toán
             </span>
@@ -696,9 +696,9 @@ export default function ShiftHistory({ isPosView = false }) {
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 overflow-y-auto space-y-4">
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
               {/* Thông tin chung */}
-              <div className="grid grid-cols-2 gap-3 text-xs bg-surface-elevated/40 p-3.5 rounded-xl border border-border">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-surface-elevated/40 p-3.5 rounded-xl border border-border">
                 <div>
                   <span className="text-content-muted">Quầy thu ngân:</span>{" "}
                   <div className="mt-0.5">{renderTerminalBadge(detailModal.shift.terminalId)}</div>
@@ -767,7 +767,7 @@ export default function ShiftHistory({ isPosView = false }) {
               {/* Bảng kê mệnh giá tiền kiểm */}
               <div className="space-y-2 text-xs">
                 <h4 className="font-bold text-content-primary">Bảng Kê Chi Tiết Tờ Tiền Kiểm Đếm</h4>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {[
                     { label: "500,000 đ", count: detailModal.shift.note500k },
                     { label: "200,000 đ", count: detailModal.shift.note200k },
@@ -794,7 +794,7 @@ export default function ShiftHistory({ isPosView = false }) {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-border flex items-center justify-between bg-surface-elevated/30">
+            <div className="p-4 border-t border-border flex flex-wrap items-center justify-between gap-2 bg-surface-elevated/30">
               <button
                 onClick={() => {
                   setDetailModal({ open: false, shift: null });

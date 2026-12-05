@@ -242,8 +242,8 @@ export function Discounts() {
         type === "checkbox"
           ? checked
           : name === "code"
-          ? value.toUpperCase().replace(/\s+/g, "")
-          : value,
+            ? value.toUpperCase().replace(/\s+/g, "")
+            : value,
     }));
   };
 
@@ -636,11 +636,10 @@ export function Discounts() {
                               <button
                                 type="button"
                                 onClick={() => handleToggleActive(discount)}
-                                className={`p-1.5 rounded-lg transition-colors ${
-                                  discount.active
-                                    ? "text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-                                    : "text-content-muted hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-                                }`}
+                                className={`p-1.5 rounded-lg transition-colors ${discount.active
+                                  ? "text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                                  : "text-content-muted hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                                  }`}
                                 title={
                                   discount.active
                                     ? "Đang bật - Bấm để tạm dừng"
@@ -726,115 +725,115 @@ export function Discounts() {
             {/* Form Body */}
             <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0 overflow-hidden">
               <div className="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto flex-1">
-              {/* Mã Voucher */}
-              <div>
-                <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
-                  Mã Voucher / Khuyến Mãi <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="code"
-                  placeholder="VD: GIAM20K, CHAOHEXIN..."
-                  value={form.code}
-                  onChange={handleFormChange}
-                  className="w-full px-3.5 py-2.5 text-xs font-mono font-bold uppercase bg-surface border border-border rounded-xl text-content-primary placeholder:text-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                  required
-                />
-                <span className="text-[11px] text-content-secondary mt-1 block font-medium">
-                  Mã khách hàng hoặc thu ngân nhập tại POS để áp dụng giảm giá.
-                </span>
-              </div>
-
-              {/* Tên chương trình */}
-              <div>
-                <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
-                  Tên Chương Trình <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="VD: Giảm giá mừng khai trương, Tri ân khách VIP..."
-                  value={form.name}
-                  onChange={handleFormChange}
-                  className="w-full px-3.5 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                  required
-                />
-              </div>
-
-              {/* Mức giảm giá (VNĐ) */}
-              <div>
-                <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
-                  Giá Trị Giảm Trừ Tiền Mặt (VNĐ) <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  name="value"
-                  placeholder="VD: 20000, 50000..."
-                  value={form.value}
-                  onChange={handleFormChange}
-                  min="0"
-                  step="any"
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-surface border border-border rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                  required
-                />
-                <div className="flex items-center justify-between mt-1 text-[11px]">
-                  <span className="text-content-secondary">
-                    Số tiền cố định trừ trực tiếp vào đơn hàng.
+                {/* Mã Voucher */}
+                <div>
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                    Mã Voucher / Khuyến Mãi <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="code"
+                    placeholder="VD: GIAM20K, CHAOHEXIN..."
+                    value={form.code}
+                    onChange={handleFormChange}
+                    className="w-full px-3.5 py-2.5 text-xs font-mono font-bold uppercase bg-surface border border-border rounded-xl text-content-primary placeholder:text-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    required
+                  />
+                  <span className="text-[11px] text-content-secondary mt-1 block font-medium">
+                    Mã khách hàng hoặc thu ngân nhập tại POS để áp dụng giảm giá.
                   </span>
-                  {form.value > 0 && (
-                    <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
-                      Gợi ý: {formatMoney(form.value)}
+                </div>
+
+                {/* Tên chương trình */}
+                <div>
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                    Tên Chương Trình <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="VD: Giảm giá mừng khai trương, Tri ân khách VIP..."
+                    value={form.name}
+                    onChange={handleFormChange}
+                    className="w-full px-3.5 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    required
+                  />
+                </div>
+
+                {/* Mức giảm giá (VNĐ) */}
+                <div>
+                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                    Giá Trị Giảm Trừ Tiền Mặt (VNĐ) <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="value"
+                    placeholder="VD: 20000, 50000..."
+                    value={form.value}
+                    onChange={handleFormChange}
+                    min="0"
+                    step="any"
+                    className="w-full px-3.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-surface border border-border rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                    required
+                  />
+                  <div className="flex items-center justify-between mt-1 text-[11px]">
+                    <span className="text-content-secondary">
+                      Số tiền cố định trừ trực tiếp vào đơn hàng.
                     </span>
-                  )}
+                    {form.value > 0 && (
+                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                        Gợi ý: {formatMoney(form.value)}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {/* Thời gian: Bắt đầu & Kết thúc */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
-                    Ngày Giờ Bắt Đầu <span className="text-rose-500">*</span>
+                {/* Thời gian: Bắt đầu & Kết thúc */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                      Ngày Giờ Bắt Đầu <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="datetime-local"
+                      name="startDate"
+                      value={form.startDate}
+                      onChange={handleFormChange}
+                      className="w-full px-3 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                      Ngày Giờ Kết Thúc <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="datetime-local"
+                      name="endDate"
+                      value={form.endDate}
+                      onChange={handleFormChange}
+                      className="w-full px-3 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Checkbox Active */}
+                <div className="pt-2">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      name="active"
+                      checked={form.active}
+                      onChange={handleFormChange}
+                      className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+                    />
+                    <span className="text-xs font-semibold text-content-primary">
+                      Kích hoạt chương trình ngay lập tức
+                    </span>
                   </label>
-                  <input
-                    type="datetime-local"
-                    name="startDate"
-                    value={form.startDate}
-                    onChange={handleFormChange}
-                    className="w-full px-3 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                    required
-                  />
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
-                    Ngày Giờ Kết Thúc <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="datetime-local"
-                    name="endDate"
-                    value={form.endDate}
-                    onChange={handleFormChange}
-                    className="w-full px-3 py-2.5 text-xs bg-surface border border-border rounded-xl text-content-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Checkbox Active */}
-              <div className="pt-2">
-                <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    name="active"
-                    checked={form.active}
-                    onChange={handleFormChange}
-                    className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
-                  />
-                  <span className="text-xs font-semibold text-content-primary">
-                    Kích hoạt chương trình ngay lập tức
-                  </span>
-                </label>
-              </div>
               </div>
 
               {/* Footer Buttons */}

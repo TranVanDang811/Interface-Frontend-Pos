@@ -77,21 +77,29 @@ export default function ProductCard({ product, onAdd }) {
       </div>
 
       {/* Product Details */}
-      <div className="mt-1">
+      <div className="mt-1.5">
         <div
-          className="font-bold text-sm text-content-primary line-clamp-2 min-h-[38px] leading-snug group-hover:text-brand-600 dark:group-hover:text-accent-400 transition-colors"
+          className="font-bold text-sm sm:text-base text-content-primary line-clamp-2 min-h-[42px] leading-snug group-hover:text-brand-600 dark:group-hover:text-accent-400 transition-colors"
           title={product.name}
         >
           {product.name}
         </div>
 
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
-          <span className="text-brand-600 dark:text-accent-400 font-black text-base tracking-tight">
-            {(product.price || 0).toLocaleString()} đ
-          </span>
-          <span className="text-xs font-medium text-content-muted uppercase">
-            /{product.unit || "món"}
-          </span>
+        <div className="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-border">
+          <div>
+            <span className="text-brand-600 dark:text-accent-400 font-black text-base sm:text-lg tracking-tight">
+              {(product.price || 0).toLocaleString()} đ
+            </span>
+            <span className="text-xs font-medium text-content-muted ml-1">
+              /{product.unit || "món"}
+            </span>
+          </div>
+
+          {!isOutOfStock && (
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-600 group-hover:bg-emerald-500 text-white shadow-xs transition shrink-0">
+              <PlusIcon className="h-5 w-5" />
+            </span>
+          )}
         </div>
       </div>
     </div>

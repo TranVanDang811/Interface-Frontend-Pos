@@ -9,6 +9,7 @@ import {
   fetchDailyReport,
 } from "@/features/report/reportThunks";
 import { fetchCurrentShift } from "@/features/shift/shiftThunks";
+import shiftAPI from "@/features/shift/shiftAPI";
 import { useMaterialTailwindController } from "@/context";
 
 import DashboardSkeleton from "./components/DashboardSkeleton";
@@ -40,14 +41,20 @@ export function Home() {
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
+  const [terminalStatuses, setTerminalStatuses] = useState([]);
 
   const loadDashboardData = useCallback(async () => {
     const todayStr = getLocalIsoDate();
-    await Promise.allSettled([
+    const [, , , termRes] = await Promise.allSettled([
       dispatch(fetchDashboardReport()),
       dispatch(fetchDailyReport(todayStr)),
       dispatch(fetchCurrentShift()),
+      shiftAPI.getTerminalsStatus(),
     ]);
+    if (termRes?.status === "fulfilled") {
+      const list = termRes.value?.result || termRes.value || [];
+      if (Array.isArray(list)) setTerminalStatuses(list);
+    }
   }, [dispatch]);
 
   useEffect(() => {
@@ -113,6 +120,7 @@ export function Home() {
       <DashboardHeroBanner
         user={currentUser || authUser}
         currentShift={currentShift}
+        terminalStatuses={terminalStatuses}
         lastUpdated={lastUpdated}
         autoRefresh={autoRefresh}
         onToggleAutoRefresh={() => setAutoRefresh((prev) => !prev)}
@@ -128,28 +136,28 @@ export function Home() {
 
       {/* 4. Revenue 7-Day Trend (8 cols) + Payment Methods Donut (4 cols) */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <div className="xl:col-span-8">
+        <div className="xl:col-span-8 min-w-0">
           <RevenueAnalyticsChart
             revenueLast7Days={dashboard.revenueLast7Days}
             weekRevenue={dashboard.weekRevenue}
             darkMode={darkMode}
           />
         </div>
-        <div className="xl:col-span-4">
+        <div className="xl:col-span-4 min-w-0">
           <PaymentMethodBreakdown daily={daily} darkMode={darkMode} />
         </div>
       </section>
 
       {/* 5. Top Selling Products (5 cols) + Recent Orders Table (7 cols) */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <div className="xl:col-span-5">
+        <div className="xl:col-span-5 min-w-0">
           <TopProductsLeaderboard
             topProductsToday={dashboard.topProductsToday}
             topProductsWeek={dashboard.topProductsWeek}
             topProductsMonth={dashboard.topProductsMonth}
           />
         </div>
-        <div className="xl:col-span-7">
+        <div className="xl:col-span-7 min-w-0">
           <RecentOrdersTable recentOrders={dashboard.recentOrders} />
         </div>
       </section>

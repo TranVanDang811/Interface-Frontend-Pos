@@ -1,7 +1,6 @@
 import {
   Card,
   CardBody,
-  Typography,
   Button,
 } from "@material-tailwind/react";
 
@@ -9,12 +8,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState, useMemo, Fragment } from "react";
 import {
   fetchImportOrders,
-  confirmImportOrder,
+  fetchImportOrderSummary,
   cancelImportOrder,
   deleteImportOrder,
   fetchImportOrderDetails,
-  updateReceivedQuantity,
 } from "@/features/importOrder/importOrderThunks";
+import { clearImportOrders } from "@/features/importOrder/importOrderSlice";
 import importOrderAPI from "@/features/importOrder/importOrderAPI";
 import { useNavigate } from "react-router-dom";
 import { formatDate } from "@/utils/dateUtils";
@@ -29,20 +28,23 @@ import {
   EmptyState,
   StatCard,
 } from "@/components/common";
+import ImportOrderDetailPanel, {
+  extractImportOrderError,
+} from "@/components/importOrder/ImportOrderDetailPanel";
+import ImportOrderFilterBar, {
+  getDatePresetRange,
+} from "@/components/importOrder/ImportOrderFilterBar";
 import Pagination from "@/utils/Pagination";
 import {
   TruckIcon,
   ArrowDownTrayIcon,
   PlusIcon,
-  ChevronRightIcon,
-  ChevronDownIcon,
   ExclamationTriangleIcon,
-  CheckCircleIcon,
   ClockIcon,
-  ArrowPathIcon,
-  MagnifyingGlassIcon,
-  XMarkIcon,
   DocumentCheckIcon,
+  PencilSquareIcon,
+  EyeIcon,
+  CalendarDaysIcon,
 } from "@heroicons/react/24/solid";
 
 export function ImportOrders() {
@@ -51,7 +53,7 @@ export function ImportOrders() {
 
   const [expandedOrderId, setExpandedOrderId] = useState(null);
   const [detailLoading, setDetailLoading] = useState({});
-  const { list, loading, page, totalPages, totalElements, details } = useSelector(
+  const { list, loading, page, totalPages, totalElements, details, summary } = useSelector(
     (state) => state.importOrder
   );
   const [fromDate, setFromDate] = useState("");
@@ -60,6 +62,7 @@ export function ImportOrders() {
   const suppliers = useSelector((state) => state.supplier.list);
   const [status, setStatus] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [confirmLoading, setConfirmLoading] = useState(false);
   const pageSize = 10;
 
   const [confirmConfig, setConfirmConfig] = useState({
@@ -68,14 +71,25 @@ export function ImportOrders() {
     message: "",
     confirmColor: "blue",
     confirmText: "Xác nhận",
-    onConfirm: () => {},
+    onConfirm: async () => {},
   });
 
-  // Load danh sách đơn nhập đang xử lý (scope: PENDING)
-  useEffect(() => {
+  const hasSelectedDate = Boolean(fromDate || toDate);
+
+  const refreshListAndSummary = (targetPage = page + 1) => {
+    dispatch(fetchImportOrderSummary());
+    if (!fromDate && !toDate) {
+      dispatch(clearImportOrders());
+      return;
+    }
+    if (fromDate && toDate && fromDate > toDate) {
+      dispatch(showAlert({ message: "Từ ngày không được lớn hơn Đến ngày.", type: "amber" }));
+      dispatch(clearImportOrders());
+      return;
+    }
     dispatch(
       fetchImportOrders({
-        page: 1,
+        page: targetPage,
         size: pageSize,
         scope: "PENDING",
         fromDate: fromDate || undefined,
@@ -84,15 +98,41 @@ export function ImportOrders() {
         status: status || undefined,
       })
     );
+  };
+
+  // Chỉ tải đơn khi đã chọn ngày (Từ ngày / Đến ngày)
+  useEffect(() => {
+    refreshListAndSummary(1);
   }, [dispatch, fromDate, toDate, supplierName, status]);
 
-  // Load danh mục nhà cung cấp
+  const handleSelectDatePreset = (presetKey) => {
+    const { from, to } = getDatePresetRange(presetKey);
+    setFromDate(from);
+    setToDate(to);
+  };
+
+  const handleApplyFilters = () => {
+    if (!hasSelectedDate) {
+      dispatch(showAlert({ message: "Vui lòng chọn Từ ngày hoặc Đến ngày trước khi lọc đơn.", type: "amber" }));
+      return;
+    }
+    refreshListAndSummary(1);
+  };
+
+  // Load đầy đủ danh mục nhà cung cấp cho filter
   useEffect(() => {
-    dispatch(fetchSuppliers());
+    dispatch(fetchSuppliers({ page: 1, size: 200 }));
   }, [dispatch]);
 
-  // Quick stats calculation cho đơn đang xử lý
   const orderStats = useMemo(() => {
+    if (summary) {
+      return {
+        total: summary.totalPending ?? totalElements ?? 0,
+        receiving: (summary.receivingCount ?? 0) + (summary.partiallyImportedCount ?? 0),
+        draft: summary.draftCount ?? 0,
+        overdue: summary.overdueCount ?? 0,
+      };
+    }
     if (!list || list.length === 0) {
       return { total: totalElements || 0, receiving: 0, draft: 0, overdue: 0 };
     }
@@ -101,9 +141,7 @@ export function ImportOrders() {
         (o.status || "").toUpperCase() === "RECEIVING" ||
         (o.status || "").toUpperCase() === "PARTIALLY_IMPORTED"
     ).length;
-    const draft = list.filter(
-      (o) => (o.status || "").toUpperCase() === "DRAFT"
-    ).length;
+    const draft = list.filter((o) => (o.status || "").toUpperCase() === "DRAFT").length;
     const overdue = list.filter(
       (o) =>
         o.overdue &&
@@ -116,20 +154,10 @@ export function ImportOrders() {
       draft,
       overdue,
     };
-  }, [list, totalElements]);
+  }, [summary, list, totalElements]);
 
   const handlePageChange = (newPage) => {
-    dispatch(
-      fetchImportOrders({
-        page: newPage,
-        size: pageSize,
-        scope: "PENDING",
-        fromDate: fromDate || undefined,
-        toDate: toDate || undefined,
-        supplierName: supplierName || undefined,
-        status: status || undefined,
-      })
-    );
+    refreshListAndSummary(newPage);
   };
 
   const handleResetFilters = () => {
@@ -137,131 +165,29 @@ export function ImportOrders() {
     setToDate("");
     setSupplierName("");
     setStatus("");
-    dispatch(fetchImportOrders({ page: 1, size: pageSize, scope: "PENDING" }));
+    dispatch(clearImportOrders());
+    dispatch(fetchImportOrderSummary());
   };
 
-  const handleConfirm = (order) => {
-    const isOverdue = order.overdue;
-    const totalReceived = order.totalReceivedQuantity || 0;
-
-    if (isOverdue && totalReceived === 0) {
-      setConfirmConfig({
-        open: true,
-        title: "Xác nhận chốt đơn quá hạn",
-        message: `Đơn hàng này đã quá 3 ngày từ ngày đặt (đã qua ${order.daysSinceOrder} ngày).\nNhà cung cấp không giao hàng (SL nhận = 0).\n\nTheo quy định, hệ thống sẽ xác nhận hoàn tất đơn với số lượng nhập kho = 0.\nBạn có chắc chắn muốn xác nhận chốt đơn không?`,
-        confirmColor: "blue",
-        confirmText: "Xác nhận chốt đơn",
-        onConfirm: async () => {
-          await dispatch(confirmImportOrder(order.id)).unwrap();
-          dispatch(
-            showAlert({
-              message: "Đã chốt đơn quá hạn! Đơn đã được chuyển sang mục 'Xác Nhận Đơn Hàng'.",
-              type: "green",
-            })
-          );
-          dispatch(
-            fetchImportOrders({
-              page: 1,
-              size: pageSize,
-              scope: "PENDING",
-              fromDate: fromDate || undefined,
-              toDate: toDate || undefined,
-              supplierName: supplierName || undefined,
-              status: status || undefined,
-            })
-          );
-        },
-      });
-      return;
-    }
-
-    if (isOverdue && totalReceived < order.totalQuantity) {
-      setConfirmConfig({
-        open: true,
-        title: "Xác nhận chốt đơn nhận một phần",
-        message: `Đơn hàng này đã quá 3 ngày (đã qua ${order.daysSinceOrder} ngày) và chỉ nhận được một phần (${totalReceived}/${order.totalQuantity}).\n\nTheo quy định, phần thiếu coi như NCC không giao. Hệ thống sẽ nhập ${totalReceived} sản phẩm vào kho và chốt hoàn thành đơn.\nBạn có chắc chắn muốn xác nhận?`,
-        confirmColor: "blue",
-        confirmText: "Xác nhận nhập kho",
-        onConfirm: async () => {
-          await dispatch(confirmImportOrder(order.id)).unwrap();
-          dispatch(
-            showAlert({
-              message: "Đã xác nhận nhập kho thành công! Đơn đã được chuyển sang mục 'Xác Nhận Đơn Hàng'.",
-              type: "green",
-            })
-          );
-          dispatch(
-            fetchImportOrders({
-              page: 1,
-              size: pageSize,
-              scope: "PENDING",
-              fromDate: fromDate || undefined,
-              toDate: toDate || undefined,
-              supplierName: supplierName || undefined,
-              status: status || undefined,
-            })
-          );
-        },
-      });
-      return;
-    }
-
-    setConfirmConfig({
-      open: true,
-      title: "Xác nhận nhập kho",
-      message: "Xác nhận nhập số lượng thực nhận vào kho và cập nhật tồn kho/giá vốn? Đơn sau khi nhập kho sẽ chuyển sang mục 'Xác Nhận Đơn Hàng'.",
-      confirmColor: "blue",
-      confirmText: "Xác nhận nhập kho",
-      onConfirm: async () => {
-        await dispatch(confirmImportOrder(order.id)).unwrap();
-        dispatch(
-          showAlert({
-            message: "Nhập kho thành công! Đơn hàng đã chuyển sang mục 'Xác Nhận Đơn Hàng'.",
-            type: "green",
-          })
-        );
-        dispatch(
-          fetchImportOrders({
-            page: 1,
-            size: pageSize,
-            scope: "PENDING",
-            fromDate: fromDate || undefined,
-            toDate: toDate || undefined,
-            supplierName: supplierName || undefined,
-            status: status || undefined,
-          })
-        );
-      },
-    });
+  const runConfirmAction = async (actionFn, successMsg, alertType = "green", targetPage = 1) => {
+    await actionFn();
+    dispatch(showAlert({ message: successMsg, type: alertType }));
+    refreshListAndSummary(targetPage);
   };
 
   const handleCancel = (id) => {
     setConfirmConfig({
       open: true,
       title: "Hủy phiếu nhập hàng",
-      message: "Bạn có chắc chắn muốn hủy phiếu nhập hàng này không?",
+      message: "Bạn có chắc chắn muốn hủy phiếu nhập hàng này không? Đơn đã hủy sẽ chuyển sang mục lịch sử trong Xác Nhận Nhập Hàng.",
       confirmColor: "amber",
       confirmText: "Hủy phiếu",
-      onConfirm: async () => {
-        await dispatch(cancelImportOrder(id)).unwrap();
-        dispatch(
-          showAlert({
-            message: "Đã hủy phiếu nhập hàng thành công!",
-            type: "amber",
-          })
-        );
-        dispatch(
-          fetchImportOrders({
-            page: 1,
-            size: pageSize,
-            scope: "PENDING",
-            fromDate: fromDate || undefined,
-            toDate: toDate || undefined,
-            supplierName: supplierName || undefined,
-            status: status || undefined,
-          })
-        );
-      },
+      onConfirm: () =>
+        runConfirmAction(
+          () => dispatch(cancelImportOrder(id)).unwrap(),
+          "Đã hủy phiếu nhập hàng thành công!",
+          "amber"
+        ),
     });
   };
 
@@ -272,26 +198,12 @@ export function ImportOrders() {
       message: "Bạn có chắc muốn xóa hẳn phiếu nháp này khỏi hệ thống?",
       confirmColor: "red",
       confirmText: "Xóa phiếu",
-      onConfirm: async () => {
-        await dispatch(deleteImportOrder(id)).unwrap();
-        dispatch(
-          showAlert({
-            message: "Đã xóa phiếu nháp thành công!",
-            type: "green",
-          })
-        );
-        dispatch(
-          fetchImportOrders({
-            page: 1,
-            size: pageSize,
-            scope: "PENDING",
-            fromDate: fromDate || undefined,
-            toDate: toDate || undefined,
-            supplierName: supplierName || undefined,
-            status: status || undefined,
-          })
-        );
-      },
+      onConfirm: () =>
+        runConfirmAction(
+          () => dispatch(deleteImportOrder(id)).unwrap(),
+          "Đã xóa phiếu nháp thành công!",
+          "green"
+        ),
     });
   };
 
@@ -305,25 +217,34 @@ export function ImportOrders() {
 
     if (!details[id] && !detailLoading[id]) {
       setDetailLoading((prev) => ({ ...prev, [id]: true }));
-      await dispatch(fetchImportOrderDetails({ orderId: id }));
-      setDetailLoading((prev) => ({ ...prev, [id]: false }));
+      try {
+        await dispatch(fetchImportOrderDetails({ orderId: id })).unwrap();
+      } catch (err) {
+        dispatch(
+          showAlert({
+            message: extractImportOrderError(err, "Không thể tải chi tiết đơn nhập hàng"),
+            type: "red",
+          })
+        );
+      } finally {
+        setDetailLoading((prev) => ({ ...prev, [id]: false }));
+      }
     }
   };
 
   const handleExportExcel = async () => {
     try {
       setExporting(true);
-      const res = await importOrderAPI.exportExcel();
+      const res = await importOrderAPI.exportExcel("PENDING");
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute(
-        "download",
-        `import-orders-${getLocalDateStr()}.xlsx`
-      );
+      link.setAttribute("download", `import-orders-pending-${getLocalDateStr()}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
+      window.URL.revokeObjectURL(url);
+      dispatch(showAlert({ message: "Xuất file Excel đơn nhập hàng thành công!", type: "green" }));
     } catch (e) {
       dispatch(
         showAlert({
@@ -338,24 +259,26 @@ export function ImportOrders() {
 
   return (
     <div className="mt-4 mb-8 flex flex-col gap-6 select-none">
-      {/* NAVIGATION TABS: TÁCH RIÊNG ĐƠN NHẬP VÀ ĐƠN XÁC NHẬN */}
-      <div className="flex items-center gap-2 border-b border-border pb-3">
+      {/* NAVIGATION TABS */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
         <button
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-500/10 text-brand-600 dark:text-accent-400 border border-brand-500/30 transition shadow-xs"
+          type="button"
+          className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-500/10 text-brand-600 dark:text-accent-400 border border-brand-500/30 transition shadow-xs"
         >
-          <TruckIcon className="w-4 h-4 text-brand-600 dark:text-accent-400" />
-          <span>Đơn Nhập Hàng (Chờ nhận & Kiểm đếm)</span>
+          <TruckIcon className="w-4 h-4 text-brand-600 dark:text-accent-400 shrink-0" />
+          <span>Đơn Nhập Hàng (Tạo đơn & Phiếu nháp)</span>
           <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-brand-600 text-white font-black">
             {orderStats.total}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => navigate("/dashboard/confirmed-import-orders")}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-content-secondary hover:text-content-primary hover:bg-canvas-subtle transition"
+          className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-content-secondary hover:text-content-primary hover:bg-canvas-subtle transition"
         >
-          <DocumentCheckIcon className="w-4 h-4 text-emerald-500" />
-          <span>Xác Nhận Đơn Hàng (Đã nhập kho)</span>
+          <DocumentCheckIcon className="w-4 h-4 text-emerald-500 shrink-0" />
+          <span>Xác Nhận Nhập Hàng (Kiểm nhận & Nhập kho)</span>
         </button>
       </div>
 
@@ -363,7 +286,7 @@ export function ImportOrders() {
       <PageHeader
         icon={TruckIcon}
         title="Quản Lý Đơn Nhập Hàng"
-        subtitle="Theo dõi quy trình nhập kho từ nhà cung cấp, kiểm đếm thực nhận và chốt nhập kho"
+        subtitle="Tạo đơn đặt nhập hàng mới từ nhà cung cấp, chỉnh sửa phiếu nháp và chuyển sang mục Xác Nhận Nhập Hàng khi kiểm nhận hàng vào kho"
         breadcrumbs={[
           { label: "Hàng Hóa & Kho", path: "/dashboard/products" },
           { label: "Đơn nhập hàng" },
@@ -387,7 +310,7 @@ export function ImportOrders() {
               onClick={() => navigate("/dashboard/import-orders/create")}
             >
               <PlusIcon className="w-4 h-4" />
-              <span>+ Tạo phiếu nhập</span>
+              <span>Tạo phiếu nhập</span>
             </Button>
           </div>
         }
@@ -439,95 +362,27 @@ export function ImportOrders() {
       {/* FILTER & DATA CARD */}
       <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
         {/* BỘ LỌC TÌM KIẾM */}
-        <div className="p-4 sm:p-5 border-b border-border bg-canvas-subtle/70 flex flex-wrap items-end gap-3">
-          <div className="flex flex-col min-w-[140px]">
-            <label className="text-xs font-bold text-content-secondary mb-1">
-              Từ ngày
-            </label>
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="h-10 px-3 rounded-xl border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
-            />
-          </div>
-
-          <div className="flex flex-col min-w-[140px]">
-            <label className="text-xs font-bold text-content-secondary mb-1">
-              Đến ngày
-            </label>
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="h-10 px-3 rounded-xl border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
-            />
-          </div>
-
-          <div className="flex flex-col min-w-[170px] flex-1">
-            <label className="text-xs font-bold text-content-secondary mb-1">
-              Nhà cung cấp
-            </label>
-            <select
-              value={supplierName}
-              onChange={(e) => setSupplierName(e.target.value)}
-              className="h-10 px-3 rounded-xl border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
-            >
-              <option value="">Tất cả nhà cung cấp</option>
-              {suppliers?.map((s) => (
-                <option key={s.id || s.name} value={s.name}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col min-w-[160px]">
-            <label className="text-xs font-bold text-content-secondary mb-1">
-              Trạng thái
-            </label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="h-10 px-3 rounded-xl border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
-            >
-              <option value="">Tất cả trạng thái đang chờ</option>
-              <option value="DRAFT">Bản nháp (Draft)</option>
-              <option value="RECEIVING">Đang nhận hàng</option>
-              <option value="PARTIALLY_IMPORTED">Nhập một phần</option>
-            </select>
-          </div>
-
-          <Button
-            size="sm"
-            className="h-10 px-4 flex items-center gap-1.5 font-bold text-xs bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm"
-            onClick={() =>
-              dispatch(
-                fetchImportOrders({
-                  page: 1,
-                  size: pageSize,
-                  scope: "PENDING",
-                  fromDate: fromDate || undefined,
-                  toDate: toDate || undefined,
-                  supplierName: supplierName || undefined,
-                  status: status || undefined,
-                })
-              )
-            }
-          >
-            <span>Áp dụng lọc</span>
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outlined"
-            className="h-10 px-3.5 flex items-center gap-1 text-xs font-semibold border-border rounded-xl text-content-secondary hover:text-content-primary"
-            onClick={handleResetFilters}
-          >
-            <ArrowPathIcon className="h-3.5 w-3.5" />
-            <span>Làm mới</span>
-          </Button>
-        </div>
+        <ImportOrderFilterBar
+          fromDate={fromDate}
+          toDate={toDate}
+          onFromDateChange={setFromDate}
+          onToDateChange={setToDate}
+          onSelectPreset={handleSelectDatePreset}
+          supplierName={supplierName}
+          onSupplierChange={setSupplierName}
+          suppliers={suppliers}
+          status={status}
+          onStatusChange={setStatus}
+          allStatusLabel="Tất cả trạng thái đang chờ"
+          statusOptions={[
+            { value: "DRAFT", label: "Bản nháp (Draft)" },
+            { value: "RECEIVING", label: "Đang nhận hàng" },
+            { value: "PARTIALLY_IMPORTED", label: "Nhập một phần" },
+          ]}
+          onApply={handleApplyFilters}
+          onReset={handleResetFilters}
+          applyColorClass="bg-brand-600 hover:bg-brand-700"
+        />
 
         {/* BẢNG DANH SÁCH */}
         <CardBody className="overflow-x-auto px-0 pt-0 pb-2">
@@ -554,7 +409,21 @@ export function ImportOrders() {
                 </tr>
               </thead>
 
-              {loading ? (
+              {!hasSelectedDate ? (
+                <tbody>
+                  <tr>
+                    <td colSpan={7} className="p-8">
+                      <EmptyState
+                        icon={CalendarDaysIcon}
+                        title="Vui lòng chọn ngày để hiển thị đơn nhập hàng"
+                        description="Chọn Từ ngày hoặc Đến ngày (hoặc bấm Hôm nay) ở bộ lọc phía trên để xem các đơn nhập hàng tương ứng."
+                        actionText="Xem đơn hôm nay"
+                        onAction={() => handleSelectDatePreset("today")}
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              ) : loading ? (
                 <TableSkeleton rows={pageSize} cols={7} />
               ) : !list || list.length === 0 ? (
                 <tbody>
@@ -676,33 +545,17 @@ export function ImportOrders() {
 
                           {/* Thao tác */}
                           <td className="py-3.5 px-5">
-                            <div className="flex items-center gap-1.5">
-                              {/* Nút Nhập kho */}
-                              {!isImported && !isCancelled && (
-                                <Button
-                                  size="sm"
-                                  color={
-                                    order.overdue && (!order.totalReceivedQuantity || order.totalReceivedQuantity === 0)
-                                      ? "amber"
-                                      : "emerald"
-                                  }
-                                  onClick={() => handleConfirm(order)}
-                                  className={`px-3 py-1.5 text-xs font-bold rounded-xl normal-case shadow-xs ${
-                                    order.overdue && (!order.totalReceivedQuantity || order.totalReceivedQuantity === 0)
-                                      ? "bg-amber-600 hover:bg-amber-700"
-                                      : "bg-emerald-600 hover:bg-emerald-700"
-                                  }`}
-                                  title={
-                                    order.overdue && (!order.totalReceivedQuantity || order.totalReceivedQuantity === 0)
-                                      ? "Đơn quá hạn 3 ngày - NCC không giao, chốt số lượng nhận = 0"
-                                      : "Xác nhận nhập kho thực tế"
-                                  }
-                                >
-                                  {order.overdue && (!order.totalReceivedQuantity || order.totalReceivedQuantity === 0)
-                                    ? "Chốt quá hạn"
-                                    : "Nhập kho"}
-                                </Button>
-                              )}
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <Button
+                                size="sm"
+                                variant="outlined"
+                                onClick={() => handleExpand(order.id)}
+                                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-xl normal-case border-border text-content-primary hover:bg-canvas-subtle shadow-2xs"
+                                title="Xem chi tiết mặt hàng đặt nhập"
+                              >
+                                <EyeIcon className="w-3.5 h-3.5 text-brand-600 dark:text-accent-400" />
+                                <span>{isExpanded ? "Đóng" : "Chi tiết"}</span>
+                              </Button>
 
                               {/* Nút Hủy đơn */}
                               {!isImported && !isCancelled && rawStatus !== "PARTIALLY_IMPORTED" && (
@@ -712,6 +565,19 @@ export function ImportOrders() {
                                   className="px-2.5 py-1.5 text-xs font-semibold text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition border border-amber-200 dark:border-amber-900/40"
                                 >
                                   Hủy
+                                </button>
+                              )}
+
+                              {/* Nút Sửa phiếu nháp */}
+                              {rawStatus === "DRAFT" && (
+                                <button
+                                  type="button"
+                                  onClick={() => navigate(`/dashboard/import-orders/edit/${order.id}`)}
+                                  className="px-2.5 py-1.5 text-xs font-semibold text-brand-600 dark:text-accent-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded-xl transition border border-brand-200 dark:border-brand-900/40 inline-flex items-center gap-1"
+                                  title="Chỉnh sửa phiếu nháp"
+                                >
+                                  <PencilSquareIcon className="w-3.5 h-3.5" />
+                                  <span>Sửa</span>
                                 </button>
                               )}
 
@@ -730,7 +596,7 @@ export function ImportOrders() {
                           </td>
                         </tr>
 
-                        {/* DETAIL ACCORDION ROW */}
+                        {/* DETAIL ACCORDION ROW (XEM CHI TIẾT ĐẶT HÀNG) */}
                         {isExpanded && (
                           <tr>
                             <td
@@ -740,13 +606,14 @@ export function ImportOrders() {
                               {detailLoading[order.id] ? (
                                 <div className="flex items-center gap-2.5 py-4 px-2 text-xs font-bold text-brand-600 dark:text-accent-400">
                                   <div className="w-4 h-4 border-2 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
-                                  <span>Đang tải chi tiết danh sách sản phẩm kiểm đếm...</span>
+                                  <span>Đang tải chi tiết danh sách mặt hàng...</span>
                                 </div>
                               ) : !orderDetail ? null : (
-                                <DetailTable
+                                <ImportOrderDetailPanel
                                   orderId={order.id}
                                   detailPage={orderDetail}
                                   orderStatus={rawStatus}
+                                  editable={false}
                                 />
                               )}
                             </td>
@@ -783,204 +650,31 @@ export function ImportOrders() {
         message={confirmConfig.message}
         confirmText={confirmConfig.confirmText}
         confirmColor={confirmConfig.confirmColor}
-        onConfirm={() => {
-          confirmConfig.onConfirm?.();
-          setConfirmConfig((prev) => ({ ...prev, open: false }));
+        loading={confirmLoading}
+        onConfirm={async () => {
+          try {
+            setConfirmLoading(true);
+            await confirmConfig.onConfirm?.();
+            setConfirmConfig((prev) => ({ ...prev, open: false }));
+          } catch (err) {
+            dispatch(
+              showAlert({
+                message: extractImportOrderError(err, "Thao tác thất bại, vui lòng thử lại."),
+                type: "red",
+              })
+            );
+          } finally {
+            setConfirmLoading(false);
+          }
         }}
-        onClose={() => setConfirmConfig((prev) => ({ ...prev, open: false }))}
+        onClose={() => {
+          if (!confirmLoading) {
+            setConfirmConfig((prev) => ({ ...prev, open: false }));
+          }
+        }}
       />
     </div>
   );
 }
 
 export default ImportOrders;
-
-function DetailTable({ orderId, detailPage, orderStatus }) {
-  const dispatch = useDispatch();
-  const isFinalized = orderStatus === "IMPORTED" || orderStatus === "CANCELLED";
-
-  const [localReceived, setLocalReceived] = useState(() => {
-    const map = {};
-    detailPage.content.forEach((item) => {
-      map[item.id] = item.receivedQuantity ?? 0;
-    });
-    return map;
-  });
-
-  const [editValues, setEditValues] = useState({});
-  const [savingIds, setSavingIds] = useState(new Set());
-
-  useEffect(() => {
-    const map = {};
-    detailPage.content.forEach((item) => {
-      map[item.id] = item.receivedQuantity ?? 0;
-    });
-    setLocalReceived(map);
-    setEditValues({});
-  }, [orderId, detailPage.number]);
-
-  const handleChange = (detailId, value) => {
-    setEditValues((prev) => ({ ...prev, [detailId]: value }));
-  };
-
-  const handleSave = async (item) => {
-    const rawValue = editValues[item.id];
-    if (rawValue === undefined) return;
-
-    const newValue = Number(rawValue);
-    if (isNaN(newValue) || newValue < 0 || newValue > item.quantity) return;
-    if (newValue === localReceived[item.id]) return;
-
-    setLocalReceived((prev) => ({ ...prev, [item.id]: newValue }));
-    setSavingIds((prev) => new Set(prev).add(item.id));
-
-    try {
-      await dispatch(
-        updateReceivedQuantity({
-          orderId,
-          detailId: item.id,
-          receivedQuantity: newValue,
-        })
-      ).unwrap();
-
-      setEditValues((prev) => {
-        const copy = { ...prev };
-        delete copy[item.id];
-        return copy;
-      });
-    } catch (e) {
-      setLocalReceived((prev) => ({
-        ...prev,
-        [item.id]: item.receivedQuantity ?? 0,
-      }));
-    } finally {
-      setSavingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(item.id);
-        return next;
-      });
-    }
-  };
-
-  const handleDetailPageChange = (newPage) => {
-    dispatch(fetchImportOrderDetails({ orderId, page: newPage + 1 }));
-  };
-
-  return (
-    <div className="bg-surface rounded-2xl p-4 sm:p-5 shadow-sm border border-border">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <DocumentCheckIcon className="w-5 h-5 text-brand-600 dark:text-accent-400" />
-          <span className="font-bold text-sm text-content-primary">
-            Danh sách mặt hàng kiểm đếm thực nhận
-          </span>
-        </div>
-        {!isFinalized && (
-          <span className="text-xs text-brand-600 dark:text-accent-400 font-medium">
-            * Nhập số lượng thực nhận vào ô và click ra ngoài (hoặc Enter) để lưu
-          </span>
-        )}
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full table-auto border border-border rounded-xl overflow-hidden text-left">
-          <thead>
-            <tr className="bg-slate-50 dark:bg-slate-800/80 text-content-secondary border-b border-border">
-              <th className="p-3 text-xs font-bold uppercase">Sản phẩm</th>
-              <th className="p-3 text-xs font-bold uppercase text-right">Giá nhập</th>
-              <th className="p-3 text-xs font-bold uppercase text-center">SL Đặt</th>
-              <th className="p-3 text-xs font-bold uppercase text-center">Đã vào kho</th>
-              <th className="p-3 text-xs font-bold uppercase text-center">SL Thực nhận</th>
-              <th className="p-3 text-xs font-bold uppercase text-right">Thành tiền</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-border">
-            {detailPage.content.map((item) => {
-              const isSaving = savingIds.has(item.id);
-              const displayValue =
-                editValues[item.id] ?? localReceived[item.id] ?? 0;
-
-              return (
-                <tr
-                  key={item.id}
-                  className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
-                >
-                  <td className="p-3 text-xs font-bold text-content-primary">
-                    {item.productName}
-                  </td>
-
-                  <td className="p-3 text-xs text-right font-mono text-content-secondary">
-                    {item.importPrice?.toLocaleString()} đ
-                  </td>
-
-                  <td className="p-3 text-xs text-center font-bold text-content-primary">
-                    {item.quantity}
-                  </td>
-
-                  <td className="p-3 text-xs text-center font-bold text-emerald-600 dark:text-emerald-400">
-                    {item.confirmedQuantity || 0}
-                  </td>
-
-                  <td className="p-3 text-xs text-center">
-                    <div className="inline-flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        min="0"
-                        max={item.quantity}
-                        disabled={isFinalized || isSaving}
-                        value={displayValue}
-                        onChange={(e) => handleChange(item.id, e.target.value)}
-                        onBlur={() => handleSave(item)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") handleSave(item);
-                        }}
-                        className={`h-8 w-20 rounded-lg text-xs text-center font-mono font-black border transition ${
-                          isSaving
-                            ? "bg-amber-50 border-amber-300 dark:bg-amber-950/40 text-amber-700"
-                            : "border-border"
-                        } ${
-                          isFinalized
-                            ? "bg-canvas-subtle text-content-muted cursor-not-allowed"
-                            : "bg-surface text-brand-600 dark:text-accent-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                        }`}
-                      />
-                      {isSaving && (
-                        <div className="w-3.5 h-3.5 border-2 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
-                      )}
-                    </div>
-                  </td>
-
-                  <td className="p-3 text-xs text-right font-black text-emerald-600 dark:text-emerald-400">
-                    {(
-                      item.lineTotal || item.importPrice * item.quantity
-                    )?.toLocaleString()} đ
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      {detailPage.totalPages > 1 && (
-        <div className="flex gap-1.5 mt-3 justify-end">
-          {[...Array(detailPage.totalPages).keys()].map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => handleDetailPageChange(p)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-                p === detailPage.number
-                  ? "bg-brand-600 text-white shadow-xs"
-                  : "bg-surface border border-border text-content-secondary hover:text-content-primary"
-              }`}
-            >
-              {p + 1}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}

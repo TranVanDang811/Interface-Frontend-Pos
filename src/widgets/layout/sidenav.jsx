@@ -24,7 +24,7 @@ export function Sidenav({ brandImg, brandName, routes }) {
     Commodity: language === "en" ? "Inventory" : "Hàng Hóa & Kho",
     Products: language === "en" ? "Products" : "Sản Phẩm",
     "Import Orders": language === "en" ? "Import Orders" : "Đơn Nhập Hàng",
-    "Confirmed Orders": language === "en" ? "Confirmed Orders" : "Xác Nhận Đơn Hàng",
+    "Confirmed Orders": language === "en" ? "Confirm Stock Import" : "Xác Nhận Nhập Hàng",
     Users: language === "en" ? "Users & CRM" : "Nhân Sự & Khách Hàng",
     Staff: language === "en" ? "Staff List" : "Nhân Viên",
     "Customers History": language === "en" ? "Customers" : "Khách Hàng",
@@ -121,7 +121,7 @@ export function Sidenav({ brandImg, brandName, routes }) {
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 my-3 ml-3
-          h-[calc(100vh-24px)] w-72
+          h-[calc(100vh-24px)] h-[calc(100dvh-24px)] w-[min(18rem,calc(100vw-24px))]
           rounded-2xl border border-border
           bg-surface text-content-primary
           shadow-xl shadow-brand-900/5 dark:shadow-2xl dark:shadow-black/60

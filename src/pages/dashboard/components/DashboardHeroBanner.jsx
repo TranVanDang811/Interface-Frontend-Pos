@@ -12,6 +12,7 @@ import {
   SparklesIcon,
 } from "@heroicons/react/24/solid";
 import { formatMoney } from "@/utils/format";
+import { formatTerminalLabel, setPosTerminalId } from "@/utils/posTerminal";
 
 function getVietnameseGreeting(date) {
   const hour = date.getHours();
@@ -42,6 +43,7 @@ function formatTimestamp(isoOrNull) {
 export default function DashboardHeroBanner({
   user,
   currentShift,
+  terminalStatuses = [],
   lastUpdated,
   autoRefresh,
   onToggleAutoRefresh,
@@ -51,10 +53,13 @@ export default function DashboardHeroBanner({
   const navigate = useNavigate();
   const now = new Date();
   const displayName = user?.fullName || user?.username || "Quản trị viên";
-  const hasOpenShift = Boolean(currentShift && currentShift.shiftCode);
+  const openTerminalShifts = Array.isArray(terminalStatuses)
+    ? terminalStatuses.filter((t) => t?.hasOpenShift && t?.openShiftCode)
+    : [];
+  const hasOpenShift = openTerminalShifts.length > 0 || Boolean(currentShift && currentShift.shiftCode);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-brand-800/30 dark:border-border bg-gradient-to-br from-[#261B15] via-[#3A281E] to-[#563A2B] px-5 py-6 sm:px-7 sm:py-6 text-white shadow-pos-modal">
+    <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-brand-800/30 dark:border-border bg-gradient-to-br from-[#261B15] via-[#3A281E] to-[#563A2B] px-4 py-5 sm:px-7 sm:py-6 text-white shadow-pos-modal">
       {/* Decorative Subtle Artisan Radial Highlights */}
       <div
         className="pointer-events-none absolute -top-16 -right-12 w-72 h-72 rounded-full bg-accent-500/20 blur-3xl"
@@ -71,20 +76,44 @@ export default function DashboardHeroBanner({
           {/* Status Pills */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wide text-accent-200 backdrop-blur-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
               ĐẲNG CẤP COFFEE POS
             </span>
 
-            {hasOpenShift ? (
+            {openTerminalShifts.length > 0 ? (
+              openTerminalShifts.map((term) => (
+                <button
+                  key={term.terminalId}
+                  type="button"
+                  onClick={() => {
+                    setPosTerminalId(term.terminalId);
+                    navigate("/pos");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition-colors text-left max-w-full"
+                  title="Ca làm việc đang hoạt động — bấm để vào quầy POS"
+                >
+                  <CheckBadgeIcon className="w-3.5 h-3.5 text-emerald-300 flex-shrink-0" />
+                  <span className="break-words">
+                    {formatTerminalLabel(term.terminalId) || term.terminalId}: {term.openShiftCode}
+                    {term.occupiedByFullName || term.occupiedByUsername
+                      ? ` • Trực: ${term.occupiedByFullName || term.occupiedByUsername}`
+                      : term.shiftOpenedByFullName || term.shiftOpenedByUsername
+                        ? ` • Mở ca: ${term.shiftOpenedByFullName || term.shiftOpenedByUsername} (Chờ nhận quầy)`
+                        : ""}
+                  </span>
+                </button>
+              ))
+            ) : hasOpenShift ? (
               <button
                 type="button"
                 onClick={() => navigate("/pos")}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition-colors text-left max-w-full"
                 title="Ca làm việc đang hoạt động — bấm để vào quầy POS"
               >
-                <CheckBadgeIcon className="w-3.5 h-3.5 text-emerald-300" />
-                <span>
-                  Ca {currentShift.shiftCode}
+                <CheckBadgeIcon className="w-3.5 h-3.5 text-emerald-300 flex-shrink-0" />
+                <span className="break-words">
+                  {currentShift.terminalId ? `${formatTerminalLabel(currentShift.terminalId)}: ` : "Ca "}
+                  {currentShift.shiftCode}
                   {currentShift.openedByName
                     ? ` • ${currentShift.openedByName}`
                     : ""}
@@ -97,10 +126,10 @@ export default function DashboardHeroBanner({
               <button
                 type="button"
                 onClick={() => navigate("/pos")}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-[11px] font-semibold text-amber-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-[11px] font-semibold text-amber-200 transition-colors text-left max-w-full"
                 title="Chưa có ca mở — bấm để mở quầy POS"
               >
-                <ExclamationCircleIcon className="w-3.5 h-3.5 text-amber-300" />
+                <ExclamationCircleIcon className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
                 <span>Chưa mở ca bán hàng</span>
               </button>
             )}
@@ -221,6 +250,7 @@ export default function DashboardHeroBanner({
 DashboardHeroBanner.propTypes = {
   user: PropTypes.object,
   currentShift: PropTypes.object,
+  terminalStatuses: PropTypes.arrayOf(PropTypes.object),
   lastUpdated: PropTypes.string,
   autoRefresh: PropTypes.bool,
   onToggleAutoRefresh: PropTypes.func.isRequired,

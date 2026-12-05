@@ -652,7 +652,7 @@ export function Users() {
             </div>
 
             {/* Target user info card */}
-            <div className="mb-4 bg-canvas-subtle p-3.5 rounded-xl border border-border flex items-center justify-between">
+            <div className="mb-4 bg-canvas-subtle p-3.5 rounded-xl border border-border flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-bold text-content-primary">
                   {resetPasswordModal.user?.fullName || resetPasswordModal.user?.username}

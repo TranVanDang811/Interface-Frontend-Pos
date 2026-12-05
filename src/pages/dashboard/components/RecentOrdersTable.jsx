@@ -9,6 +9,7 @@ import {
   ShoppingBagIcon,
 } from "@heroicons/react/24/solid";
 import { StatusBadge } from "@/components/common";
+import PosTerminalBadge from "@/components/pos/PosTerminalBadge";
 import { formatMoney, formatDateTime } from "@/utils/format";
 
 function getRelativeTimeLabel(dateInput) {
@@ -59,7 +60,7 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
   };
 
   return (
-    <div className="bg-surface border border-border/90 rounded-2xl p-5 sm:p-6 shadow-pos-card flex flex-col justify-between h-full">
+    <div className="bg-surface border border-border/90 rounded-2xl p-4 sm:p-6 shadow-pos-card flex flex-col justify-between h-full min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-start gap-3">
@@ -160,10 +161,13 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                     className="pos-table-row cursor-pointer group hover:bg-canvas-subtle/80 transition-colors"
                   >
                     <td className="py-2.5 px-3">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-mono font-bold text-content-heading group-hover:text-brand-600 dark:group-hover:text-accent-400 transition-colors">
                           {order.orderCode}
                         </span>
+                        {order.terminalId && (
+                          <PosTerminalBadge terminalId={order.terminalId} showIcon={false} />
+                        )}
                         <button
                           type="button"
                           onClick={(e) => handleCopy(e, order.orderCode)}
@@ -211,10 +215,13 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                 className="p-3 rounded-xl bg-canvas-subtle border border-border-subtle flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-transform"
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs font-bold text-content-heading truncate">
                       {order.orderCode}
                     </span>
+                    {order.terminalId && (
+                      <PosTerminalBadge terminalId={order.terminalId} showIcon={false} />
+                    )}
                     <StatusBadge status={order.status} />
                   </div>
                   <div className="text-[11px] text-content-muted tabular-nums">

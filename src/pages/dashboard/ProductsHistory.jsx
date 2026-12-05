@@ -317,12 +317,12 @@ export function ProductsHistory() {
         <form onSubmit={handleSearch} className="flex flex-col gap-4">
           {/* Quick date presets & row counter */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
               <span className="text-xs font-semibold text-content-secondary">
                 Mốc thời gian:
               </span>
-              <div className="inline-flex rounded-xl border border-border p-0.5 bg-surface-elevated">
+              <div className="inline-flex flex-wrap rounded-xl border border-border p-0.5 bg-surface-elevated gap-0.5">
                 {[
                   { id: "all", label: "Toàn thời gian" },
                   { id: "today", label: "Hôm nay" },

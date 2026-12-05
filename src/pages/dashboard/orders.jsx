@@ -21,6 +21,7 @@ import {
   TableSkeleton,
   EmptyState,
 } from "@/components/common";
+import PosTerminalBadge from "@/components/pos/PosTerminalBadge";
 import {
   MagnifyingGlassIcon,
   XMarkIcon,
@@ -98,6 +99,7 @@ export function Orders() {
   // Filter States
   const [keyword, setKeyword] = useState("");
   const [status, setStatus] = useState("");
+  const [terminalId, setTerminalId] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [datePreset, setDatePreset] = useState("all");
@@ -110,13 +112,15 @@ export function Orders() {
   const [copiedCode, setCopiedCode] = useState(null);
 
   // Load data function
-  const loadData = (pageNum = 1) => {
+  const loadData = (pageNum = 1, overrideTerminal = undefined) => {
+    const effectiveTerminal = overrideTerminal !== undefined ? overrideTerminal : terminalId;
     const params = {
       page: pageNum,
       size: pageSize,
     };
     if (keyword.trim()) params.keyword = keyword.trim();
     if (status) params.status = status;
+    if (effectiveTerminal) params.terminalId = effectiveTerminal;
     if (fromDate) params.fromDate = fromDate;
     if (toDate) params.toDate = toDate;
 
@@ -125,6 +129,7 @@ export function Orders() {
     const summaryParams = {};
     if (keyword.trim()) summaryParams.keyword = keyword.trim();
     if (status) summaryParams.status = status;
+    if (effectiveTerminal) summaryParams.terminalId = effectiveTerminal;
     if (fromDate) summaryParams.fromDate = fromDate;
     if (toDate) summaryParams.toDate = toDate;
     dispatch(fetchOrderSummary(summaryParams));
@@ -174,6 +179,7 @@ export function Orders() {
     };
     if (keyword.trim()) params.keyword = keyword.trim();
     if (status) params.status = status;
+    if (terminalId) params.terminalId = terminalId;
     if (start) params.fromDate = start;
     if (end) params.toDate = end;
 
@@ -182,6 +188,7 @@ export function Orders() {
     const summaryParams = {};
     if (keyword.trim()) summaryParams.keyword = keyword.trim();
     if (status) summaryParams.status = status;
+    if (terminalId) summaryParams.terminalId = terminalId;
     if (start) summaryParams.fromDate = start;
     if (end) summaryParams.toDate = end;
     dispatch(fetchOrderSummary(summaryParams));
@@ -197,6 +204,7 @@ export function Orders() {
   const handleResetFilters = () => {
     setKeyword("");
     setStatus("");
+    setTerminalId("");
     setFromDate("");
     setToDate("");
     setDatePreset("all");
@@ -331,12 +339,12 @@ export function Orders() {
         <form onSubmit={handleSearchSubmit} className="flex flex-col gap-4">
           {/* Quick date presets & row counter */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
               <span className="text-xs font-semibold text-content-secondary">
                 Mốc thời gian:
               </span>
-              <div className="inline-flex rounded-xl border border-border p-0.5 bg-canvas-subtle">
+              <div className="inline-flex flex-wrap rounded-xl border border-border p-0.5 bg-canvas-subtle gap-0.5">
                 {[
                   { id: "all", label: "Tất cả" },
                   { id: "today", label: "Hôm nay" },
@@ -359,8 +367,33 @@ export function Orders() {
               </div>
             </div>
 
-            <div className="text-xs text-content-secondary">
-              Hiển thị <span className="font-semibold text-content-primary">{list?.length || 0}</span> đơn hàng trên trang này
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-xl border border-border p-0.5 bg-canvas-subtle gap-0.5">
+                {[
+                  { id: "", label: "Tất cả quầy" },
+                  { id: "POS_1", label: "POS 1" },
+                  { id: "POS_2", label: "POS 2" },
+                ].map((term) => (
+                  <button
+                    key={term.id || "ALL"}
+                    type="button"
+                    onClick={() => {
+                      setTerminalId(term.id);
+                      loadData(1, term.id);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                      terminalId === term.id
+                        ? "bg-surface text-brand-600 dark:text-accent-400 shadow-xs"
+                        : "text-content-secondary hover:text-content-primary"
+                    }`}
+                  >
+                    {term.label}
+                  </button>
+                ))}
+              </div>
+              <div className="text-xs text-content-secondary">
+                Hiển thị <span className="font-semibold text-content-primary">{list?.length || 0}</span> đơn hàng trên trang này
+              </div>
             </div>
           </div>
 
@@ -461,7 +494,7 @@ export function Orders() {
       <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
         <CardBody className="p-0">
           {loading ? (
-            <TableSkeleton rows={8} cols={8} />
+            <TableSkeleton rows={8} cols={9} />
           ) : !list || list.length === 0 ? (
             <div className="p-12">
               <EmptyState
@@ -488,6 +521,7 @@ export function Orders() {
                     <tr className="bg-canvas-subtle/80 border-b border-border">
                       {[
                         "Mã Đơn Hàng",
+                        "Quầy POS",
                         "Mã Hệ Thống",
                         "Tổng Tiền Hàng",
                         "Voucher / Giảm Giá",
@@ -548,6 +582,11 @@ export function Orders() {
                                   )}
                                 </button>
                               </div>
+                            </td>
+
+                            {/* Quầy POS */}
+                            <td className="py-3.5 px-5">
+                              <PosTerminalBadge terminalId={order.terminalId} />
                             </td>
 
                             {/* Mã ID */}
@@ -630,8 +669,8 @@ export function Orders() {
                           {isExpanded && (
                             <tr>
                               <td colSpan="8" className="bg-canvas-subtle/40 p-4 border-b border-border">
-                                <div className="bg-surface rounded-xl p-4 border border-border shadow-xs">
-                                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
+                                <div className="bg-surface rounded-xl p-3.5 sm:p-4 border border-border shadow-xs">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-border">
                                     <div className="flex items-center gap-2">
                                       <ShoppingBagIcon className="w-4 h-4 text-brand-600 dark:text-accent-400" />
                                       <span className="text-xs font-bold text-content-primary">

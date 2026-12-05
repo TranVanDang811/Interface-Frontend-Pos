@@ -62,7 +62,7 @@ export default function ConfirmDialog({
       open={open}
       handler={onClose}
       size="xs"
-      className="p-5 rounded-2xl shadow-pos-modal border border-border bg-surface text-content-primary max-w-[420px] mx-auto"
+      className="p-4 sm:p-5 rounded-2xl shadow-pos-modal border border-border bg-surface text-content-primary w-[calc(100vw-2rem)] sm:w-full max-w-[420px] mx-auto"
       dismiss={{ escapeKey: true }}
     >
       <div className="flex items-start gap-4">

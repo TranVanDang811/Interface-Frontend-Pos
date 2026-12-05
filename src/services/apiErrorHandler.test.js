@@ -56,6 +56,20 @@ describe("apiErrorHandler utility", () => {
     expect(getErrorMessage(error)).toBe(ERROR_MESSAGES.RATE_LIMITED);
   });
 
+  it("should translate raw 'Unauthenticated' message into clear Vietnamese", () => {
+    const error = {
+      response: {
+        status: 401,
+        data: {
+          code: 2001,
+          message: "Unauthenticated",
+        },
+      },
+    };
+    expect(getErrorMessage(error)).toBe(ERROR_MESSAGES.UNAUTHORIZED);
+    expect(getErrorMessage("Unauthenticated")).toBe(ERROR_MESSAGES.UNAUTHORIZED);
+  });
+
   it("should fallback to default error message if error is null/undefined", () => {
     expect(getErrorMessage(null)).toBe(ERROR_MESSAGES.DEFAULT);
   });

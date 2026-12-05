@@ -43,12 +43,50 @@ export const createImportOrder = createAsyncThunk(
   }
 );
 
+// UPDATE DRAFT
+export const updateImportOrder = createAsyncThunk(
+  "importOrder/update",
+  async ({ orderId, payload }, { rejectWithValue }) => {
+    try {
+      return await importOrderAPI.updateImportOrder(orderId, payload);
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);
+
+// RECEIVE ALL
+export const receiveAllImportOrder = createAsyncThunk(
+  "importOrder/receiveAll",
+  async (orderId, { rejectWithValue }) => {
+    try {
+      return await importOrderAPI.receiveAll(orderId);
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);
+
 // CONFIRM
 export const confirmImportOrder = createAsyncThunk(
   "importOrder/confirm",
-  async (orderId, { rejectWithValue }) => {
+  async (arg, { rejectWithValue }) => {
     try {
-      return await importOrderAPI.confirmImportOrder(orderId);
+      const orderId = typeof arg === "string" ? arg : arg?.orderId;
+      const receiveAll = typeof arg === "object" ? Boolean(arg?.receiveAll) : false;
+      return await importOrderAPI.confirmImportOrder(orderId, receiveAll);
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);
+
+// SUMMARY
+export const fetchImportOrderSummary = createAsyncThunk(
+  "importOrder/summary",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await importOrderAPI.getSummary();
     } catch (e) {
       return rejectWithValue(e.response?.data || e.message);
     }

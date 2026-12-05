@@ -181,7 +181,7 @@ export default function RevenueAnalyticsChart({
   );
 
   return (
-    <div className="bg-surface border border-border/90 rounded-2xl p-5 sm:p-6 shadow-pos-card flex flex-col justify-between h-full">
+    <div className="bg-surface border border-border/90 rounded-2xl p-4 sm:p-6 shadow-pos-card flex flex-col justify-between h-full min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-start gap-3">
@@ -256,7 +256,7 @@ export default function RevenueAnalyticsChart({
       </div>
 
       {/* ApexChart */}
-      <div className="min-h-[290px] w-full">
+      <div className="min-h-[260px] sm:min-h-[290px] w-full min-w-0 overflow-hidden">
         <Chart
           key={chartType}
           type={chartType}

@@ -231,13 +231,13 @@ export default function AuditLogs() {
   return (
     <div className="mt-4 mb-8 flex flex-col gap-6">
       {/* ===== TIÊU ĐỀ TRANG ===== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border p-5 sm:p-6 rounded-2xl shadow-pos-card">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0 border border-brand-500/20">
-            <ShieldCheckIcon className="w-7 h-7" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border p-4 sm:p-6 rounded-2xl shadow-pos-card">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0 border border-brand-500/20">
+            <ShieldCheckIcon className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-content-primary tracking-tight flex items-center gap-2">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-black text-content-primary tracking-tight flex flex-wrap items-center gap-2">
               Nhật Ký Hoạt Động Hệ Thống
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 border border-rose-500/20 uppercase tracking-widest">
                 Chỉ Admin
@@ -255,7 +255,7 @@ export default function AuditLogs() {
             loadStats();
           }}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-bold text-content-primary transition-all disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-bold text-content-primary transition-all disabled:opacity-50 self-start sm:self-auto shrink-0"
         >
           <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           Làm mới
@@ -344,7 +344,7 @@ export default function AuditLogs() {
           <div className="flex items-center gap-2 flex-wrap">
             <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
             <span className="text-xs font-bold text-content-secondary">Thời gian:</span>
-            <div className="inline-flex rounded-xl border border-border p-1 bg-surface-elevated gap-1">
+            <div className="inline-flex flex-wrap rounded-xl border border-border p-1 bg-surface-elevated gap-1">
               {[
                 { id: "all", label: "Toàn bộ" },
                 { id: "today", label: "Hôm nay" },
@@ -438,7 +438,7 @@ export default function AuditLogs() {
 
       {/* ===== BẢNG DANH SÁCH NHẬT KÝ ===== */}
       <div className="bg-surface border border-border rounded-2xl shadow-pos-card overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold text-content-primary">
               Danh Sách Nhật Ký Hoạt Động
@@ -553,7 +553,7 @@ export default function AuditLogs() {
 
         {/* Phân trang */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-border flex items-center justify-between gap-3">
+          <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
             <span className="text-xs text-content-muted">
               Hiển thị {logs.length} trên tổng số {totalElements} thao tác
             </span>
@@ -619,9 +619,9 @@ export default function AuditLogs() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 overflow-y-auto space-y-4">
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
               {/* Thông tin tóm tắt */}
-              <div className="grid grid-cols-2 gap-3 text-xs bg-surface-elevated/40 p-3.5 rounded-xl border border-border">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-surface-elevated/40 p-3.5 rounded-xl border border-border">
                 <div>
                   <span className="text-content-muted">Người thực hiện:</span>{" "}
                   <span className="font-bold text-content-primary">
@@ -642,15 +642,15 @@ export default function AuditLogs() {
                     {formatDateTime(detailModal.item.occurredAt)}
                   </span>
                 </div>
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <span className="text-content-muted">Hành động:</span>{" "}
-                  <span className="font-bold text-content-primary">
+                  <span className="font-bold text-content-primary break-words">
                     {detailModal.item.summary}
                   </span>
                 </div>
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <span className="text-content-muted">Mã đối tượng (Target ID):</span>{" "}
-                  <span className="font-mono text-xs text-brand-500">
+                  <span className="font-mono text-xs text-brand-500 break-all">
                     {detailModal.item.aggregateId}
                   </span>
                 </div>

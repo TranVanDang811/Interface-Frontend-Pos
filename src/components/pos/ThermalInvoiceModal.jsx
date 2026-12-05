@@ -10,6 +10,7 @@ import {
 } from "@material-tailwind/react";
 import { PrinterIcon, XMarkIcon, CheckCircleIcon } from "@heroicons/react/24/solid";
 import ThermalReceipt from "./ThermalReceipt";
+import PosTerminalBadge from "./PosTerminalBadge";
 import { printThermalInvoice } from "@/utils/printInvoice";
 
 export default function ThermalInvoiceModal({
@@ -17,6 +18,8 @@ export default function ThermalInvoiceModal({
   htmlContent = "",
   loading = false,
   paymentId = null,
+  terminalId = null,
+  shiftCode = null,
   onClose,
   title = "Hóa Đơn Bán Hàng",
 }) {
@@ -52,7 +55,7 @@ export default function ThermalInvoiceModal({
       open={open}
       handler={onClose}
       size="sm"
-      className="max-w-[440px] p-0 rounded-2xl bg-surface border border-border shadow-pos-modal overflow-hidden select-none"
+      className="w-[calc(100vw-1.5rem)] sm:w-full max-w-[440px] p-0 rounded-2xl bg-surface border border-border shadow-pos-modal overflow-hidden select-none mx-auto"
       dismiss={{ escapeKey: true }}
     >
       {/* Header */}
@@ -62,12 +65,17 @@ export default function ThermalInvoiceModal({
             <CheckCircleIcon className="w-5 h-5" />
           </div>
           <div>
-            <Typography variant="h6" className="text-sm font-bold text-content-primary">
-              {title}
-            </Typography>
-            {paymentId && (
+            <div className="flex items-center gap-2 flex-wrap">
+              <Typography variant="h6" className="text-sm font-bold text-content-primary">
+                {title}
+              </Typography>
+              {terminalId && <PosTerminalBadge terminalId={terminalId} />}
+            </div>
+            {(paymentId || shiftCode) && (
               <span className="text-[11px] font-mono text-content-muted">
-                Mã GD: {paymentId}
+                {paymentId ? `Mã GD: ${paymentId}` : ""}
+                {paymentId && shiftCode ? " • " : ""}
+                {shiftCode ? `Ca: ${shiftCode}` : ""}
               </span>
             )}
           </div>
@@ -101,23 +109,23 @@ export default function ThermalInvoiceModal({
           Nhấn <kbd className="px-1.5 py-0.5 bg-canvas-subtle border border-border rounded text-[10px] font-mono">Enter</kbd> để in, <kbd className="px-1.5 py-0.5 bg-canvas-subtle border border-border rounded text-[10px] font-mono">Esc</kbd> để đóng
         </span>
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center gap-2.5 ml-auto">
           <Button
-            variant="text"
-            size="sm"
+            variant="outlined"
+            size="md"
             onClick={onClose}
-            className="normal-case text-xs font-bold text-content-secondary hover:text-content-primary rounded-xl px-4 py-2"
+            className="normal-case text-sm font-bold text-content-primary border-border-strong hover:bg-canvas-subtle rounded-xl h-11 px-5"
           >
             Đóng
           </Button>
 
           <Button
-            size="sm"
+            size="md"
             onClick={handlePrint}
             disabled={loading || !htmlContent}
-            className="normal-case text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white rounded-xl px-4 py-2 flex items-center gap-2 shadow-xs transition"
+            className="normal-case text-sm font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl h-11 px-5 flex items-center gap-2 shadow-md transition"
           >
-            <PrinterIcon className="w-4 h-4" />
+            <PrinterIcon className="w-5 h-5" />
             <span>In hóa đơn</span>
           </Button>
         </div>
@@ -131,6 +139,8 @@ ThermalInvoiceModal.propTypes = {
   htmlContent: PropTypes.string,
   loading: PropTypes.bool,
   paymentId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  terminalId: PropTypes.string,
+  shiftCode: PropTypes.string,
   onClose: PropTypes.func.isRequired,
   title: PropTypes.string,
 };

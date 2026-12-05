@@ -28,7 +28,21 @@ export const login = createAsyncThunk(
       };
     } catch (e) {
       clearTokens();
-      return rejectWithValue(e.response?.data?.message || e.message || "Đăng nhập thất bại");
+      const errCode = e.response?.data?.code;
+      const rawMessage = e.response?.data?.message || e.message || "";
+      const trimmed = typeof rawMessage === "string" ? rawMessage.trim() : "";
+      const lower = trimmed.toLowerCase();
+      if (!trimmed || lower === "unauthenticated" || lower.includes("status code 401")) {
+        return rejectWithValue("Sai tên đăng nhập hoặc mật khẩu. Vui lòng kiểm tra lại!");
+      }
+      if (lower === "user not found") {
+        return rejectWithValue("Tài khoản không tồn tại hoặc chưa được đăng ký!");
+      }
+      if ((errCode === 2001 || errCode === 4001) && trimmed.includes(": ")) {
+        const detail = trimmed.split(": ").slice(1).join(": ").trim();
+        if (detail) return rejectWithValue(detail);
+      }
+      return rejectWithValue(trimmed);
     }
   }
 );

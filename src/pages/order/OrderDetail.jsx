@@ -44,15 +44,15 @@ export function OrderDetail() {
   };
 
   return (
-    <div className="mt-8 mb-8 flex flex-col gap-6">
-      <Card className="border border-border shadow-sm bg-surface">
-        <div className="mb-6 p-6 rounded-2xl bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-800 text-white flex items-center justify-between shadow-md">
-          <div>
-            <Typography variant="h6" color="white" className="font-bold flex items-center gap-2">
-              <ShoppingBagIcon className="w-5 h-5 text-accent-300" />
-              Chi Tiết Đơn Hàng: {orderDetail?.orderCode || id}
+    <div className="mt-4 sm:mt-8 mb-8 flex flex-col gap-6">
+      <Card className="border border-border shadow-sm bg-surface overflow-hidden">
+        <div className="mb-4 sm:mb-6 p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-800 text-white flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div className="min-w-0">
+            <Typography variant="h6" color="white" className="font-bold flex flex-wrap items-center gap-2 text-base sm:text-lg">
+              <ShoppingBagIcon className="w-5 h-5 text-accent-300 shrink-0" />
+              <span className="break-all">Chi Tiết Đơn Hàng: {orderDetail?.orderCode || id}</span>
             </Typography>
-            <Typography variant="small" className="text-brand-100 font-mono text-xs mt-0.5">
+            <Typography variant="small" className="text-brand-100 font-mono text-xs mt-0.5 break-all">
               ID Hệ thống: {id}
             </Typography>
           </div>
@@ -61,7 +61,7 @@ export function OrderDetail() {
             size="sm"
             color="white"
             variant="text"
-            className="flex items-center gap-2 normal-case font-semibold bg-white/10 hover:bg-white/20 text-white"
+            className="flex items-center gap-2 normal-case font-semibold bg-white/10 hover:bg-white/20 text-white shrink-0"
             onClick={() => navigate(-1)}
           >
             <ArrowLeftIcon className="h-4 w-4" />
@@ -71,8 +71,8 @@ export function OrderDetail() {
 
         <CardBody className="px-0 pt-0 pb-6">
           {/* Order Info Cards */}
-          <div className="p-6 border-b border-border bg-surface-elevated">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="p-4 sm:p-6 border-b border-border bg-surface-elevated">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               {/* Khách hàng */}
               <div>
                 <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
@@ -120,7 +120,7 @@ export function OrderDetail() {
             </div>
 
             {/* Chi tiết Voucher & Điểm & Thực trả */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-5 pt-4 border-t border-gray-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-5 pt-4 border-t border-border">
               {/* Voucher */}
               <div>
                 <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">

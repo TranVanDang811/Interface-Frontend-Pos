@@ -44,7 +44,7 @@ export default function InvoicePreviewModal({
               <span className="text-xs text-content-secondary font-medium">Đang tạo bản in hóa đơn...</span>
             </div>
           ) : modal.htmlContent ? (
-            <div className="bg-white p-5 shadow-sm rounded-lg border border-border w-[290px] text-[11px] font-mono leading-tight text-neutral-900">
+            <div className="bg-white p-4 sm:p-5 shadow-sm rounded-lg border border-border w-full max-w-[290px] overflow-x-auto text-[11px] font-mono leading-tight text-neutral-900">
               <div
                 dangerouslySetInnerHTML={{ __html: modal.htmlContent }}
               />

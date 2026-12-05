@@ -102,7 +102,7 @@ export default function AddProduct() {
     if (!/^\d{6}$/.test(trimmedCode)) {
       dispatch(
         showAlert({
-          message: "Mã sản phẩm phải gồm đúng 6 chữ số (VD: Nguyên liệu 990001, Danh mục 1 100001, Danh mục 2 110001)",
+          message: "Mã sản phẩm phải gồm đúng 6 chữ số (VD: Nguyên liệu 990001, Danh mục 1: 110001, Danh mục 2: 120001)",
           type: "red",
         })
       );
@@ -180,9 +180,9 @@ export default function AddProduct() {
   };
 
   return (
-    <div className="mt-8 flex justify-center pb-12">
+    <div className="mt-4 sm:mt-8 flex justify-center pb-12">
       <Card className="w-full max-w-2xl border border-border bg-surface text-content-primary rounded-2xl shadow-pos-card">
-        <CardBody className="flex flex-col gap-5 p-6">
+        <CardBody className="flex flex-col gap-5 p-4 sm:p-6">
           <div className="border-b pb-3">
             <Typography variant="h5" className="font-bold text-gray-900">
               Thêm Mới Sản Phẩm (Add Product)
@@ -231,13 +231,13 @@ export default function AddProduct() {
                 type="text"
                 name="productCode"
                 maxLength={6}
-                placeholder="VD: 100001, 110001, 990001"
+                placeholder="VD: 110001, 120001, 990001"
                 value={form.productCode}
                 onChange={handleChange}
                 className="w-full border border-border rounded-xl px-3.5 py-2 text-xs font-mono font-bold bg-surface text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
               <span className="text-[10px] text-content-secondary mt-1 block">
-                Quy chuẩn: 6 số (Nguyên liệu: 99xxxx, Danh mục 1: 10xxxx, Danh mục 2: 11xxxx...).
+                Quy chuẩn: 6 số (Nguyên liệu: 99xxxx, Danh mục 1: 11xxxx, Danh mục 2: 12xxxx...).
               </span>
             </div>
 
@@ -362,7 +362,7 @@ export default function AddProduct() {
             </select>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t">
+          <div className="flex flex-col-reverse sm:flex-row gap-2.5 sm:gap-3 pt-4 border-t border-border">
             <Button onClick={handleSubmit} color="green" disabled={loading} className="font-semibold">
               {loading ? "Đang lưu sản phẩm..." : "+ Tạo Sản Phẩm"}
             </Button>

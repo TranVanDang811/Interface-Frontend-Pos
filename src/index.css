@@ -423,6 +423,16 @@
   }
 }
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+img {
+  max-width: 100%;
+}
+
 body,
 aside,
 nav,

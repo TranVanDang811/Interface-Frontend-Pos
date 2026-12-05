@@ -21,7 +21,7 @@ export default function GlobalAlert() {
   if (!open) return null;
 
   return (
-    <div className="fixed top-5 right-5 z-[9999] w-96 shadow-lg">
+    <div className="fixed top-4 left-4 right-4 sm:left-auto sm:top-5 sm:right-5 z-[9999] sm:w-96 max-w-full shadow-lg">
       <Alert
         color={type}
         icon={<InformationCircleIcon className="h-6 w-6" />}

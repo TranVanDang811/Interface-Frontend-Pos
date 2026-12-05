@@ -288,10 +288,10 @@ export default function AddUser() {
   };
 
   return (
-    <div className="mt-6 mb-12 flex justify-center px-2 md:px-4">
+    <div className="mt-4 sm:mt-6 mb-12 flex justify-center sm:px-4">
       <Card className="w-full max-w-4xl shadow-xl rounded-2xl border border-slate-200/90 overflow-hidden">
         {/* Header Bar */}
-        <div className="bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-700 p-6 md:p-8 text-white relative">
+        <div className="bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-700 p-4 sm:p-6 md:p-8 text-white relative">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button

@@ -16,7 +16,14 @@ const initialState = {
 const shiftSlice = createSlice({
   name: "shift",
   initialState,
-  reducers: {},
+  reducers: {
+    clearShiftState: (s) => {
+      s.currentShift = null;
+      s.shiftReport = null;
+      s.error = null;
+      sessionStorage.removeItem("shiftCode");
+    },
+  },
   extraReducers: (builder) => {
     builder
 
@@ -26,26 +33,38 @@ const shiftSlice = createSlice({
       })
       .addCase(openShift.fulfilled, (s, a) => {
         s.loading = false;
+        s.error = null;
         s.currentShift = a.payload;
         if (a.payload?.shiftCode) {
           sessionStorage.setItem("shiftCode", a.payload.shiftCode);
         }
       })
+      .addCase(openShift.rejected, (s, a) => {
+        s.loading = false;
+        s.error = a.payload;
+      })
 
       // Close shift
       .addCase(closeShift.fulfilled, (s) => {
         s.currentShift = null;
+        s.error = null;
         sessionStorage.removeItem("shiftCode");
       })
 
       // Current shift
       .addCase(fetchCurrentShift.fulfilled, (state, action) => {
         state.currentShift = action.payload;
+        state.error = null;
         if (action.payload?.shiftCode) {
           sessionStorage.setItem("shiftCode", action.payload.shiftCode);
         } else {
           sessionStorage.removeItem("shiftCode");
         }
+      })
+      .addCase(fetchCurrentShift.rejected, (state, action) => {
+        state.currentShift = null;
+        state.error = action.payload;
+        sessionStorage.removeItem("shiftCode");
       })
 
       // Report
@@ -55,4 +74,5 @@ const shiftSlice = createSlice({
   },
 });
 
+export const { clearShiftState } = shiftSlice.actions;
 export default shiftSlice.reducer;

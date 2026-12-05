@@ -38,48 +38,77 @@ export const aiService = {
       const reader = response.body.getReader();
       const decoder = new TextDecoder("utf-8");
       let buffer = "";
+      let doneNotified = false;
+
+      const notifyDone = () => {
+        if (!doneNotified) {
+          doneNotified = true;
+          if (onDone) onDone();
+        }
+      };
+
+      const processBlock = (block) => {
+        if (!block || !block.trim()) return;
+
+        let eventName = "message";
+        const dataLines = [];
+
+        for (const rawLine of block.split("\n")) {
+          if (rawLine.startsWith("event:")) {
+            eventName = rawLine.slice(6).trim();
+          } else if (rawLine.startsWith("data:")) {
+            // SSE spec strips only a single optional leading space after "data:", never trailing spaces
+            const valuePart = rawLine.startsWith("data: ") ? rawLine.slice(6) : rawLine.slice(5);
+            dataLines.push(valuePart);
+          }
+        }
+
+        if (dataLines.length === 0) return;
+        const data = dataLines.join("\n");
+
+        if (eventName === "message") {
+          let chunkText = data;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed && typeof parsed.text === "string") {
+              chunkText = parsed.text;
+            }
+          } catch (_) {
+            // Backward compatibility with plain-text chunks
+          }
+          if (onChunk) onChunk(chunkText);
+        } else if (eventName === "meta") {
+          try {
+            const metaObj = JSON.parse(data);
+            if (onMeta) onMeta(metaObj);
+          } catch (e) {
+            console.warn("Failed to parse AI meta event", e);
+          }
+        } else if (eventName === "done") {
+          notifyDone();
+        } else if (eventName === "error") {
+          if (onError) onError(new Error(data));
+        }
+      };
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n\n");
-        buffer = lines.pop(); // keep last incomplete chunk
+        buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+        const blocks = buffer.split("\n\n");
+        buffer = blocks.pop() || ""; // keep last incomplete block
 
-        for (const block of lines) {
-          if (!block.trim()) continue;
-
-          let eventName = "message";
-          let data = "";
-
-          const blockLines = block.split("\n");
-          for (const line of blockLines) {
-            if (line.startsWith("event:")) {
-              eventName = line.replace("event:", "").trim();
-            } else if (line.startsWith("data:")) {
-              data = line.replace("data:", "").trim();
-            }
-          }
-
-          if (eventName === "message") {
-            if (onChunk) onChunk(data);
-          } else if (eventName === "meta") {
-            try {
-              const metaObj = JSON.parse(data);
-              if (onMeta) onMeta(metaObj);
-            } catch (e) {
-              console.warn("Failed to parse AI meta event", e);
-            }
-          } else if (eventName === "done") {
-            if (onDone) onDone();
-          } else if (eventName === "error") {
-            if (onError) onError(new Error(data));
-          }
+        for (const block of blocks) {
+          processBlock(block);
         }
       }
 
-      if (onDone) onDone();
+      if (buffer.trim()) {
+        processBlock(buffer);
+      }
+
+      notifyDone();
     } catch (err) {
       console.error("AI Streaming error:", err);
       if (onError) onError(err);

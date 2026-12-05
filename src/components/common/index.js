@@ -5,4 +5,3 @@ export { default as TableSkeleton } from "./TableSkeleton";
 export { default as StatusBadge } from "./StatusBadge";
 export { default as PageHeader } from "./PageHeader";
 export { default as StatCard } from "./StatCard";
-export { default as SearchFilterBar } from "./SearchFilterBar";

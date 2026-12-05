@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
-import { BanknotesIcon, CalculatorIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/24/solid";
 
 const QUICK_DENOMINATIONS = [
   { label: "+10k", value: 10000 },
@@ -24,11 +24,10 @@ export default function QuickCashCalculator({
   const isShort = safeCustomerMoney > 0 && safeCustomerMoney < totalAmount;
   const shortage = Math.max(0, totalAmount - safeCustomerMoney);
 
-  // Smart suggestions based on order total
+  // Smart suggestions strictly greater than order total (avoid duplicating "Đúng số tiền")
   const smartSuggestions = useMemo(() => {
     if (totalAmount <= 0) return [];
     const suggestions = new Set();
-    suggestions.add(totalAmount);
 
     const round50k = Math.ceil(totalAmount / 50000) * 50000;
     if (round50k > totalAmount) suggestions.add(round50k);
@@ -45,45 +44,37 @@ export default function QuickCashCalculator({
   }, [totalAmount]);
 
   return (
-    <div className="bg-canvas-subtle/80 rounded-2xl p-4 sm:p-5 border border-border mb-4 shadow-2xs">
-      <div className="flex items-center justify-between mb-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <CalculatorIcon className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-content-primary uppercase tracking-wide">
-              Tiền Khách Đưa & Tiền Thừa
-            </h2>
-            <p className="text-[11px] text-content-muted">Nhập số tiền hoặc bấm mệnh giá nhanh</p>
-          </div>
-        </div>
+    <div className="pt-5 border-t border-border space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-extrabold text-content-primary uppercase tracking-wide">
+          Tiền khách đưa
+        </h2>
 
         <button
           type="button"
           onClick={onSetExact}
-          className="px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-lg transition"
+          className="h-11 px-4 text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-xs transition active:scale-95 flex-shrink-0 cursor-pointer"
         >
-          Đúng số tiền
+          ✓ Đúng số tiền ({totalAmount.toLocaleString()} đ)
         </button>
       </div>
 
       {/* Input box */}
-      <div className="relative mb-3">
+      <div className="relative">
         <input
           type="number"
           min="0"
           value={customerMoney === 0 ? "" : customerMoney}
           onChange={(e) => onCustomerMoneyChange(Math.max(0, parseInt(e.target.value, 10) || 0))}
-          placeholder="Nhập số tiền khách đưa (VND)..."
-          className="w-full h-12 px-4 pr-12 border border-border rounded-xl text-lg font-mono font-extrabold focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface text-content-primary"
+          placeholder="Nhập số tiền khách đưa..."
+          className="w-full h-14 px-4 pr-14 border-2 border-border-strong rounded-xl text-2xl font-mono font-black focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-canvas-subtle/60 dark:bg-[#191411] text-content-primary placeholder:text-content-muted"
         />
         {customerMoney > 0 && (
           <button
             type="button"
             onClick={onClear}
-            className="absolute right-3 top-3 text-content-muted hover:text-content-primary p-1 rounded-md"
-            title="Xóa tiền"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-canvas-subtle dark:bg-[#2F2620] hover:bg-red-50 dark:hover:bg-red-950/40 text-content-secondary hover:text-red-500 rounded-xl border border-border-strong transition cursor-pointer"
+            title="Xóa số tiền về 0"
           >
             <XMarkIcon className="w-5 h-5" />
           </button>
@@ -92,17 +83,17 @@ export default function QuickCashCalculator({
 
       {/* Smart Round Suggestions */}
       {smartSuggestions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
-          <span className="text-[11px] text-content-muted font-medium mr-1">Gợi ý chẵn:</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-content-secondary font-semibold mr-1">Gợi ý chẵn:</span>
           {smartSuggestions.map((amt) => (
             <button
               key={amt}
               type="button"
               onClick={() => onCustomerMoneyChange(amt)}
-              className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg border transition ${
+              className={`h-11 px-4 text-sm font-mono font-extrabold rounded-xl border transition cursor-pointer active:scale-95 ${
                 safeCustomerMoney === amt
-                  ? "bg-brand-600 text-white border-brand-600 shadow-xs"
-                  : "bg-surface border-border text-content-secondary hover:border-brand-500/50 hover:bg-canvas"
+                  ? "bg-brand-600 text-white border-brand-500 shadow-xs"
+                  : "bg-canvas-subtle/80 dark:bg-[#2F2620] border-border-strong text-content-primary hover:border-brand-500"
               }`}
             >
               {amt.toLocaleString()} đ
@@ -112,13 +103,13 @@ export default function QuickCashCalculator({
       )}
 
       {/* Quick Denominations */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-3.5">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {QUICK_DENOMINATIONS.map((denom) => (
           <button
             key={denom.value}
             type="button"
             onClick={() => onQuickAdd(denom.value)}
-            className="py-1.5 px-2 bg-surface hover:bg-canvas border border-border hover:border-brand-500/40 rounded-lg text-xs font-mono font-bold text-content-primary transition shadow-2xs active:scale-95"
+            className="h-12 px-2 bg-canvas-subtle/80 dark:bg-[#2F2620] hover:bg-brand-50 dark:hover:bg-[#3A2F28] border border-border-strong hover:border-brand-500 rounded-xl text-sm sm:text-base font-mono font-extrabold text-content-primary transition active:scale-95 cursor-pointer"
           >
             {denom.label}
           </button>
@@ -127,20 +118,20 @@ export default function QuickCashCalculator({
 
       {/* Change / Shortage Banner */}
       <div
-        className={`rounded-xl p-3 border flex items-center justify-between ${
+        className={`rounded-xl px-4 py-3.5 border flex items-center justify-between gap-2 ${
           isShort
-            ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300"
+            ? "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-700 dark:text-red-300"
             : safeCustomerMoney >= totalAmount
-            ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200"
-            : "bg-surface border-border text-content-primary"
+            ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
+            : "bg-canvas-subtle/70 border-border text-content-primary"
         }`}
       >
-        <span className="text-xs font-bold uppercase tracking-wide">
+        <span className="text-xs sm:text-sm font-bold uppercase tracking-wide">
           {isShort ? "Khách còn thiếu" : "Tiền thối lại cho khách"}
         </span>
 
         <span
-          className={`text-lg font-mono font-black ${
+          className={`text-2xl font-mono font-black ${
             isShort
               ? "text-red-600 dark:text-red-400"
               : "text-emerald-600 dark:text-emerald-400"

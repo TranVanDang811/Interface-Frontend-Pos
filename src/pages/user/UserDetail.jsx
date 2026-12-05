@@ -196,24 +196,24 @@ export default function UserDetail() {
   };
 
   return (
-    <div className="mt-8 mb-8 flex justify-center px-4">
-      <Card className="w-full max-w-5xl shadow-lg rounded-2xl border border-gray-100">
-        <CardBody className="p-6 md:p-8">
+    <div className="mt-4 sm:mt-8 mb-8 flex justify-center sm:px-4">
+      <Card className="w-full max-w-5xl shadow-lg rounded-2xl border border-border bg-surface">
+        <CardBody className="p-4 sm:p-6 md:p-8">
           {/* Header */}
-          <div className="flex flex-wrap justify-between items-center pb-6 border-b border-gray-100 gap-4">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap justify-between items-center pb-5 sm:pb-6 border-b border-border gap-4">
+            <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
               <button
                 onClick={() => navigate(-1)}
-                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 transition"
+                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 transition shrink-0"
                 title="Quay lại"
               >
                 <ArrowLeftIcon className="h-5 w-5" />
               </button>
-              <div>
-                <Typography variant="h4" className="font-bold text-gray-900">
+              <div className="min-w-0">
+                <Typography variant="h4" className="font-bold text-gray-900 text-lg sm:text-2xl break-words">
                   {selectedUser.fullName || selectedUser.username}
                 </Typography>
-                <Typography variant="small" className="text-gray-500 text-xs mt-0.5">
+                <Typography variant="small" className="text-gray-500 text-xs mt-0.5 break-all">
                   ID: {selectedUser.id} • Ngày tạo: {new Date(selectedUser.createdAt).toLocaleDateString("vi-VN")}
                 </Typography>
               </div>
