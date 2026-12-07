@@ -316,17 +316,17 @@ export function ImportOrderCreate() {
 
   return (
     <div className="mt-4 mb-12">
-      <Card className="shadow-pos-card border border-border bg-surface rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         <CardHeader
           floated={false}
           shadow={false}
-          className="m-0 rounded-none bg-brand-600 p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3"
+          className="m-0 rounded-none bg-surface border-b border-border p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3"
         >
           <div>
-            <Typography variant="h5" color="white" className="font-bold">
+            <Typography variant="h5" className="font-bold text-content-heading text-lg sm:text-xl">
               {isEditMode ? "Chỉnh Sửa Phiếu Nhập Nháp" : "Tạo Phiếu Nhập Hàng Mới"}
             </Typography>
-            <Typography variant="small" color="white" className="opacity-85 text-xs sm:text-sm">
+            <Typography variant="small" className="text-content-muted text-xs sm:text-sm mt-0.5">
               {isEditMode
                 ? `Cập nhật mặt hàng, số lượng và giá nhập cho đơn #${editOrderId.substring(0, 8)}...`
                 : "Chọn nhà cung cấp, thêm mặt hàng và thiết lập số lượng / giá nhập"}
@@ -335,9 +335,8 @@ export function ImportOrderCreate() {
           <Button
             size="sm"
             variant="outlined"
-            color="white"
             onClick={() => navigate("/dashboard/import-orders")}
-            className="flex items-center gap-1.5 normal-case rounded-xl border-white/60 text-white hover:bg-white/10"
+            className="flex items-center gap-1.5 normal-case rounded-xl border-border text-content-primary hover:bg-canvas-subtle h-9 px-3.5 text-xs font-medium"
           >
             <ArrowLeftIcon className="w-3.5 h-3.5" />
             <span>Quay lại danh sách</span>
@@ -351,16 +350,16 @@ export function ImportOrderCreate() {
         ) : (
           <CardBody className="grid grid-cols-1 lg:grid-cols-[1fr_1.8fr] gap-4 sm:gap-6 p-4 sm:p-6">
             {/* CỘT TRÁI: DANH SÁCH SẢN PHẨM CỦA NCC */}
-            <div className="bg-canvas-subtle rounded-2xl p-4 sm:p-5 border border-border flex flex-col min-w-0">
+            <div className="bg-canvas-subtle rounded-xl p-4 sm:p-5 border border-border flex flex-col min-w-0">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <Typography variant="h6" className="text-content-primary text-sm font-bold">
+                <Typography variant="h6" className="text-content-primary text-sm font-semibold">
                   Sản phẩm của nhà cung cấp
                 </Typography>
                 {supplierId && filteredProducts.length > 0 && (
                   <button
                     type="button"
                     onClick={handleAddAllFiltered}
-                    className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-accent-400 border border-brand-200 dark:border-brand-800 hover:bg-brand-100 transition"
+                    className="text-xs font-medium px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-accent-400 border border-brand-200 dark:border-brand-800 hover:bg-brand-100 transition"
                   >
                     + Chọn tất cả ({filteredProducts.length})
                   </button>
@@ -414,15 +413,15 @@ export function ImportOrderCreate() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {p.productCode && (
-                                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-canvas-subtle text-content-secondary border border-border">
+                                <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-canvas-subtle text-content-secondary border border-border">
                                   {p.productCode}
                                 </span>
                               )}
-                              <Typography className="text-xs font-bold text-content-primary truncate">
+                              <Typography className="text-xs sm:text-sm font-semibold text-content-primary truncate">
                                 {p.name}
                               </Typography>
                             </div>
-                            <div className="text-[11px] text-content-secondary flex flex-wrap items-center gap-x-2 mt-0.5">
+                            <div className="text-xs text-content-secondary flex flex-wrap items-center gap-x-2 mt-0.5">
                               <span>
                                 Giá vốn: <strong>{Number(p.cost || 0).toLocaleString()} đ</strong>
                               </span>
@@ -459,7 +458,7 @@ export function ImportOrderCreate() {
             </div>
 
             {/* CỘT PHẢI: THÔNG TIN PHIẾU VÀ BẢNG SẢN PHẨM ĐƯỢC CHỌN */}
-            <div className="bg-surface rounded-2xl p-4 sm:p-6 border border-border shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="bg-surface rounded-xl p-4 sm:p-6 border border-border flex flex-col justify-between min-w-0">
               <div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                   <div>
@@ -512,7 +511,7 @@ export function ImportOrderCreate() {
                   <div className="max-h-[400px] overflow-auto border border-border rounded-xl">
                     <table className="w-full text-xs min-w-[520px]">
                       <thead>
-                        <tr className="bg-canvas-subtle/80 text-content-secondary border-b border-border text-[11px] font-bold uppercase">
+                        <tr className="bg-canvas-subtle/80 text-content-secondary border-b border-border text-xs font-semibold">
                           <th className="py-2.5 px-3 text-left">Sản phẩm</th>
                           <th className="py-2.5 px-3 text-center w-32">Giá nhập (đ)</th>
                           <th className="py-2.5 px-3 text-center w-24">Số lượng</th>
@@ -530,7 +529,7 @@ export function ImportOrderCreate() {
                               <td className="py-2.5 px-3 font-medium text-content-primary">
                                 <div className="font-bold">{i.name}</div>
                                 {i.productCode && (
-                                  <div className="text-[10px] font-mono text-content-muted">
+                                  <div className="text-xs font-mono text-content-muted">
                                     {i.productCode} {i.unit ? `• ${i.unit}` : ""}
                                   </div>
                                 )}

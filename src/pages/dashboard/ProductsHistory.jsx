@@ -296,7 +296,7 @@ export function ProductsHistory() {
           value={`${totalProducts} mặt hàng`}
           subtitle="Phát sinh doanh số trong kỳ"
           icon={TagIcon}
-          iconColor="purple"
+          iconColor="neutral"
         />
 
         <StatCard
@@ -313,10 +313,10 @@ export function ProductsHistory() {
       </div>
 
       {/* ===== BỘ LỌC & TÌM KIẾM NÂNG CAO ===== */}
-      <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-4 sm:p-5 rounded-2xl">
+      <Card className="border border-border bg-surface p-4 sm:p-5 rounded-xl shadow-none">
         <form onSubmit={handleSearch} className="flex flex-col gap-4">
           {/* Quick date presets & row counter */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <CalendarDaysIcon className="w-4 h-4 text-content-muted" />
               <span className="text-xs font-semibold text-content-secondary">
@@ -461,7 +461,7 @@ export function ProductsHistory() {
       </Card>
 
       {/* ===== BẢNG BÁO CÁO DOANH SỐ SẢN PHẨM ===== */}
-      <Card className="border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         <CardBody className="p-0">
           {loading ? (
             <TableSkeleton rows={8} cols={8} />
@@ -487,7 +487,7 @@ export function ProductsHistory() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[950px] table-auto text-left">
                 <thead>
-                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
+                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-xs font-semibold">
                     {[
                       "Xếp Hạng",
                       "Mã Sản Phẩm",
@@ -564,14 +564,14 @@ export function ProductsHistory() {
 
                         {/* Tên SP */}
                         <td className="py-3.5 px-5">
-                          <Typography className="text-xs font-bold text-slate-900 dark:text-white">
+                          <Typography className="text-xs sm:text-sm font-semibold text-content-primary">
                             {p.productName}
                           </Typography>
                         </td>
 
                         {/* Danh Mục */}
                         <td className="py-3.5 px-5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-subtle text-content-secondary border border-border">
                             {p.categoryName || "Khác"}
                           </span>
                         </td>
@@ -598,12 +598,12 @@ export function ProductsHistory() {
                         {/* Tỷ Trọng Doanh Thu */}
                         <td className="py-3.5 px-5">
                           <div className="w-36">
-                            <div className="flex items-center justify-between text-[11px] mb-1">
-                              <span className="font-bold text-slate-700 dark:text-slate-300">
+                            <div className="flex items-center justify-between text-xs mb-1">
+                              <span className="font-semibold text-content-primary">
                                 {sharePercent}%
                               </span>
                             </div>
-                            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+                            <div className="w-full bg-surface-elevated rounded-full h-1.5 overflow-hidden">
                               <div
                                 className="bg-emerald-500 h-1.5 rounded-full"
                                 style={{ width: `${Math.min(sharePercent, 100)}%` }}
@@ -618,8 +618,8 @@ export function ProductsHistory() {
 
                 {/* Footer Tổng kết */}
                 <tfoot>
-                  <tr className="bg-slate-100/80 dark:bg-slate-800/80 font-bold text-xs text-slate-800 dark:text-slate-200 border-t border-slate-200 dark:border-slate-700">
-                    <td colSpan="5" className="py-3.5 px-5 text-right uppercase tracking-wider">
+                  <tr className="bg-canvas-subtle font-semibold text-xs text-content-primary border-t border-border">
+                    <td colSpan="5" className="py-3.5 px-5 text-right">
                       Tổng Cộng Toàn Bộ:
                     </td>
                     <td className="py-3.5 px-5 text-brand-600 dark:text-brand-400 font-extrabold font-mono">

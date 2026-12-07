@@ -6,6 +6,7 @@ const initialState = {
   token: null,
   refreshToken: null,
   loading: false,
+  restoringSession: false,
   error: null,
   isAuthenticated: false,
   sessionRestored: false, // để biết đã check session chưa
@@ -71,10 +72,10 @@ const authSlice = createSlice({
 
       // Restore Session
       .addCase(restoreSession.pending, (state) => {
-        state.loading = true;
+        state.restoringSession = true;
       })
       .addCase(restoreSession.fulfilled, (state, action) => {
-        state.loading = false;
+        state.restoringSession = false;
         state.user = action.payload.user;
         state.token = action.payload.token;
         state.refreshToken = action.payload.refreshToken;
@@ -82,7 +83,7 @@ const authSlice = createSlice({
         state.sessionRestored = true;
       })
       .addCase(restoreSession.rejected, (state) => {
-        state.loading = false;
+        state.restoringSession = false;
         state.sessionRestored = true; // đánh dấu đã check xong
         state.isAuthenticated = false;
       });

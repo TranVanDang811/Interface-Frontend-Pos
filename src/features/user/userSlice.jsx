@@ -28,7 +28,11 @@ const initialState = {
 const userSlice = createSlice({
   name: "user",
   initialState,
-  reducers: {},
+  reducers: {
+    clearCustomer: (state) => {
+      state.customer = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
 
@@ -169,4 +173,5 @@ const userSlice = createSlice({
   },
 });
 
+export const { clearCustomer } = userSlice.actions;
 export default userSlice.reducer;

@@ -181,15 +181,15 @@ export default function RevenueAnalyticsChart({
   );
 
   return (
-    <div className="bg-surface border border-border/90 rounded-2xl p-4 sm:p-6 shadow-pos-card flex flex-col justify-between h-full min-w-0">
+    <div className="bg-surface border border-border rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 dark:bg-accent-500/15 dark:text-accent-300 border border-brand-200/80 dark:border-accent-500/30 flex items-center justify-center flex-shrink-0">
-            <ArrowTrendingUpIcon className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-lg bg-canvas-subtle text-brand-700 dark:text-accent-300 border border-border flex items-center justify-center flex-shrink-0">
+            <ArrowTrendingUpIcon className="w-4.5 h-4.5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-content-heading tracking-tight">
+            <h2 className="text-base font-semibold text-content-heading tracking-tight">
               Xu Hướng Doanh Thu 7 Ngày
             </h2>
             <p className="text-xs text-content-muted mt-0.5">
@@ -199,13 +199,13 @@ export default function RevenueAnalyticsChart({
         </div>
 
         {/* Chart Mode Toggle */}
-        <div className="inline-flex items-center p-1 rounded-xl bg-surface-elevated border border-border self-start sm:self-auto">
+        <div className="inline-flex items-center p-0.5 rounded-lg bg-canvas-subtle border border-border self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setChartType("area")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
               chartType === "area"
-                ? "bg-surface text-content-heading shadow-2xs border border-border/80"
+                ? "bg-surface text-content-heading border border-border"
                 : "text-content-muted hover:text-content-primary"
             }`}
           >
@@ -214,9 +214,9 @@ export default function RevenueAnalyticsChart({
           <button
             type="button"
             onClick={() => setChartType("bar")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
               chartType === "bar"
-                ? "bg-surface text-content-heading shadow-2xs border border-border/80"
+                ? "bg-surface text-content-heading border border-border"
                 : "text-content-muted hover:text-content-primary"
             }`}
           >
@@ -226,30 +226,30 @@ export default function RevenueAnalyticsChart({
       </div>
 
       {/* Period Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
-        <div className="rounded-xl bg-canvas-subtle border border-border-subtle px-3.5 py-2.5">
-          <div className="text-[11px] font-semibold text-content-muted uppercase tracking-wider">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div className="rounded-lg bg-canvas-subtle border border-border-subtle px-3.5 py-2.5">
+          <div className="text-xs font-medium text-content-muted">
             Tổng 7 ngày
           </div>
-          <div className="text-sm sm:text-base font-extrabold text-content-heading tabular-nums mt-0.5">
+          <div className="text-sm sm:text-base font-bold text-content-heading tabular-nums mt-0.5">
             {formatMoney(seriesMeta.totalSum)}
           </div>
         </div>
 
-        <div className="rounded-xl bg-canvas-subtle border border-border-subtle px-3.5 py-2.5">
-          <div className="text-[11px] font-semibold text-content-muted uppercase tracking-wider">
+        <div className="rounded-lg bg-canvas-subtle border border-border-subtle px-3.5 py-2.5">
+          <div className="text-xs font-medium text-content-muted">
             Trung bình / ngày
           </div>
-          <div className="text-sm sm:text-base font-extrabold text-content-heading tabular-nums mt-0.5">
+          <div className="text-sm sm:text-base font-bold text-content-heading tabular-nums mt-0.5">
             {formatMoney(seriesMeta.avgPerDay)}
           </div>
         </div>
 
-        <div className="rounded-xl bg-canvas-subtle border border-border-subtle px-3.5 py-2.5">
-          <div className="text-[11px] font-semibold text-content-muted uppercase tracking-wider">
+        <div className="rounded-lg bg-canvas-subtle border border-border-subtle px-3.5 py-2.5">
+          <div className="text-xs font-medium text-content-muted">
             Đỉnh điểm ({seriesMeta.peakLabel})
           </div>
-          <div className="text-sm sm:text-base font-extrabold text-brand-600 dark:text-accent-400 tabular-nums mt-0.5">
+          <div className="text-sm sm:text-base font-bold text-brand-600 dark:text-accent-400 tabular-nums mt-0.5">
             {formatMoney(seriesMeta.peakValue)}
           </div>
         </div>

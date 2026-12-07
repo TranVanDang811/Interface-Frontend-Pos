@@ -53,7 +53,11 @@ const posCartSlice = createSlice({
   reducers: {
     addItem: (state, action) => {
       const product = action.payload;
-      if (!product || (product.stock != null && product.stock <= 0)) {
+      const effectiveStock =
+        product?.productType === "PREPARED" && product?.availableServings != null
+          ? product.availableServings
+          : product?.stock;
+      if (!product || (effectiveStock != null && effectiveStock <= 0)) {
         return;
       }
 
@@ -71,7 +75,7 @@ const posCartSlice = createSlice({
           name: product.name,
           price: Number(product.price) || 0,
           image: product.imageUrl || product.image || "",
-          stock: product.stock != null ? product.stock : null,
+          stock: effectiveStock != null ? effectiveStock : null,
           quantity: 1,
           unit: product.unit || "món",
           note: product.note || "",
@@ -130,6 +134,7 @@ const posCartSlice = createSlice({
 
     clearCart: (state) => {
       state.items = [];
+      state.customer = null;
       state.discount = null;
       state.usedPoints = 0;
       persistCart(state);

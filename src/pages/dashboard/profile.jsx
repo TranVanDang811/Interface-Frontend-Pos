@@ -49,37 +49,34 @@ export function Profile() {
         ]}
       />
 
-      {/* EXECUTIVE HERO BANNER */}
-      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-800 p-5 sm:p-8 text-white shadow-lg border border-brand-900/60">
-        <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 rounded-full bg-brand-500/20 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-10 w-48 h-48 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
+      {/* PROFILE HEADER */}
+      <div className="rounded-xl bg-surface border border-border p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
           {/* Avatar Initials Bubble */}
-          <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-3xl bg-white/10 backdrop-blur-md border-2 border-white/30 flex items-center justify-center text-2xl sm:text-4xl font-extrabold text-white shadow-xl shrink-0">
+          <div className="w-20 h-20 rounded-2xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-700/50 flex items-center justify-center text-2xl sm:text-3xl font-bold text-brand-700 dark:text-accent-300 shrink-0">
             {initials}
           </div>
 
           <div className="flex-1 min-w-0 text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-1.5">
-              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-1">
+              <h2 className="text-xl sm:text-2xl font-bold text-content-heading tracking-tight break-words">
                 {fullName}
               </h2>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-md text-white border border-white/20">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/40">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 Đang trực tuyến
               </span>
             </div>
 
-            <p className="text-sm text-brand-100 font-medium">
+            <p className="text-sm text-content-muted">
               @{username} • {profile.position || "Nhân viên vận hành"}
             </p>
 
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-4">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
               {roles.map((r) => (
                 <span
                   key={r.name}
-                  className="px-3 py-1 rounded-xl text-xs font-bold bg-brand-500/30 border border-brand-400/40 text-brand-100 backdrop-blur-xs"
+                  className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-subtle border border-border text-content-primary"
                 >
                   {r.name}
                 </span>
@@ -91,7 +88,7 @@ export function Profile() {
             <Link to="/dashboard/pos">
               <Button
                 size="sm"
-                className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md normal-case px-5 py-2.5"
+                className="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs rounded-xl normal-case h-10 px-4 transition-colors"
               >
                 Mở Màn Hình POS
               </Button>
@@ -105,7 +102,7 @@ export function Profile() {
         {/* Left Column (2 cols): Details & Permissions */}
         <div className="lg:col-span-2 flex flex-col gap-6">
           {/* Account Details Card */}
-          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
+          <Card className="border border-border bg-surface rounded-xl p-6 shadow-none">
             <h3 className="text-base font-bold text-content-primary mb-4 pb-2 border-b border-border flex items-center gap-2">
               <UserCircleIcon className="w-5 h-5 text-brand-600 dark:text-brand-400" />
               Thông Tin Tài Khoản
@@ -153,9 +150,9 @@ export function Profile() {
           </Card>
 
           {/* Work & Shift Card */}
-          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
-            <h3 className="text-base font-bold text-content-primary mb-4 pb-2 border-b border-border flex items-center gap-2">
-              <BriefcaseIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+          <Card className="border border-border bg-surface rounded-xl p-6 shadow-none">
+            <h3 className="text-base font-semibold text-content-heading mb-4 pb-2 border-b border-border flex items-center gap-2">
+              <BriefcaseIcon className="w-5 h-5 text-brand-600 dark:text-accent-400" />
               Công Việc & Ca Làm
             </h3>
 
@@ -189,7 +186,7 @@ export function Profile() {
         {/* Right Column (1 col): System Security & Quick Links */}
         <div className="flex flex-col gap-6">
           {/* Security & Access Level */}
-          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
+          <Card className="border border-border bg-surface rounded-xl p-6 shadow-none">
             <h3 className="text-base font-bold text-content-primary mb-4 pb-2 border-b border-border flex items-center gap-2">
               <ShieldCheckIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               Bảo Mật & Phân Quyền
@@ -216,7 +213,7 @@ export function Profile() {
           </Card>
 
           {/* Quick Shortcuts */}
-          <Card className="border border-border bg-surface shadow-sm rounded-2xl p-6">
+          <Card className="border border-border bg-surface rounded-xl p-6 shadow-none">
             <h3 className="text-base font-bold text-content-primary mb-3">
               Truy Cập Nhanh
             </h3>

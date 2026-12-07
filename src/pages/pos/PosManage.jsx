@@ -48,8 +48,12 @@ export default function PosManage() {
     {
       title: "Lịch sử kết toán ca",
       desc: "Xem lại các phiên kết toán tiền mặt của POS 1, POS 2",
-      color: "bg-surface text-content-primary border border-border",
-      action: () => navigate("/pos/shift-history"),
+      color: isAdmin
+        ? "bg-surface text-content-primary border border-border"
+        : "bg-surface/60 text-content-muted border border-border/60",
+      disabled: !isAdmin,
+      badge: !isAdmin ? "Chỉ dành cho Quản lý" : null,
+      action: isAdmin ? () => navigate("/pos/shift-history") : undefined,
     },
     {
       title: "Đổi mật khẩu",
@@ -112,13 +116,26 @@ export default function PosManage() {
           {menus.map((item, index) => (
             <Card
               key={index}
-              onClick={item.action}
-              className={`min-h-[108px] cursor-pointer hover:shadow-xl sm:hover:scale-[1.02] active:scale-[0.99] transition duration-200 rounded-2xl border-2 ${item.color}`}
+              onClick={!item.disabled ? item.action : undefined}
+              aria-disabled={item.disabled ? "true" : undefined}
+              title={item.disabled ? "Chỉ tài khoản Quản lý / Admin mới có quyền truy cập" : undefined}
+              className={`min-h-[108px] transition duration-200 rounded-2xl border-2 ${item.color} ${
+                item.disabled
+                  ? "opacity-45 blur-[0.4px] grayscale-[40%] cursor-not-allowed select-none"
+                  : "cursor-pointer hover:shadow-xl sm:hover:scale-[1.02] active:scale-[0.99]"
+              }`}
             >
               <CardBody className="p-6 flex flex-col justify-center">
-                <Typography variant="h5" className="font-extrabold mb-1.5 text-lg sm:text-xl">
-                  {item.title}
-                </Typography>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <Typography variant="h5" className="font-extrabold text-lg sm:text-xl">
+                    {item.title}
+                  </Typography>
+                  {item.badge && (
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-content-secondary border border-border flex-shrink-0">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
                 <Typography variant="small" className="opacity-90 text-sm">
                   {item.desc}
                 </Typography>

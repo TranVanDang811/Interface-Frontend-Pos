@@ -84,12 +84,12 @@ export function Home() {
 
   if (error && !dashboard) {
     return (
-      <div className="bg-surface border border-border rounded-2xl p-8 text-center space-y-4 max-w-lg mx-auto mt-10 shadow-pos-card">
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+      <div className="bg-surface border border-border rounded-xl p-8 text-center space-y-4 max-w-lg mx-auto mt-10">
+        <div className="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
           <ExclamationTriangleIcon className="w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-base font-bold text-content-heading">
+          <h2 className="text-base font-semibold text-content-heading">
             Không thể tải dữ liệu Dashboard
           </h2>
           <p className="text-xs text-content-muted mt-1">
@@ -115,7 +115,7 @@ export function Home() {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-6 pb-8">
+    <div className="space-y-6 pb-8">
       {/* 1. Executive Welcome & Quick Actions Banner */}
       <DashboardHeroBanner
         user={currentUser || authUser}

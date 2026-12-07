@@ -47,9 +47,9 @@ export default function PaymentSummaryCards({ displaySummary, formatMoney }) {
         value={formatMoney(displaySummary?.totalDigital)}
         subtitle={`Chiếm ${digitalPercent}% qua TK / MoMo / QR`}
         icon={CreditCardIcon}
-        iconColor="purple"
+        iconColor="neutral"
         badge={`${digitalPercent}% Digital`}
-        badgeColor="purple"
+        badgeColor="neutral"
       />
 
       {/* Card 4: Tiền hoàn & Tổng đơn */}

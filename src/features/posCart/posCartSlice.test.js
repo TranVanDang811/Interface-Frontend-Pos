@@ -128,6 +128,7 @@ describe("posCartSlice Reducer & Actions", () => {
     const cleared = posCartReducer(populatedState, clearCart());
 
     expect(cleared.items).toHaveLength(0);
+    expect(cleared.customer).toBeNull();
     expect(cleared.discount).toBeNull();
     expect(cleared.usedPoints).toBe(0);
   });

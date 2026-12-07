@@ -11,6 +11,7 @@ import {
 const initialState = {
   list: [],
   activeDiscounts: [],
+  activeLoading: false,
   discountDetail: null,
   loading: false,
   error: null,
@@ -37,8 +38,15 @@ const discountSlice = createSlice({
       })
 
       // Active discounts
+      .addCase(fetchActiveDiscounts.pending, (s) => {
+        s.activeLoading = true;
+      })
       .addCase(fetchActiveDiscounts.fulfilled, (s, a) => {
-        s.activeDiscounts = a.payload;
+        s.activeLoading = false;
+        s.activeDiscounts = Array.isArray(a.payload) ? a.payload : [];
+      })
+      .addCase(fetchActiveDiscounts.rejected, (s) => {
+        s.activeLoading = false;
       })
 
       // Create

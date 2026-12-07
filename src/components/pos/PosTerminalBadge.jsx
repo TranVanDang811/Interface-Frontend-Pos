@@ -16,19 +16,19 @@ export default function PosTerminalBadge({
 
   const isPos2 = label === "POS 2";
   const colorClasses = isPos2
-    ? "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/50"
-    : "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/50";
+    ? "bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-900/30 dark:text-accent-300 dark:border-brand-700/50"
+    : "bg-canvas-subtle text-content-primary border-border dark:bg-surface-muted dark:text-content-primary dark:border-border";
 
   const sizeClasses =
     size === "md"
       ? "px-2.5 py-1 text-xs rounded-lg gap-1.5"
-      : "px-2 py-0.5 text-[11px] rounded-full gap-1";
+      : "px-2.5 py-0.5 text-xs rounded-full gap-1";
 
   return (
     <span
-      className={`inline-flex items-center font-bold border whitespace-nowrap ${colorClasses} ${sizeClasses}`}
+      className={`inline-flex items-center font-medium border whitespace-nowrap ${colorClasses} ${sizeClasses}`}
     >
-      {showIcon && <BuildingStorefrontIcon className="w-3 h-3 shrink-0" />}
+      {showIcon && <BuildingStorefrontIcon className="w-3.5 h-3.5 shrink-0" />}
       <span>{label}</span>
     </span>
   );

@@ -149,7 +149,7 @@ export default function AddCustomerPos({
       dispatch(
         showAlert({
           type: "orange",
-          message: `Số điện thoại này đã thuộc về khách hàng ${existingCustomer.fullName || existingCustomer.username}!`,
+          message: `Số điện thoại này đã thuộc về ${existingCustomerIsStaff ? "nhân viên" : "khách hàng"} ${existingCustomer.fullName || existingCustomer.username}. Vui lòng chọn dùng ngay!`,
         })
       );
       return;
@@ -198,13 +198,28 @@ export default function AddCustomerPos({
     }
   };
 
-  // Chọn nhanh khách hàng đã tồn tại
+  const existingCustomerIsStaff = Boolean(
+    existingCustomer?.employeeProfile ||
+      existingCustomer?.roles?.some((r) => {
+        const name = (typeof r === "string" ? r : r?.name)?.toUpperCase();
+        return (
+          name === "ADMIN" ||
+          name === "MANAGE" ||
+          name === "EMPLOYEE" ||
+          name === "ROLE_ADMIN" ||
+          name === "ROLE_MANAGE" ||
+          name === "ROLE_EMPLOYEE"
+        );
+      })
+  );
+
+  // Chọn nhanh khách hàng / nhân viên đã tồn tại
   const handleUseExisting = () => {
     if (!existingCustomer) return;
     dispatch(
       showAlert({
         type: "green",
-        message: `Đã chọn khách hàng: ${existingCustomer.fullName || existingCustomer.username}`,
+        message: `Đã chọn ${existingCustomerIsStaff ? "nhân viên" : "khách hàng"}: ${existingCustomer.fullName || existingCustomer.username}`,
       })
     );
     if (onSuccess) onSuccess(existingCustomer);
@@ -302,21 +317,32 @@ export default function AddCustomerPos({
             </p>
           )}
 
-          {/* CẢNH BÁO NẾU SĐT ĐÃ TỒN TẠI TRONG HỆ THỐNG */}
+          {/* THÔNG BÁO NẾU SĐT ĐÃ TỒN TẠI TRONG HỆ THỐNG (BAO GỒM NHÂN VIÊN) */}
           {existingCustomer && (
-            <div className="mt-2.5 p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between text-amber-900">
-              <div className="text-xs space-y-0.5">
+            <div className="mt-2.5 p-3 bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 rounded-xl flex items-center justify-between gap-2 text-amber-900 dark:text-amber-200">
+              <div className="text-xs space-y-0.5 min-w-0">
                 <div className="font-bold flex items-center gap-1.5">
-                  <ExclamationCircleIcon className="h-4 w-4 text-amber-600" />
-                  <span>SĐT này đã được đăng ký trước đó!</span>
+                  <ExclamationCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>
+                    {existingCustomerIsStaff
+                      ? "SĐT này thuộc tài khoản nhân viên cửa hàng!"
+                      : "SĐT này đã được đăng ký trước đó!"}
+                  </span>
                 </div>
                 <div>
-                  Khách: <strong>{existingCustomer.fullName || existingCustomer.username}</strong> • Hạng:{" "}
-                  <strong className="text-brand-700">
-                    {existingCustomer.customerProfile?.membershipLevel || "Thành viên"}
-                  </strong>{" "}
-                  • Điểm:{" "}
-                  <strong>{existingCustomer.customerProfile?.loyaltyPoints || 0} điểm</strong>
+                  {existingCustomerIsStaff ? "Nhân viên:" : "Khách:"}{" "}
+                  <strong>{existingCustomer.fullName || existingCustomer.username}</strong> •{" "}
+                  {existingCustomer.customerProfile ? (
+                    <>
+                      Hạng:{" "}
+                      <strong className="text-brand-700 dark:text-accent-300">
+                        {existingCustomer.customerProfile.membershipLevel || "Thành viên"}
+                      </strong>{" "}
+                      • Điểm: <strong>{existingCustomer.customerProfile.loyaltyPoints || 0} điểm</strong>
+                    </>
+                  ) : (
+                    <span>Chưa kích hoạt thẻ điểm (tự kích hoạt khi thanh toán)</span>
+                  )}
                 </div>
               </div>
               <button
@@ -324,7 +350,7 @@ export default function AddCustomerPos({
                 onClick={handleUseExisting}
                 className="h-10 bg-amber-600 hover:bg-amber-700 text-white text-sm font-extrabold px-4 rounded-xl shadow-xs transition shrink-0 ml-2 cursor-pointer"
               >
-                Chọn dùng ngay
+                {existingCustomerIsStaff ? "Chọn nhân viên tích điểm" : "Chọn dùng ngay"}
               </button>
             </div>
           )}

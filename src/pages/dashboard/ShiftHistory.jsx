@@ -271,27 +271,27 @@ export default function ShiftHistory({ isPosView = false }) {
   return (
     <div className={`flex flex-col gap-6 ${isPos ? "p-4 sm:p-6 max-w-7xl mx-auto" : "mt-4 mb-8"}`}>
       {/* ===== HEADER TIÊU ĐỀ ===== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border p-5 sm:p-6 rounded-2xl shadow-pos-card">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border p-5 sm:p-6 rounded-xl">
         <div className="flex items-center gap-3">
           {isPos && (
             <button
               onClick={() => navigate("/pos/manage")}
-              className="p-2 rounded-xl bg-surface-elevated hover:bg-slate-200 dark:hover:bg-slate-800 text-content-secondary hover:text-content-primary transition cursor-pointer"
+              className="p-2 rounded-lg bg-canvas-subtle hover:bg-surface-elevated text-content-secondary hover:text-content-primary transition cursor-pointer"
               title="Quay lại Quản lý POS"
             >
               <ArrowLeftIcon className="w-5 h-5" />
             </button>
           )}
 
-          <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0 border border-brand-500/20">
-            <ScaleIcon className="w-7 h-7" />
+          <div className="w-10 h-10 rounded-lg bg-canvas-subtle text-brand-700 dark:text-accent-300 flex items-center justify-center shrink-0 border border-border">
+            <ScaleIcon className="w-5 h-5" />
           </div>
 
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-content-primary tracking-tight flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold text-content-heading tracking-tight flex items-center gap-2">
               Lịch Sử Kết Toán Ca Làm Việc
             </h1>
-            <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
+            <p className="text-xs sm:text-sm text-content-muted mt-0.5">
               Quản lý và tra cứu chi tiết các phiên bàn giao, kết toán tiền mặt phân tách theo quầy POS 1 và POS 2
             </p>
           </div>
@@ -301,7 +301,7 @@ export default function ShiftHistory({ isPosView = false }) {
           {isPos ? (
             <button
               onClick={() => navigate("/pos")}
-              className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-xs transition"
+              className="h-10 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-colors"
             >
               Vào Bán Hàng (POS)
             </button>
@@ -313,7 +313,7 @@ export default function ShiftHistory({ isPosView = false }) {
               loadSummary();
             }}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-bold text-content-primary transition-all disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-surface hover:bg-canvas-subtle border border-border text-xs font-medium text-content-primary transition-colors disabled:opacity-50"
           >
             <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Làm mới
@@ -324,86 +324,86 @@ export default function ShiftHistory({ isPosView = false }) {
       {/* ===== KPI CARDS TỔNG HỢP ===== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Tổng số ca */}
-        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">
+            <p className="text-xs font-medium text-content-muted">
               Tổng ca kết toán
             </p>
-            <h3 className="text-2xl font-black text-content-primary mt-1">
+            <h3 className="text-xl sm:text-2xl font-bold text-content-heading mt-1 tabular-nums">
               {(summary?.totalShifts || 0).toLocaleString("vi-VN")} ca
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               {summary?.terminalBreakdown ? (
                 <>
-                  POS 1: <span className="font-bold text-blue-500">{summary.terminalBreakdown["POS_1"] || summary.terminalBreakdown["MAIN_COUNTER"] || 0}</span> • POS 2: <span className="font-bold text-purple-500">{summary.terminalBreakdown["POS_2"] || 0}</span>
+                  POS 1: <span className="font-semibold text-content-heading">{summary.terminalBreakdown["POS_1"] || summary.terminalBreakdown["MAIN_COUNTER"] || 0}</span> • POS 2: <span className="font-semibold text-brand-600 dark:text-accent-400">{summary.terminalBreakdown["POS_2"] || 0}</span>
                 </>
               ) : "Toàn bộ quầy"}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-canvas-subtle border border-border text-brand-700 dark:text-accent-300 flex items-center justify-center shrink-0">
             <ClockIcon className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 2: Tiền bán mặt (Cash Sales) */}
-        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">
+            <p className="text-xs font-medium text-content-muted">
               Tiền bán mặt (Cash)
             </p>
-            <h3 className="text-xl sm:text-2xl font-black text-emerald-500 mt-1">
+            <h3 className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
               {formatMoney(summary?.totalCashSales || 0)}
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               Thu tiền mặt tại quầy
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <BanknotesIcon className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 3: Tiền thực nộp két */}
-        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">
+            <p className="text-xs font-medium text-content-muted">
               Tổng tiền kiểm đếm
             </p>
-            <h3 className="text-xl sm:text-2xl font-black text-content-primary mt-1">
+            <h3 className="text-xl sm:text-2xl font-bold text-content-heading mt-1 tabular-nums">
               {formatMoney(summary?.totalCountedCash || 0)}
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               Đầu ca: {formatMoney(summary?.totalOpeningCash || 0)}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-canvas-subtle border border-border text-content-secondary flex items-center justify-center shrink-0">
             <ScaleIcon className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 4: Tổng chênh lệch kiểm quỹ */}
-        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">
+            <p className="text-xs font-medium text-content-muted">
               Chênh lệch kiểm quỹ
             </p>
-            <h3 className={`text-xl sm:text-2xl font-black mt-1 ${
+            <h3 className={`text-xl sm:text-2xl font-bold mt-1 tabular-nums ${
               Number(summary?.totalDifference || 0) < 0
-                ? "text-rose-500"
+                ? "text-rose-600 dark:text-rose-400"
                 : Number(summary?.totalDifference || 0) > 0
-                ? "text-amber-500"
-                : "text-emerald-500"
+                ? "text-amber-600 dark:text-amber-400"
+                : "text-emerald-600 dark:text-emerald-400"
             }`}>
               {formatMoney(summary?.totalDifference || 0)}
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               {Number(summary?.totalDifference || 0) === 0 ? "Khớp 100% két tiền" : "Có chênh lệch tiền mặt"}
             </p>
           </div>
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+          <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
             Number(summary?.totalDifference || 0) < 0
-              ? "bg-rose-500/10 text-rose-500"
-              : "bg-emerald-500/10 text-emerald-500"
+              ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/40 text-rose-600 dark:text-rose-400"
+              : "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400"
           }`}>
             <ExclamationTriangleIcon className="w-5 h-5" />
           </div>
@@ -411,7 +411,7 @@ export default function ShiftHistory({ isPosView = false }) {
       </div>
 
       {/* ===== BỘ LỌC THÔNG MINH (QUẦY POS & THỜI GIAN) ===== */}
-      <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card space-y-4">
+      <div className="bg-surface border border-border rounded-xl p-4 sm:p-5 space-y-4">
         {/* Hàng 1: Tabs chọn Quầy POS (POS 1, POS 2, Tất cả) */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
           <div className="flex items-center gap-2 flex-wrap">
@@ -493,13 +493,13 @@ export default function ShiftHistory({ isPosView = false }) {
       </div>
 
       {/* ===== BẢNG LỊCH SỬ KẾT TOÁN CA ===== */}
-      <div className="bg-surface border border-border rounded-2xl shadow-pos-card overflow-hidden">
+      <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-bold text-content-primary">
+            <span className="text-sm font-semibold text-content-heading">
               Danh Sách Ca Đã Kết Toán
             </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-brand-500/10 text-brand-500">
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-accent-300 border border-brand-200 dark:border-brand-700/40">
               {totalElements.toLocaleString("vi-VN")} phiên kết toán
             </span>
           </div>
@@ -512,7 +512,7 @@ export default function ShiftHistory({ isPosView = false }) {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-surface-elevated/60 text-content-muted font-bold uppercase tracking-wider border-b border-border">
+              <tr className="bg-canvas-subtle/80 text-content-secondary font-semibold border-b border-border">
                 <th className="py-3 px-4">Mã ca & Quầy</th>
                 <th className="py-3 px-4">Thời gian</th>
                 <th className="py-3 px-4">Thu ngân (Mở / Đóng)</th>
@@ -559,10 +559,10 @@ export default function ShiftHistory({ isPosView = false }) {
                       <div className="text-content-primary font-medium">
                         {formatDateTime(s.startTime)}
                       </div>
-                      <div className="text-[11px] text-content-muted flex items-center gap-1 mt-0.5">
+                      <div className="text-xs text-content-muted flex items-center gap-1 mt-0.5">
                         <span>Đến: {formatDateTime(s.endTime)}</span>
                         <span>•</span>
-                        <span className="font-bold text-brand-500">
+                        <span className="font-semibold text-brand-600 dark:text-accent-400">
                           {formatDuration(s.startTime, s.endTime)}
                         </span>
                       </div>
@@ -575,7 +575,7 @@ export default function ShiftHistory({ isPosView = false }) {
                         <span>{s.openedByName || "Thu ngân"}</span>
                       </div>
                       {s.closedByName && s.closedByName !== s.openedByName ? (
-                        <div className="text-[11px] text-content-muted mt-0.5">
+                        <div className="text-xs text-content-muted mt-0.5">
                           Đóng: <span className="font-semibold text-content-secondary">{s.closedByName}</span>
                         </div>
                       ) : null}
@@ -670,18 +670,18 @@ export default function ShiftHistory({ isPosView = false }) {
       {/* ===== MODAL 1: CHI TIẾT BẢNG KÊ MỆNH GIÁ TIỀN & ĐỐI SOÁT ===== */}
       {detailModal.open && detailModal.shift && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-surface border border-border rounded-2xl w-full max-w-xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-surface border border-border rounded-2xl w-full max-w-xl shadow-pos-modal flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="p-5 border-b border-border flex items-center justify-between bg-surface-elevated/50">
+            <div className="p-5 border-b border-border flex items-center justify-between bg-canvas-subtle/60">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center border border-brand-500/20">
+                <div className="w-8 h-8 rounded-lg bg-canvas-subtle text-brand-700 dark:text-accent-300 flex items-center justify-center border border-border">
                   <BanknotesIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-content-primary">
+                  <h3 className="font-semibold text-sm text-content-primary">
                     Chi Tiết Phiên Kết Toán Ca
                   </h3>
-                  <p className="text-[11px] text-content-muted font-mono">
+                  <p className="text-xs text-content-muted font-mono">
                     {detailModal.shift.shiftCode} • {detailModal.shift.terminalId}
                   </p>
                 </div>
@@ -783,9 +783,9 @@ export default function ShiftHistory({ isPosView = false }) {
                       key={d.label}
                       className="p-2.5 rounded-xl border border-border bg-surface-elevated/40 flex flex-col justify-between"
                     >
-                      <span className="text-[11px] text-content-muted">{d.label}</span>
-                      <span className="text-sm font-extrabold text-content-primary mt-1">
-                        {d.count || 0} <span className="text-[10px] font-normal text-content-muted">tờ</span>
+                      <span className="text-xs text-content-muted">{d.label}</span>
+                      <span className="text-sm font-bold text-content-primary mt-1">
+                        {d.count || 0} <span className="text-xs font-normal text-content-muted">tờ</span>
                       </span>
                     </div>
                   ))}
@@ -808,7 +808,7 @@ export default function ShiftHistory({ isPosView = false }) {
 
               <button
                 onClick={() => setDetailModal({ open: false, shift: null })}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 transition shadow-xs"
+                className="h-9 px-4 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors"
               >
                 Đóng
               </button>
@@ -820,7 +820,7 @@ export default function ShiftHistory({ isPosView = false }) {
       {/* ===== MODAL 2: IN NHIỆT K80 ===== */}
       {printModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-surface border border-border rounded-2xl w-full max-w-sm shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+          <div className="bg-surface border border-border rounded-2xl w-full max-w-sm shadow-pos-modal flex flex-col max-h-[90vh] overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <h3 className="font-bold text-sm text-content-primary">
                 Xem Trước Phiếu Bàn Giao Ca (K80)

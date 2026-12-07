@@ -145,3 +145,39 @@ export const fetchImportStatistics = createAsyncThunk(
     }
   }
 );
+
+// PREVIEW AUTO-REORDER SUGGESTIONS
+export const previewAutoReorder = createAsyncThunk(
+  "importOrder/previewAutoReorder",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await importOrderAPI.previewAutoReorder();
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);
+
+// RUN AUTO-REORDER NOW
+export const runAutoReorder = createAsyncThunk(
+  "importOrder/runAutoReorder",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await importOrderAPI.runAutoReorder();
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);
+
+// APPROVE & SEND PURCHASE ORDER TO SUPPLIER
+export const approveAndSendImportOrder = createAsyncThunk(
+  "importOrder/approveAndSend",
+  async ({ orderId, sendEmail = false }, { rejectWithValue }) => {
+    try {
+      return await importOrderAPI.approveAndSend(orderId, sendEmail);
+    } catch (e) {
+      return rejectWithValue(e.response?.data || e.message);
+    }
+  }
+);

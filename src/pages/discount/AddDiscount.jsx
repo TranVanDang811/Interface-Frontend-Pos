@@ -92,7 +92,7 @@ export default function AddDiscount() {
 
   return (
     <div className="mt-4 sm:mt-8 flex justify-center pb-12">
-      <Card className="w-full max-w-xl border border-border bg-surface text-content-primary rounded-2xl shadow-pos-card">
+      <Card className="w-full max-w-xl border border-border bg-surface text-content-primary rounded-xl shadow-none">
         <CardBody className="flex flex-col gap-5 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-2.5">
@@ -153,7 +153,7 @@ export default function AddDiscount() {
                 required
               />
               {Number(form.value) > 0 && (
-                <div className="text-[11px] font-bold text-emerald-700 mt-1 pl-1">
+                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1 pl-1">
                   Mức giảm: {Number(form.value).toLocaleString("vi-VN")} đ
                 </div>
               )}

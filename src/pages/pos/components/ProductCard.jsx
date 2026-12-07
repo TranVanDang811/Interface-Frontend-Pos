@@ -2,7 +2,12 @@ import React from "react";
 import { PlusIcon } from "@heroicons/react/24/solid";
 
 export default function ProductCard({ product, onAdd }) {
-  const isOutOfStock = product.stock <= 0 || product.status === "OUT_OF_STOCK";
+  const isPrepared = product.productType === "PREPARED";
+  const effectiveStock =
+    isPrepared && product.availableServings != null
+      ? product.availableServings
+      : product.stock;
+  const isOutOfStock = (effectiveStock ?? 0) <= 0 || product.status === "OUT_OF_STOCK";
 
   const handleKeyDown = (e) => {
     if (isOutOfStock) return;
@@ -38,15 +43,15 @@ export default function ProductCard({ product, onAdd }) {
       {/* Stock badge */}
       {isOutOfStock ? (
         <span className="absolute top-2.5 right-2.5 bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 text-[11px] font-bold px-2 py-0.5 rounded-md border border-red-200 dark:border-red-800/60 z-10">
-          Hết hàng
+          {isPrepared ? "Hết NL" : "Hết hàng"}
         </span>
-      ) : product.stock <= 5 ? (
+      ) : effectiveStock <= 5 ? (
         <span className="absolute top-2.5 right-2.5 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 text-[11px] font-bold px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/60 z-10">
-          Còn {product.stock}
+          {isPrepared ? `Còn ~${effectiveStock} ${product.unit || "ly"}` : `Còn ${effectiveStock}`}
         </span>
       ) : (
         <span className="absolute top-2.5 right-2.5 text-content-muted text-[11px] font-medium z-10">
-          Kho: {product.stock}
+          {isPrepared ? `Pha được: ~${effectiveStock}` : `Kho: ${effectiveStock}`}
         </span>
       )}
 

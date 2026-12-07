@@ -387,10 +387,10 @@ export function Discounts() {
             <Button
               size="sm"
               onClick={handleOpenCreate}
-              className="flex items-center gap-2 normal-case py-2.5 px-4 font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm transition text-xs"
+              className="flex items-center gap-2 normal-case h-10 px-4 font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors text-xs"
             >
               <PlusIcon className="w-4 h-4" />
-              Thêm Mã Khuyến Mãi
+              Thêm mã khuyến mãi
             </Button>
           </div>
         }
@@ -432,7 +432,7 @@ export function Discounts() {
       </div>
 
       {/* ===== BỘ LỌC & TÌM KIẾM ===== */}
-      <Card className="border border-border bg-surface shadow-pos-card p-4 sm:p-5 rounded-2xl">
+      <Card className="border border-border bg-surface p-4 sm:p-5 rounded-xl shadow-none">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-1 flex-col sm:flex-row items-center gap-3">
             {/* Search Input */}
@@ -507,7 +507,7 @@ export function Discounts() {
       </Card>
 
       {/* ===== BẢNG DANH SÁCH MÃ GIẢM GIÁ ===== */}
-      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         <CardBody className="p-0">
           {loading ? (
             <TableSkeleton rows={8} cols={7} />
@@ -533,7 +533,7 @@ export function Discounts() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[850px] table-auto text-left">
                   <thead>
-                    <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
+                    <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-xs font-semibold">
                       {[
                         "Mã Voucher (Code)",
                         "Tên Chương Trình",
@@ -727,7 +727,7 @@ export function Discounts() {
               <div className="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto flex-1">
                 {/* Mã Voucher */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Mã Voucher / Khuyến Mãi <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -739,14 +739,14 @@ export function Discounts() {
                     className="w-full px-3.5 py-2.5 text-xs font-mono font-bold uppercase bg-surface border border-border rounded-xl text-content-primary placeholder:text-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     required
                   />
-                  <span className="text-[11px] text-content-secondary mt-1 block font-medium">
+                  <span className="text-xs text-content-secondary mt-1 block">
                     Mã khách hàng hoặc thu ngân nhập tại POS để áp dụng giảm giá.
                   </span>
                 </div>
 
                 {/* Tên chương trình */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Tên Chương Trình <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -762,7 +762,7 @@ export function Discounts() {
 
                 {/* Mức giảm giá (VNĐ) */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Giá Trị Giảm Trừ Tiền Mặt (VNĐ) <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -776,7 +776,7 @@ export function Discounts() {
                     className="w-full px-3.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-surface border border-border rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     required
                   />
-                  <div className="flex items-center justify-between mt-1 text-[11px]">
+                  <div className="flex items-center justify-between mt-1 text-xs">
                     <span className="text-content-secondary">
                       Số tiền cố định trừ trực tiếp vào đơn hàng.
                     </span>

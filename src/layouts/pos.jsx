@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { fetchProducts } from "@/features/product/productThunks";
 import { fetchCategories } from "@/features/category/categoryThunks";
 import { fetchMyInfo } from "@/features/user/userThunks";
+import { clearCustomer } from "@/features/user/userSlice";
 import { showAlert } from "@/features/alert/alertSlice";
 import { fetchCurrentShift } from "@/features/shift/shiftThunks";
 import { clearShiftState } from "@/features/shift/shiftSlice";
@@ -238,29 +239,37 @@ export default function POS() {
   usePosRealtime("INVENTORY", scheduleProductsSync);
 
   // HOTKEYS (F2: Search, F4: Checkout, F8: Clear, F9: Held orders)
+  const hotkeyActionsRef = useRef({ handleCheckout: null, orderLength: 0 });
+
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setShowClearConfirm(false);
+        setShowHeldModal(false);
+        setShowAddCustomerModal(false);
+        return;
+      }
+      if (showClearConfirm || showHeldModal || showAddCustomerModal) {
+        return;
+      }
       if (e.key === "F2") {
         e.preventDefault();
         searchInputRef.current?.focus();
       } else if (e.key === "F4") {
         e.preventDefault();
-        handleCheckout();
-      } else if (e.key === "F8" && order.length > 0) {
+        hotkeyActionsRef.current.handleCheckout?.();
+      } else if (e.key === "F8" && hotkeyActionsRef.current.orderLength > 0) {
         e.preventDefault();
         setShowClearConfirm(true);
       } else if (e.key === "F9") {
         e.preventDefault();
         setShowHeldModal((prev) => !prev);
-      } else if (e.key === "Escape") {
-        setShowClearConfirm(false);
-        setShowHeldModal(false);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [order, shiftCode]);
+  }, [showClearConfirm, showHeldModal, showAddCustomerModal]);
 
   // Lưu danh sách đơn tạm theo quầy POS vào localStorage
   const saveHeldOrders = (newList) => {
@@ -300,10 +309,17 @@ export default function POS() {
 
   // Thêm món vào giỏ
   const handleAddItem = (product) => {
-    if (product.stock <= 0 || product.status === "OUT_OF_STOCK") {
+    const effectiveStock =
+      product.productType === "PREPARED" && product.availableServings != null
+        ? product.availableServings
+        : product.stock;
+    if ((effectiveStock ?? 0) <= 0 || product.status === "OUT_OF_STOCK") {
       dispatch(
         showAlert({
-          message: `Sản phẩm "${product.name}" đã hết hàng!`,
+          message:
+            product.productType === "PREPARED"
+              ? `Món "${product.name}" hiện tạm hết nguyên liệu pha chế!`
+              : `Sản phẩm "${product.name}" đã hết hàng!`,
           type: "orange",
         })
       );
@@ -363,6 +379,7 @@ export default function POS() {
   // Xóa sạch giỏ hàng
   const handleConfirmClear = () => {
     dispatch(clearCart());
+    dispatch(clearCustomer());
     setShowClearConfirm(false);
   };
 
@@ -390,6 +407,7 @@ export default function POS() {
 
     saveHeldOrders([newHold, ...heldOrders]);
     dispatch(clearCart());
+    dispatch(clearCustomer());
     dispatch(
       showAlert({
         message: `Đã lưu đơn tạm (${newHold.items.length} món)`,
@@ -465,6 +483,8 @@ export default function POS() {
     });
   };
 
+  hotkeyActionsRef.current = { handleCheckout, orderLength: order.length };
+
   if (terminalConflict) {
     const alternateTerminal = KNOWN_POS_TERMINALS.find((t) => t.id !== terminalId) || {
       id: terminalId === "POS_1" ? "POS_2" : "POS_1",
@@ -473,7 +493,7 @@ export default function POS() {
 
     return (
       <div className="min-h-screen min-h-[100dvh] bg-canvas text-content-primary flex items-center justify-center p-4">
-        <div className="w-full max-w-lg rounded-3xl bg-surface border border-red-200 dark:border-red-900/50 shadow-pos-modal p-6 sm:p-8 text-center space-y-5">
+        <div className="w-full max-w-lg rounded-2xl bg-surface border border-rose-200 dark:border-rose-900/50 shadow-pos-modal p-6 sm:p-8 text-center space-y-5">
           <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-600 flex items-center justify-center mx-auto">
             <ExclamationTriangleIcon className="w-9 h-9" />
           </div>
@@ -531,18 +551,18 @@ export default function POS() {
   return (
     <div className="flex flex-col h-screen h-[100dvh] bg-canvas pb-11 select-none text-content-primary overflow-hidden">
       {/* TOP BAR */}
-      <header className="min-h-[64px] py-2 bg-brand-600 text-white flex items-center px-3 sm:px-6 gap-2 sm:gap-3 font-medium shadow-md flex-shrink-0 z-30 overflow-x-auto scrollbar-none">
+      <header className="min-h-[64px] py-2 bg-brand-600 text-white flex items-center px-3 sm:px-6 gap-2 sm:gap-2.5 font-medium border-b border-brand-700/80 flex-shrink-0 z-30 overflow-x-auto scrollbar-none">
         {/* Logo & Brand */}
         <div className="flex items-center gap-2.5 font-bold text-lg sm:text-xl tracking-tight mr-1 sm:mr-2 flex-shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center overflow-hidden border border-white/25 shadow-xs flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center overflow-hidden border border-white/25 flex-shrink-0">
             <img
               src="/img/logo-ct.png"
               alt="DANGCAP POS"
               className="w-full h-full object-cover"
             />
           </div>
-          <span className="hidden sm:inline font-black tracking-wide">DANGCAP POS</span>
-          <span className="sm:hidden font-black">POS</span>
+          <span className="hidden sm:inline font-bold tracking-wide">DANGCAP POS</span>
+          <span className="sm:hidden font-bold">POS</span>
         </div>
 
         {/* Nút quay lại Quản trị (Dành cho Admin/Quản lý) */}
@@ -554,7 +574,7 @@ export default function POS() {
               }
               navigate("/dashboard/home");
             }}
-            className="h-11 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-brand-700/85 hover:bg-brand-800 border border-white/20 shadow-sm flex-shrink-0 cursor-pointer active:scale-95"
+            className="h-11 px-3.5 rounded-xl text-sm font-semibold transition-colors flex items-center gap-2 bg-brand-700 hover:bg-brand-800 border border-white/15 flex-shrink-0 cursor-pointer"
             title="Quay lại Bảng điều khiển Quản trị"
           >
             <ComputerDesktopIcon className="h-5 w-5 text-accent-300" />
@@ -570,10 +590,10 @@ export default function POS() {
               handleSwitchTerminal(terminalId === "POS_1" ? "POS_2" : "POS_1");
             }
           }}
-          className={`h-11 px-3.5 rounded-xl text-sm font-black border-2 flex-shrink-0 transition ${terminalId === "POS_2"
-            ? "bg-purple-600/40 border-purple-200/60 text-white"
-            : "bg-sky-600/40 border-sky-200/60 text-white"
-            } ${!shiftCode ? "hover:bg-brand-700 cursor-pointer active:scale-95" : "cursor-default"}`}
+          className={`h-11 px-3.5 rounded-xl text-sm font-semibold border flex-shrink-0 transition-colors ${terminalId === "POS_2"
+            ? "bg-accent-500/25 border-accent-300/60 text-white"
+            : "bg-white/15 border-white/25 text-white"
+            } ${!shiftCode ? "hover:bg-brand-700 cursor-pointer" : "cursor-default"}`}
           title={
             shiftCode
               ? `Đang khóa trên ${terminalId}`
@@ -588,17 +608,17 @@ export default function POS() {
           <button
             type="button"
             onClick={() => navigate("/pos/settlement")}
-            className="h-11 flex items-center gap-2 bg-brand-700 hover:bg-brand-800 px-3.5 rounded-xl text-sm font-bold cursor-pointer transition border border-white/20 shadow-sm flex-shrink-0 active:scale-95"
+            className="h-11 flex items-center gap-2 bg-brand-700 hover:bg-brand-800 px-3.5 rounded-xl text-sm font-semibold cursor-pointer transition-colors border border-white/15 flex-shrink-0"
             title="Nhấn để xem kết toán hoặc đóng ca"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span className="hidden sm:inline">Ca:</span> {shiftCode}
           </button>
         ) : (
           <button
             type="button"
             onClick={() => navigate("/pos/open-shift")}
-            className="h-11 flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-4 rounded-xl text-sm font-extrabold cursor-pointer transition shadow-md flex-shrink-0 border border-amber-300/40 active:scale-95"
+            className="h-11 flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-4 rounded-xl text-sm font-semibold cursor-pointer transition-colors flex-shrink-0 border border-amber-300/40"
             title="Chưa mở ca - Nhấn để mở ca ngay"
           >
             <ExclamationTriangleIcon className="h-5 w-5" />
@@ -608,22 +628,22 @@ export default function POS() {
 
         {/* Realtime Live Sync Status */}
         <div
-          className={`h-11 flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border flex-shrink-0 transition-colors ${connectionStatus?.connected
-            ? "bg-emerald-500/20 text-emerald-100 border-emerald-300/35"
+          className={`h-11 flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium border flex-shrink-0 transition-colors ${connectionStatus?.connected
+            ? "bg-white/10 text-emerald-100 border-emerald-300/35"
             : "bg-amber-500/20 text-amber-100 border-amber-300/35"
             }`}
           title={connectionStatus?.connected ? "Hệ thống Realtime đang kết nối ổn định" : "Hệ thống Realtime đang tự động kết nối lại..."}
         >
-          <span className={`w-2.5 h-2.5 rounded-full ${connectionStatus?.connected ? "bg-emerald-400" : "bg-amber-400 animate-pulse"}`} />
+          <span className={`w-2 h-2 rounded-full ${connectionStatus?.connected ? "bg-emerald-400" : "bg-amber-400"}`} />
           <span className="hidden xl:inline">{connectionStatus?.connected ? "Realtime" : "Đang kết nối lại"}</span>
         </div>
 
-        <div className="h-7 w-[1px] bg-white/25 mx-0.5 hidden sm:block"></div>
+        <div className="h-6 w-[1px] bg-white/20 mx-0.5 hidden sm:block"></div>
 
         {/* Menu phím tắt nhanh */}
         <button
           onClick={() => navigate("/pos/manage")}
-          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
+          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer"
           title="Quản lý ca & Hệ thống"
         >
           <AdjustmentsHorizontalIcon className="h-5 w-5" />
@@ -632,7 +652,7 @@ export default function POS() {
 
         <button
           onClick={() => setShowAddCustomerModal(true)}
-          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer flex-shrink-0 whitespace-nowrap active:scale-95"
+          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer flex-shrink-0 whitespace-nowrap"
           title="Đăng ký nhanh khách hàng mới ngay tại quầy"
         >
           <UserPlusIcon className="h-5 w-5" />
@@ -641,7 +661,7 @@ export default function POS() {
 
         <button
           onClick={() => navigate("/pos/reprint")}
-          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
+          className="h-11 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer"
           title="Tra cứu danh sách đơn hàng đã bán & in lại hóa đơn"
         >
           <DocumentMagnifyingGlassIcon className="h-5 w-5" />
@@ -651,13 +671,13 @@ export default function POS() {
         {/* Nút đơn tạm */}
         <button
           onClick={() => setShowHeldModal(true)}
-          className="h-11 relative bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-bold transition flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
+          className="h-11 relative bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 flex-shrink-0 whitespace-nowrap cursor-pointer"
           title="Xem danh sách các đơn đang treo (F9)"
         >
-          <BookmarkIcon className="h-5 w-5 text-amber-300" />
+          <BookmarkIcon className="h-5 w-5 text-accent-300" />
           <span className="hidden md:inline">Đơn tạm</span>
           {heldOrders.length > 0 && (
-            <span className="bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded-full">
+            <span className="bg-rose-500 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
               {heldOrders.length}
             </span>
           )}
@@ -667,7 +687,7 @@ export default function POS() {
         <div className="ml-auto flex items-center gap-2 flex-shrink-0">
           <button
             onClick={toggleFullscreen}
-            className="h-11 bg-brand-700 hover:bg-brand-800 px-3.5 rounded-xl text-sm font-bold flex items-center gap-2 transition border border-white/20 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
+            className="h-11 bg-brand-700 hover:bg-brand-800 px-3.5 rounded-xl text-sm font-medium flex items-center gap-2 transition-colors border border-white/15 flex-shrink-0 whitespace-nowrap cursor-pointer"
             title="Bật/Tắt toàn màn hình"
           >
             {isFullscreen ? (
@@ -690,7 +710,7 @@ export default function POS() {
               dispatch(clearShiftState());
               navigate("/auth/sign-in");
             }}
-            className="h-11 bg-red-600 hover:bg-red-500 text-white px-4 rounded-xl text-sm font-extrabold transition shadow-sm border border-red-400/40 flex-shrink-0 whitespace-nowrap cursor-pointer active:scale-95"
+            className="h-11 bg-rose-600 hover:bg-rose-700 text-white px-4 rounded-xl text-sm font-semibold transition-colors border border-rose-400/30 flex-shrink-0 whitespace-nowrap cursor-pointer"
             title="Đăng xuất tài khoản khỏi quầy POS (giữ ca đang mở cho nhân viên tiếp theo)"
           >
             Đăng xuất
@@ -942,15 +962,15 @@ export default function POS() {
 
         <div className="flex items-center gap-2 sm:gap-5 min-w-0">
           <div className="text-slate-400 text-xs hidden lg:block whitespace-nowrap">
-            Phím tắt: <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F2</kbd> Tìm món |{" "}
-            <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F4</kbd> Thanh toán |{" "}
-            <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F8</kbd> Xóa giỏ |{" "}
-            <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-[11px] font-bold text-slate-300">F9</kbd> Đơn tạm
+            Phím tắt: <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-xs font-semibold text-slate-300">F2</kbd> Tìm món |{" "}
+            <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-xs font-semibold text-slate-300">F4</kbd> Thanh toán |{" "}
+            <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-xs font-semibold text-slate-300">F8</kbd> Xóa giỏ |{" "}
+            <kbd className="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 font-mono text-xs font-semibold text-slate-300">F9</kbd> Đơn tạm
           </div>
 
           <div className="h-4 w-[1px] bg-slate-700 hidden lg:block"></div>
 
-          <div className="text-[11px] sm:text-xs md:text-sm truncate min-w-0">
+          <div className="text-xs md:text-sm truncate min-w-0">
             <span className="hidden sm:inline">Thu ngân: </span>
             <strong className="text-white font-semibold">
               {currentUser?.fullName || currentUser?.username || "Đang tải..."}

@@ -47,4 +47,18 @@ export default {
     axiosInstance
       .get(`/payments/customer/${userId}/stats`)
       .then((res) => res.data),
+
+  // Adjust or revoke customer loyalty points (ADMIN / MANAGE)
+  adjustLoyaltyPoints: (userId, data) =>
+    axiosInstance
+      .post(`/payments/customer/${userId}/loyalty/adjust`, data)
+      .then((res) => res.data),
+
+  // Get customer loyalty point transaction history
+  getLoyaltyTransactions: (userId, page = 1, size = 10) =>
+    axiosInstance
+      .get(`/payments/customer/${userId}/loyalty/transactions`, {
+        params: { page, size },
+      })
+      .then((res) => res.data),
 };

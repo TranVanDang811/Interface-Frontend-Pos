@@ -473,16 +473,16 @@ export function ConfirmedImportOrders() {
           value={`${stats.totalItems.toLocaleString()} món`}
           subtitle={`${stats.cancelledCount.toLocaleString()} đơn đã hủy`}
           icon={CubeIcon}
-          iconColor="blue"
+          iconColor="neutral"
           badge="Sản phẩm"
-          badgeColor="blue"
+          badgeColor="neutral"
         />
       </div>
 
       {/* FILTER & DATA CARD */}
-      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         {/* SUB-TABS PHÂN LOẠI NHANH */}
-        <div className="px-4 sm:px-5 pt-4 pb-2 border-b border-border/60 bg-canvas-subtle/40 flex flex-wrap items-center gap-2">
+        <div className="px-4 sm:px-5 pt-4 pb-2.5 border-b border-border/60 bg-canvas-subtle/40 flex flex-wrap items-center gap-2">
           {[
             { key: "", label: "Tất cả đơn", count: stats.allCount },
             { key: "PENDING", label: "Chờ nhập kho", count: stats.pendingCount },
@@ -494,14 +494,14 @@ export function ConfirmedImportOrders() {
                 key={tab.key || "ALL"}
                 type="button"
                 onClick={() => handleScopeSwitch(tab.key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${active
-                    ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 ${active
+                    ? "bg-brand-600 text-white border-brand-600"
                     : "bg-surface text-content-secondary border-border hover:text-content-primary hover:bg-canvas-subtle"
                   }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${active
+                  className={`px-1.5 py-0.2 rounded-full text-xs font-semibold ${active
                       ? "bg-white/20 text-white"
                       : "bg-canvas-subtle text-content-secondary"
                     }`}
@@ -564,7 +564,7 @@ export function ConfirmedImportOrders() {
                   ].map((el) => (
                     <th
                       key={el}
-                      className="py-3.5 px-5 text-[11px] font-bold uppercase text-content-secondary tracking-wider"
+                      className="py-3 px-5 text-xs font-semibold text-content-secondary"
                     >
                       {el}
                     </th>
@@ -717,7 +717,7 @@ export function ConfirmedImportOrders() {
                                   {Number(actualAmount || 0).toLocaleString()} đ
                                 </div>
                                 {Number(actualAmount || 0) !== Number(order.totalPrice || 0) && (
-                                  <div className="text-[10px] text-content-muted">
+                                  <div className="text-xs text-content-muted">
                                     Đặt: {Number(order.totalPrice || 0).toLocaleString()} đ
                                   </div>
                                 )}
@@ -734,12 +734,12 @@ export function ConfirmedImportOrders() {
                             <div className="text-xs text-content-primary font-medium">
                               {formatDate(order.importUpdateDate || order.importDate)}
                             </div>
-                            <div className="text-[10px] text-content-muted">
+                            <div className="text-xs text-content-muted">
                               Tạo: {formatDate(order.importDate)}
                             </div>
                             {order.overdue && !isFinalized && (
                               <span
-                                className="inline-block mt-1 text-[10px] bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 font-bold px-1.5 py-0.5 rounded border border-red-200 dark:border-red-900/60"
+                                className="inline-block mt-1 text-xs bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 font-medium px-2 py-0.5 rounded border border-red-200 dark:border-red-900/60"
                                 title={`Đơn hàng đã quá hạn 3 ngày (${order.daysSinceOrder} ngày kể từ ngày đặt)`}
                               >
                                 Quá hạn {order.daysSinceOrder} ngày

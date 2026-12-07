@@ -156,7 +156,7 @@ export default function ImportOrderDetailPanel({
     : "Chi tiết mặt hàng đặt nhập";
 
   return (
-    <div className="bg-surface rounded-2xl p-4 sm:p-5 shadow-sm border border-border">
+    <div className="bg-surface rounded-xl p-4 sm:p-5 border border-border">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <DocumentCheckIcon
@@ -167,11 +167,11 @@ export default function ImportOrderDetailPanel({
             }`}
           />
           <div>
-            <span className="font-bold text-sm text-content-primary block">
+            <span className="font-semibold text-sm text-content-primary block">
               {headerTitle}
             </span>
             {canEdit && (
-              <span className="text-[11px] text-content-secondary">
+              <span className="text-xs text-content-secondary">
                 Nhập SL thực nhận rồi nhấn Enter, bấm &quot;Lưu&quot; hoặc &quot;Nhận đủ tất cả&quot;, sau đó bấm nút &quot;Nhập kho&quot; ở dòng đơn hàng.
               </span>
             )}
@@ -194,6 +194,10 @@ export default function ImportOrderDetailPanel({
           <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
             ✓ Đã chốt số lượng & cập nhật giá vốn
           </span>
+        ) : rawStatus === "DRAFT" ? (
+          <span className="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            Bấm &quot;Kiểm tra &amp; Duyệt&quot; để rà soát / đổi số lượng trước khi đặt NCC
+          </span>
         ) : !isFinalized ? (
           <span className="text-xs font-medium px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-accent-300 border border-brand-200 dark:border-brand-800">
             Kiểm nhận & nhập kho tại mục &quot;Xác Nhận Nhập Hàng&quot;
@@ -204,13 +208,13 @@ export default function ImportOrderDetailPanel({
       <div className="overflow-x-auto">
         <table className="w-full table-auto border border-border rounded-xl overflow-hidden text-left">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-800/80 text-content-secondary border-b border-border">
-              <th className="p-3 text-xs font-bold uppercase">Sản phẩm</th>
-              <th className="p-3 text-xs font-bold uppercase text-right">Giá nhập</th>
-              <th className="p-3 text-xs font-bold uppercase text-center">SL Đặt</th>
-              <th className="p-3 text-xs font-bold uppercase text-center">Đã vào kho</th>
-              <th className="p-3 text-xs font-bold uppercase text-center">SL Thực nhận</th>
-              <th className="p-3 text-xs font-bold uppercase text-right">
+            <tr className="bg-canvas-subtle text-content-secondary border-b border-border">
+              <th className="p-3 text-xs font-semibold">Sản phẩm</th>
+              <th className="p-3 text-xs font-semibold text-right">Giá nhập</th>
+              <th className="p-3 text-xs font-semibold text-center">SL Đặt</th>
+              <th className="p-3 text-xs font-semibold text-center">Đã vào kho</th>
+              <th className="p-3 text-xs font-semibold text-center">SL Thực nhận</th>
+              <th className="p-3 text-xs font-semibold text-right">
                 {isFinalized ? "Thành tiền thực nhập" : "Thành tiền đặt"}
               </th>
             </tr>
@@ -235,8 +239,11 @@ export default function ImportOrderDetailPanel({
                   <td className="p-3 text-xs text-content-primary">
                     <div className="font-bold">{item.productName}</div>
                     {(item.productCode || item.unit) && (
-                      <div className="text-[10px] font-mono text-content-muted">
+                      <div className="text-xs font-mono text-content-muted">
                         {item.productCode || ""} {item.unit ? `• ${item.unit}` : ""}
+                        {rawStatus === "DRAFT" && item.currentStock !== undefined
+                          ? ` • Tồn: ${item.currentStock} (Min ${item.minStock ?? 5})`
+                          : ""}
                       </div>
                     )}
                   </td>
@@ -280,7 +287,7 @@ export default function ImportOrderDetailPanel({
                               e.preventDefault();
                               handleSave(item);
                             }}
-                            className="px-2 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold hover:bg-brand-700 transition"
+                            className="px-2 py-1 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition"
                           >
                             Lưu
                           </button>
@@ -289,7 +296,7 @@ export default function ImportOrderDetailPanel({
                           <button
                             type="button"
                             onClick={() => commitReceivedValue(item, item.quantity)}
-                            className="px-2 py-1 rounded-lg border border-border text-[11px] font-semibold text-content-secondary hover:text-emerald-600 hover:border-emerald-300 transition"
+                            className="px-2 py-1 rounded-lg border border-border text-xs font-medium text-content-secondary hover:text-emerald-600 hover:border-emerald-300 transition"
                             title={`Đặt bằng SL đặt (${item.quantity})`}
                           >
                             Đủ
@@ -311,7 +318,7 @@ export default function ImportOrderDetailPanel({
                       <>
                         <div>{Number(actualLineTotal).toLocaleString()} đ</div>
                         {Number(actualLineTotal) !== Number(orderedLineTotal) && (
-                          <div className="text-[10px] font-normal text-content-muted">
+                          <div className="text-xs font-normal text-content-muted">
                             Đặt: {Number(orderedLineTotal).toLocaleString()} đ
                           </div>
                         )}

@@ -194,31 +194,31 @@ export function Customers() {
     switch (l) {
       case "PLATINUM":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-300 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800">
-            <SparklesIcon className="h-3 w-3 text-purple-600" /> Platinum
+          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 dark:bg-brand-950/40 dark:text-accent-300 dark:border-brand-700/50">
+            <SparklesIcon className="h-3.5 w-3.5 text-brand-600 dark:text-accent-400" /> Platinum
           </span>
         );
       case "GOLD":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
-            <StarIcon className="h-3 w-3 text-amber-600" /> Gold
+          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50">
+            <StarIcon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" /> Gold
           </span>
         );
       case "SILVER":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-800 border border-stone-300 dark:bg-stone-800/60 dark:text-stone-300 dark:border-stone-700">
+          <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-canvas-subtle text-content-primary border border-border">
             Silver
           </span>
         );
       case "BRONZE":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-900 border border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800">
+          <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-canvas-subtle text-content-secondary border border-border">
             Bronze
           </span>
         );
       default:
         return (
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-surface-elevated text-content-secondary border border-border">
+          <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-surface-elevated text-content-secondary border border-border">
             Thường
           </span>
         );
@@ -236,11 +236,11 @@ export function Customers() {
         action={
           <Button
             size="sm"
-            className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white shadow-sm font-bold rounded-xl text-xs py-2.5 px-4 transition"
+            className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-xs h-10 px-4 transition-colors normal-case"
             onClick={() => setOpenAddModal(true)}
           >
             <UserPlusIcon className="h-4 w-4" />
-            <span>+ Thêm Khách Hàng Mới</span>
+            <span>Thêm khách hàng</span>
           </Button>
         }
       />
@@ -282,14 +282,14 @@ export function Customers() {
           value={`${customerStats.points.toLocaleString()} điểm`}
           subtitle="Sẵn sàng quy đổi tại quầy POS"
           icon={ShieldCheckIcon}
-          iconColor="purple"
+          iconColor="neutral"
           badge="Loyalty"
-          badgeColor="purple"
+          badgeColor="neutral"
         />
       </div>
 
       {/* FILTER & TABLE CARD */}
-      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         {/* BỘ LỌC TÌM KIẾM */}
         <div className="p-4 sm:p-5 border-b border-border bg-canvas-subtle/70 flex flex-wrap items-end gap-3">
           <div className="flex flex-col w-full sm:w-auto sm:flex-1 sm:min-w-[220px]">
@@ -388,7 +388,7 @@ export function Customers() {
                   ].map((el) => (
                     <th
                       key={el}
-                      className="py-3.5 px-5 text-[11px] font-bold uppercase text-content-secondary tracking-wider"
+                      className="py-3 px-5 text-xs font-semibold text-content-secondary"
                     >
                       {el}
                     </th>
@@ -504,7 +504,7 @@ export function Customers() {
       {/* ================= MODAL THÊM KHÁCH HÀNG MỚI ================= */}
       {openAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
-          <div className="bg-surface rounded-2xl sm:rounded-3xl shadow-pos-modal max-w-md w-full max-h-[92vh] flex flex-col p-4 sm:p-6 border border-border animate-fadeIn">
+          <div className="bg-surface rounded-2xl shadow-pos-modal max-w-md w-full max-h-[92vh] flex flex-col p-5 sm:p-6 border border-border animate-fadeIn">
             <div className="flex justify-between items-center pb-3 border-b border-border">
               <div>
                 <Typography variant="h6" className="font-black text-content-primary">
@@ -610,9 +610,9 @@ export function Customers() {
                 size="sm"
                 onClick={handleAddCustomerSubmit}
                 disabled={submittingAdd}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs normal-case font-bold shadow-pos-action"
+                className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs normal-case font-semibold h-9 px-4"
               >
-                {submittingAdd ? "Đang tạo..." : "+ Tạo Khách Hàng"}
+                {submittingAdd ? "Đang tạo..." : "Tạo khách hàng"}
               </Button>
             </div>
           </div>

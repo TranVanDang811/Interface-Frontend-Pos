@@ -289,27 +289,27 @@ export default function AddUser() {
 
   return (
     <div className="mt-4 sm:mt-6 mb-12 flex justify-center sm:px-4">
-      <Card className="w-full max-w-4xl shadow-xl rounded-2xl border border-slate-200/90 overflow-hidden">
+      <Card className="w-full max-w-4xl rounded-xl border border-border bg-surface overflow-hidden shadow-none">
         {/* Header Bar */}
-        <div className="bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-700 p-4 sm:p-6 md:p-8 text-white relative">
+        <div className="bg-surface border-b border-border p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-all"
+                className="p-2 rounded-xl bg-canvas-subtle hover:bg-surface-elevated border border-border text-content-primary transition-colors"
                 title="Quay lại"
               >
                 <ArrowLeftIcon className="w-5 h-5" />
               </button>
               <div>
                 <div className="flex items-center gap-2">
-                  <UserPlusIcon className="w-6 h-6 text-accent-300" />
-                  <Typography variant="h4" className="font-bold text-white">
+                  <UserPlusIcon className="w-5 h-5 text-brand-600 dark:text-accent-400" />
+                  <Typography variant="h5" className="font-bold text-content-heading">
                     Tạo Người Dùng Mới
                   </Typography>
                 </div>
-                <Typography className="text-xs text-accent-200 mt-1">
+                <Typography className="text-xs text-content-muted mt-0.5">
                   Thêm mới nhân viên, quản lý hoặc khách hàng thành viên vào hệ thống
                 </Typography>
               </div>
@@ -317,25 +317,25 @@ export default function AddUser() {
 
             <Link
               to="/dashboard/users"
-              className="text-xs text-accent-200 hover:text-white underline"
+              className="text-xs font-medium text-brand-600 dark:text-accent-400 hover:underline"
             >
               Xem danh sách nhân sự
             </Link>
           </div>
         </div>
 
-        <CardBody className="p-6 md:p-8 space-y-8 bg-slate-50/40">
-          <form onSubmit={handleSubmit} className="space-y-8">
+        <CardBody className="p-5 sm:p-6 md:p-8 space-y-6 bg-canvas-subtle/40">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* ================= KHỐI 1: CHỌN VAI TRÒ (ROLE) ================= */}
-            <div className="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="bg-surface p-5 md:p-6 rounded-xl border border-border space-y-4">
+              <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
-                  <ShieldCheckIcon className="w-5 h-5 text-indigo-600" />
-                  <Typography className="font-bold text-slate-800 text-sm">
+                  <ShieldCheckIcon className="w-5 h-5 text-brand-600 dark:text-accent-400" />
+                  <Typography className="font-semibold text-content-heading text-sm">
                     1. Phân quyền & Vai trò người dùng <span className="text-red-500">*</span>
                   </Typography>
                 </div>
-                <span className="text-xs font-semibold text-content-muted">
+                <span className="text-xs font-medium text-content-muted">
                   Bước 1/3
                 </span>
               </div>
@@ -349,26 +349,26 @@ export default function AddUser() {
                       key={r.name}
                       onClick={() => handleChange("roles", r.name)}
                       className={`
-                        cursor-pointer p-4 rounded-xl border-2 transition-all flex flex-col justify-between
+                        cursor-pointer p-4 rounded-xl border transition-colors flex flex-col justify-between
                         ${
                           isSelected
-                            ? "border-brand-600 bg-brand-50/60 shadow-sm"
-                            : "border-slate-200 hover:border-slate-300 bg-white"
+                            ? "border-brand-600 bg-brand-50/60 dark:bg-brand-950/30 ring-1 ring-brand-600"
+                            : "border-border hover:border-border-strong bg-surface"
                         }
                       `}
                     >
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <span
-                            className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${info.badgeBg}`}
+                            className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${info.badgeBg}`}
                           >
                             {r.name}
                           </span>
                           {isSelected && (
-                            <CheckCircleIcon className="w-5 h-5 text-brand-600" />
+                            <CheckCircleIcon className="w-5 h-5 text-brand-600 dark:text-accent-400" />
                           )}
                         </div>
-                        <div className="text-xs font-bold text-slate-800 mb-1">
+                        <div className="text-xs font-semibold text-content-heading mb-1">
                           {r.name === "EMPLOYEE"
                             ? "Nhân viên POS"
                             : r.name === "CUSTOMER"
@@ -377,7 +377,7 @@ export default function AddUser() {
                             ? "Quản lý"
                             : "Admin"}
                         </div>
-                        <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                        <p className="text-xs text-content-muted leading-relaxed line-clamp-2">
                           {info.desc}
                         </p>
                       </div>
@@ -761,11 +761,11 @@ export default function AddUser() {
                           : "border-slate-200 focus:ring-emerald-100 focus:border-emerald-500"
                       }`}
                     />
-                    <p className="text-[11px] text-content-secondary mt-1 font-medium">
+                    <p className="text-xs text-content-secondary mt-1">
                       1 điểm = 1.000 đ giảm giá trực tiếp khi thanh toán tại quầy
                     </p>
                     {errors.loyaltyPoints && (
-                      <p className="text-red-500 text-[11px] mt-1 font-medium">
+                      <p className="text-red-500 text-xs mt-1 font-medium">
                         {errors.loyaltyPoints}
                       </p>
                     )}
@@ -775,11 +775,11 @@ export default function AddUser() {
             )}
 
             {/* ================= BUTTONS ================= */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200/80">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition-all"
+                className="h-10 px-5 rounded-xl border border-border bg-surface text-content-primary hover:bg-canvas-subtle text-xs font-medium transition-colors"
               >
                 Hủy bỏ
               </button>
@@ -787,7 +787,7 @@ export default function AddUser() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-md shadow-blue-500/25 transition-all disabled:opacity-50"
+                className="flex items-center gap-2 h-10 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
               >
                 {loading ? (
                   <>

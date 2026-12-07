@@ -68,6 +68,32 @@ export const updateProduct = createAsyncThunk(
   }
 );
 
+// Update auto-reorder thresholds only (ADMIN / MANAGE)
+export const updateAutoReorderSettings = createAsyncThunk(
+  "product/updateAutoReorderSettings",
+  async ({ id, data }, { rejectWithValue }) => {
+    try {
+      const res = await productAPI.updateAutoReorderSettings(id, data);
+      return res.result || res;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Update auto-reorder failed");
+    }
+  }
+);
+
+// Update prepared product BOM recipe (ADMIN only)
+export const updateProductRecipes = createAsyncThunk(
+  "product/updateProductRecipes",
+  async ({ id, items }, { rejectWithValue }) => {
+    try {
+      const res = await productAPI.updateProductRecipes(id, items);
+      return res.result || res;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Update product recipes failed");
+    }
+  }
+);
+
 // Delete product
 export const deleteProduct = createAsyncThunk(
   "product/deleteProduct",

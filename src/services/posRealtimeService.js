@@ -15,6 +15,8 @@ class PosRealtimeClient {
     this.isConnected = false;
     this.heartbeatTimer = null;
     this.serverHeartbeatTimeout = null;
+    this.reconnectTimer = null;
+    this.manualDisconnect = false;
     this.subscribedTopics = new Set([
       "/topic/orders",
       "/topic/payments",
@@ -26,6 +28,24 @@ class PosRealtimeClient {
   connect() {
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
       return;
+    }
+
+    let token = null;
+    try {
+      if (typeof window !== "undefined") {
+        token = sessionStorage.getItem("token") || localStorage.getItem("token");
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    if (!token) {
+      return;
+    }
+
+    this.manualDisconnect = false;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
     }
 
     try {
@@ -207,9 +227,14 @@ class PosRealtimeClient {
   }
 
   scheduleReconnect() {
+    if (this.manualDisconnect) return;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+    }
     const delay = Math.min(1000 * Math.pow(1.5, this.reconnectAttempts), this.maxReconnectDelay);
     this.reconnectAttempts++;
-    setTimeout(() => {
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
       this.connect();
     }, delay);
   }
@@ -247,6 +272,11 @@ class PosRealtimeClient {
   }
 
   disconnect() {
+    this.manualDisconnect = true;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
     this.cleanupConnection();
     if (this.ws) {
       this.ws.close();

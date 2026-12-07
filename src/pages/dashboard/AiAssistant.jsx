@@ -374,20 +374,18 @@ export function AiAssistant() {
   return (
     <div className="flex flex-col lg:flex-row gap-4 min-h-[calc(100dvh-140px)] lg:h-[calc(100vh-140px)] lg:h-[calc(100dvh-140px)]">
       {/* LEFT SIDEBAR: Conversations List */}
-      <Card className="w-full lg:w-72 xl:w-80 max-h-60 lg:max-h-none flex flex-col bg-surface border border-border shadow-sm shrink-0">
+      <Card className="w-full lg:w-72 xl:w-80 max-h-60 lg:max-h-none flex flex-col bg-surface border border-border rounded-xl shrink-0 shadow-none">
         <div className="p-3 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <SparklesIcon className="w-5 h-5 text-amber-500" />
-            <Typography variant="h6" className="text-content-primary text-sm font-bold">
+            <SparklesIcon className="w-5 h-5 text-brand-600 dark:text-accent-400" />
+            <Typography variant="h6" className="text-content-heading text-sm font-semibold">
               AI Conversations
             </Typography>
           </div>
           <Button
             size="sm"
-            variant="gradient"
-            color="amber"
             onClick={handleNewConversation}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs normal-case shadow-none"
+            className="flex items-center gap-1 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold normal-case shadow-none"
           >
             <PlusIcon className="w-3.5 h-3.5" /> Mới
           </Button>
@@ -395,14 +393,14 @@ export function AiAssistant() {
 
         {/* Usage stats strip */}
         {usageSummary && (
-          <div className="px-3 py-2 bg-amber-50/60 dark:bg-amber-950/30 border-b border-border text-[11px] flex justify-between items-center text-amber-900 dark:text-amber-200">
-            <span>Tokens hôm nay: <strong>{usageSummary.todayTokens.toLocaleString()}</strong></span>
+          <div className="px-3 py-2 bg-canvas-subtle border-b border-border text-xs flex justify-between items-center text-content-secondary">
+            <span>Tokens hôm nay: <strong className="text-content-heading">{usageSummary.todayTokens.toLocaleString()}</strong></span>
             <Chip
               size="sm"
               variant="ghost"
               color={usageSummary.quotaExceeded ? "red" : "amber"}
               value={`${Math.round((usageSummary.todayTokens / usageSummary.dailyLimit) * 100)}%`}
-              className="text-[10px] py-0 px-1.5"
+              className="text-xs py-0 px-1.5"
             />
           </div>
         )}
@@ -423,12 +421,12 @@ export function AiAssistant() {
                   onClick={() => setActiveConversationId(conv.id)}
                   className={`group flex items-center justify-between p-2.5 rounded-lg cursor-pointer transition-colors text-xs ${
                     isActive
-                      ? "bg-amber-100/60 dark:bg-amber-900/30 text-amber-900 dark:text-amber-100 font-semibold"
+                      ? "bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-accent-300 font-semibold"
                       : "hover:bg-hover text-content-primary"
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <ChatBubbleLeftRightIcon className="w-4 h-4 shrink-0 text-amber-500" />
+                    <ChatBubbleLeftRightIcon className="w-4 h-4 shrink-0 text-brand-600 dark:text-accent-400" />
                     <span className="truncate">{conv.title}</span>
                   </div>
                   <IconButton
@@ -448,20 +446,20 @@ export function AiAssistant() {
       </Card>
 
       {/* RIGHT MAIN: Chat thread & Composer */}
-      <Card className="flex-1 min-w-0 min-h-[460px] lg:min-h-0 flex flex-col bg-surface border border-border shadow-sm overflow-hidden">
+      <Card className="flex-1 min-w-0 min-h-[460px] lg:min-h-0 flex flex-col bg-surface border border-border rounded-xl overflow-hidden shadow-none">
         {/* Header */}
-        <div className="px-3 sm:px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas/40">
+        <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas-subtle/40">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-canvas-subtle border border-border flex items-center justify-center text-brand-700 dark:text-accent-300 shrink-0">
               <CpuChipIcon className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <Typography variant="small" className="font-bold text-content-primary truncate">
+              <Typography variant="small" className="font-semibold text-content-heading truncate">
                 Trợ Lý Phân Tích Kinh Doanh Đẳng Cấp Coffee
               </Typography>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-content-muted">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-content-muted">
                 <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                  <CheckCircleIcon className="w-3 h-3 shrink-0" /> Chế độ Read-Only an toàn
+                  <CheckCircleIcon className="w-3.5 h-3.5 shrink-0" /> Chế độ Read-Only an toàn
                 </span>
                 <span className="hidden sm:inline">•</span>
                 <span className="hidden sm:inline">Công cụ: Spring AI Tool Calling</span>
@@ -473,14 +471,14 @@ export function AiAssistant() {
             <button
               type="button"
               onClick={() => setUseStreaming((prev) => !prev)}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors flex items-center gap-1.5 ${
                 useStreaming
-                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800"
+                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50"
                   : "bg-canvas-subtle text-content-muted border-border"
               }`}
               title="Bật/Tắt phản hồi dạng Streaming trực tiếp từng ký tự"
             >
-              <span className={`w-2 h-2 rounded-full ${useStreaming ? "bg-emerald-500 animate-pulse" : "bg-gray-400"}`} />
+              <span className={`w-2 h-2 rounded-full ${useStreaming ? "bg-emerald-500" : "bg-content-muted/40"}`} />
               <span className="hidden sm:inline">{useStreaming ? "SSE: Trực tiếp" : "SSE: Tiêu chuẩn"}</span>
             </button>
 
@@ -501,8 +499,8 @@ export function AiAssistant() {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center p-6 max-w-lg mx-auto">
-              <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-600 mb-3 shadow-inner">
-                <SparklesIcon className="w-8 h-8 animate-pulse" />
+              <div className="w-12 h-12 rounded-xl bg-canvas-subtle border border-border flex items-center justify-center text-brand-700 dark:text-accent-300 mb-3">
+                <SparklesIcon className="w-6 h-6" />
               </div>
               <Typography variant="h6" className="text-content-primary font-bold mb-1">
                 Chào bạn! Tôi có thể giúp gì cho việc kinh doanh hôm nay?
@@ -547,10 +545,10 @@ export function AiAssistant() {
                   )}
 
                   <div
-                    className={`max-w-[92%] sm:max-w-[78%] min-w-0 break-words rounded-2xl p-3 text-xs shadow-sm ${
+                    className={`max-w-[92%] sm:max-w-[78%] min-w-0 break-words rounded-2xl p-3 text-xs ${
                       isUser
-                        ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-tr-none"
-                        : "bg-card border border-border rounded-tl-none text-content-primary"
+                        ? "bg-brand-600 text-white rounded-tr-none"
+                        : "bg-canvas-subtle border border-border rounded-tl-none text-content-primary"
                     }`}
                   >
                     {/* Tool execution badge */}
@@ -559,7 +557,7 @@ export function AiAssistant() {
                         {executedTools.map((tool, tIdx) => (
                           <span
                             key={tIdx}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 font-mono"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-accent-300 font-mono"
                           >
                             ⚡ Tool: {tool}
                           </span>
@@ -584,10 +582,10 @@ export function AiAssistant() {
               <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 shrink-0 mt-0.5">
                 <SparklesIcon className="w-4 h-4 animate-spin text-amber-500" />
               </div>
-              <div className="max-w-[92%] sm:max-w-[78%] min-w-0 break-words rounded-2xl p-3 text-xs shadow-sm bg-card border border-amber-500/40 rounded-tl-none text-content-primary">
-                <div className="flex items-center gap-1.5 mb-1.5 text-[10px] text-amber-600 font-bold uppercase tracking-wider">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-                  <span>AI Streaming SSE...</span>
+              <div className="max-w-[92%] sm:max-w-[78%] min-w-0 break-words rounded-2xl p-3 text-xs bg-canvas-subtle border border-brand-200 dark:border-brand-700/50 rounded-tl-none text-content-primary">
+                <div className="flex items-center gap-1.5 mb-1.5 text-xs text-brand-600 dark:text-accent-400 font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-brand-600" />
+                  <span>AI đang trả lời...</span>
                 </div>
                 <div className="space-y-1">{renderMarkdown(streamingText)}</div>
               </div>
@@ -604,7 +602,7 @@ export function AiAssistant() {
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-bounce" />
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-bounce [animation-delay:0.2s]" />
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-bounce [animation-delay:0.4s]" />
-                <span className="text-[11px] ml-1">Đang phân tích số liệu kinh doanh...</span>
+                <span className="text-xs ml-1">Đang phân tích số liệu kinh doanh...</span>
               </div>
             </div>
           )}
@@ -620,7 +618,7 @@ export function AiAssistant() {
                 key={idx}
                 disabled={loading}
                 onClick={() => handleSendMessage(q.label)}
-                className="shrink-0 text-[11px] px-2.5 py-1 rounded-full border border-border bg-surface hover:bg-amber-500/10 hover:border-amber-500/30 transition-all text-content-primary"
+                className="shrink-0 text-xs px-2.5 py-1 rounded-full border border-border bg-surface hover:bg-canvas-subtle transition-colors text-content-primary"
               >
                 {q.icon} {q.label}
               </button>

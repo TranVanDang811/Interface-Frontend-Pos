@@ -1,0 +1,427 @@
+import React, { useEffect, useMemo, useState } from "react";
+import PropTypes from "prop-types";
+import { Button } from "@material-tailwind/react";
+import importOrderAPI from "@/features/importOrder/importOrderAPI";
+import {
+  XMarkIcon,
+  PaperAirplaneIcon,
+  EnvelopeIcon,
+  ClipboardDocumentCheckIcon,
+  TrashIcon,
+  BookmarkIcon,
+} from "@heroicons/react/24/solid";
+
+export default function ApproveSendOrderModal({
+  open,
+  order,
+  sendEmail,
+  submitting,
+  onSendEmailChange,
+  onSaveDraft,
+  onConfirm,
+  onClose,
+}) {
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [items, setItems] = useState([]);
+  const [note, setNote] = useState("");
+  const [isDirty, setIsDirty] = useState(false);
+
+  useEffect(() => {
+    if (!open || !order?.id) {
+      setItems([]);
+      setNote("");
+      setIsDirty(false);
+      setLoadError("");
+      return undefined;
+    }
+
+    let cancelled = false;
+    const fetchOrderDetails = async () => {
+      setLoadingDetails(true);
+      setLoadError("");
+      try {
+        const fullOrder = await importOrderAPI.getById(order.id);
+        if (cancelled) return;
+        const mapped = (fullOrder?.importDetails || []).map((d) => ({
+          productId: d.productId,
+          productCode: d.productCode || "",
+          productName: d.productName || "",
+          unit: d.unit || "",
+          currentStock: d.currentStock ?? 0,
+          minStock: d.minStock ?? 5,
+          targetStock: d.targetStock ?? 20,
+          quantity: Math.max(1, Number(d.quantity) || 1),
+          importPrice: Math.max(0, Number(d.importPrice) || 0),
+        }));
+        setItems(mapped);
+        setNote(fullOrder?.note || order.note || "");
+        setIsDirty(false);
+      } catch (err) {
+        if (!cancelled) {
+          setLoadError(err?.response?.data?.message || err?.message || "Không thể tải chi tiết đơn nháp.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingDetails(false);
+        }
+      }
+    };
+
+    fetchOrderDetails();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, order?.id]);
+
+  const totalQty = useMemo(
+    () => items.reduce((sum, item) => sum + (Math.max(0, parseInt(item.quantity, 10) || 0)), 0),
+    [items]
+  );
+
+  const totalPrice = useMemo(
+    () =>
+      items.reduce(
+        (sum, item) =>
+          sum +
+          (Math.max(0, parseInt(item.quantity, 10) || 0) *
+            Math.max(0, Number(item.importPrice) || 0)),
+        0
+      ),
+    [items]
+  );
+
+  if (!open || !order) return null;
+
+  const hasSupplierEmail = Boolean(order.supplierEmail && order.supplierEmail.trim());
+  const shortId = order.id ? order.id.substring(0, 8).toUpperCase() : "";
+
+  const updateItemField = (index, field, rawVal) => {
+    setIsDirty(true);
+    setItems((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, [field]: rawVal } : item))
+    );
+  };
+
+  const adjustQty = (index, delta) => {
+    setIsDirty(true);
+    setItems((prev) =>
+      prev.map((item, idx) => {
+        if (idx !== index) return item;
+        const current = parseInt(item.quantity, 10) || 1;
+        return { ...item, quantity: Math.max(1, current + delta) };
+      })
+    );
+  };
+
+  const removeItem = (index) => {
+    if (items.length <= 1) return;
+    setIsDirty(true);
+    setItems((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const buildUpdatePayload = () => ({
+    note,
+    importDetails: items.map((item) => ({
+      productId: item.productId,
+      quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
+      importPrice: Math.max(0, Number(item.importPrice) || 0),
+    })),
+  });
+
+  const hasInvalidItem = items.length === 0 || items.some((i) => (parseInt(i.quantity, 10) || 0) < 1);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
+      <div className="bg-surface rounded-2xl shadow-pos-modal max-w-4xl w-full max-h-[90vh] flex flex-col border border-border overflow-hidden">
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-border bg-canvas-subtle/70 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 flex items-center justify-center shrink-0">
+              <ClipboardDocumentCheckIcon className="w-5 h-5 text-brand-600 dark:text-accent-400" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-black text-content-primary truncate">
+                Kiểm Tra Số Lượng &amp; Duyệt Đơn Đặt Hàng #{shortId}
+              </h3>
+              <p className="text-xs text-content-secondary truncate">
+                NCC: <strong className="text-content-primary">{order.supplierName}</strong>
+                {order.autoGenerated ? " • Đơn tự động tạo khi tồn kho chạm ngưỡng" : ""}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-content-muted hover:text-content-primary transition cursor-pointer shrink-0"
+            aria-label="Đóng"
+          >
+            <XMarkIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs sm:text-sm">
+          {loadingDetails ? (
+            <div className="py-10 flex flex-col items-center justify-center gap-2 text-xs font-bold text-content-secondary">
+              <div className="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+              <span>Đang tải danh sách hàng hóa để kiểm tra...</span>
+            </div>
+          ) : loadError ? (
+            <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
+              {loadError}
+            </div>
+          ) : (
+            <>
+              <div className="overflow-x-auto rounded-xl border border-border">
+                <table className="w-full min-w-[680px] text-left text-xs">
+                  <thead className="bg-canvas-subtle border-b border-border text-xs text-content-secondary font-semibold">
+                    <tr>
+                      <th className="py-2.5 px-3.5">Mặt hàng</th>
+                      <th className="py-2.5 px-3 text-right">Tồn kho / Ngưỡng</th>
+                      <th className="py-2.5 px-3 text-center">Số lượng đặt</th>
+                      <th className="py-2.5 px-3 text-right">Đơn giá (VNĐ)</th>
+                      <th className="py-2.5 px-3 text-right">Thành tiền</th>
+                      <th className="py-2.5 px-2.5 text-center">Xóa</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {items.map((item, index) => {
+                      const qty = Math.max(0, parseInt(item.quantity, 10) || 0);
+                      const price = Math.max(0, Number(item.importPrice) || 0);
+                      const lineTotal = qty * price;
+                      const isLow = item.currentStock <= item.minStock;
+
+                      return (
+                        <tr key={item.productId} className="hover:bg-canvas-subtle/40">
+                          <td className="py-2.5 px-3.5">
+                            <div className="font-bold text-content-primary">{item.productName}</div>
+                            <div className="text-xs font-mono text-content-muted">
+                              {item.productCode} {item.unit ? `• ${item.unit}` : ""}
+                            </div>
+                          </td>
+
+                          <td className="py-2.5 px-3 text-right font-mono">
+                            <div
+                              className={`font-bold ${
+                                isLow
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : "text-content-primary"
+                              }`}
+                            >
+                              {item.currentStock} {item.unit || ""}
+                            </div>
+                            <div className="text-xs text-content-secondary">
+                              Min {item.minStock} / MT {item.targetStock}
+                            </div>
+                          </td>
+
+                          <td className="py-2.5 px-3">
+                            <div className="flex items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                disabled={submitting || qty <= 1}
+                                onClick={() => adjustQty(index, -1)}
+                                className="w-7 h-8 rounded-lg border border-border bg-canvas-subtle hover:border-brand-500 font-bold text-content-primary disabled:opacity-40 cursor-pointer"
+                              >
+                                -
+                              </button>
+                              <input
+                                type="number"
+                                min="1"
+                                disabled={submitting}
+                                value={item.quantity}
+                                onChange={(e) => updateItemField(index, "quantity", e.target.value)}
+                                className="w-16 h-8 px-1.5 text-center border border-border-strong rounded-lg font-mono font-black text-brand-700 dark:text-accent-300 bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+                              />
+                              <button
+                                type="button"
+                                disabled={submitting}
+                                onClick={() => adjustQty(index, 1)}
+                                className="w-7 h-8 rounded-lg border border-border bg-canvas-subtle hover:border-brand-500 font-bold text-content-primary cursor-pointer"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </td>
+
+                          <td className="py-2.5 px-3 text-right">
+                            <input
+                              type="number"
+                              min="0"
+                              disabled={submitting}
+                              value={item.importPrice}
+                              onChange={(e) => updateItemField(index, "importPrice", e.target.value)}
+                              className="w-24 h-8 px-2 text-right border border-border rounded-lg font-mono font-semibold text-content-primary bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+                            />
+                          </td>
+
+                          <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                            {lineTotal.toLocaleString()} đ
+                          </td>
+
+                          <td className="py-2.5 px-2.5 text-center">
+                            <button
+                              type="button"
+                              disabled={submitting || items.length <= 1}
+                              onClick={() => removeItem(index)}
+                              className="p-1.5 rounded-lg text-content-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-30 cursor-pointer transition"
+                              title={
+                                items.length <= 1
+                                  ? "Phiếu nhập phải giữ lại ít nhất 1 mặt hàng"
+                                  : "Bỏ mặt hàng này khỏi phiếu"
+                              }
+                            >
+                              <TrashIcon className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label className="block text-xs font-bold text-content-secondary mb-1">
+                    Ghi chú đơn đặt hàng
+                  </label>
+                  <input
+                    type="text"
+                    value={note}
+                    disabled={submitting}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      setNote(e.target.value);
+                    }}
+                    placeholder="Ghi chú giao hàng gửi NCC hoặc nội bộ..."
+                    className="w-full h-10 px-3 rounded-xl border border-border bg-canvas-subtle/60 dark:bg-surface-elevated text-xs text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <label
+                  className={`flex items-start gap-2.5 p-3 rounded-xl border transition mt-0 md:mt-5 ${
+                    hasSupplierEmail
+                      ? "border-border-strong bg-surface cursor-pointer hover:border-brand-500"
+                      : "border-border bg-canvas-subtle/50 opacity-75 cursor-not-allowed"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(sendEmail && hasSupplierEmail)}
+                    disabled={!hasSupplierEmail || submitting}
+                    onChange={(e) => onSendEmailChange(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-brand-600 rounded"
+                  />
+                  <div className="min-w-0 flex-1 text-xs">
+                    <div className="font-bold text-content-primary flex items-center gap-1.5">
+                      <EnvelopeIcon className="w-3.5 h-3.5 text-brand-600 dark:text-accent-400 shrink-0" />
+                      <span>Gửi email kèm Excel cho NCC sau khi duyệt</span>
+                    </div>
+                    {hasSupplierEmail ? (
+                      <p className="text-content-secondary mt-0.5 break-all">
+                        Tới: <strong>{order.supplierEmail}</strong>
+                      </p>
+                    ) : (
+                      <p className="text-amber-600 dark:text-amber-400 mt-0.5">
+                        NCC chưa có email — đơn sẽ chuyển sang Đang nhận hàng để đặt qua Zalo/ĐT.
+                      </p>
+                    )}
+                  </div>
+                </label>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-5 py-3.5 border-t border-border bg-canvas-subtle/70 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="text-xs text-content-secondary flex items-center gap-3 flex-wrap">
+            <span>
+              Tổng SL: <strong className="text-content-primary font-mono">{totalQty.toLocaleString()}</strong>
+            </span>
+            <span>&bull;</span>
+            <span>
+              Tổng tiền:{" "}
+              <strong className="text-emerald-600 dark:text-emerald-400 font-mono text-sm">
+                {totalPrice.toLocaleString()} đ
+              </strong>
+            </span>
+            {isDirty && (
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                (Đã chỉnh sửa)
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outlined"
+              color="blue-gray"
+              onClick={onClose}
+              disabled={submitting}
+              className="rounded-xl border-border text-xs normal-case font-semibold"
+            >
+              Đóng
+            </Button>
+
+            {onSaveDraft && isDirty && !loadingDetails && !loadError && (
+              <Button
+                size="sm"
+                variant="outlined"
+                color="amber"
+                onClick={() => onSaveDraft(order.id, buildUpdatePayload())}
+                disabled={submitting || hasInvalidItem}
+                className="flex items-center gap-1.5 rounded-xl border-brand-400 text-brand-700 dark:text-accent-300 text-xs normal-case font-bold"
+              >
+                <BookmarkIcon className="w-3.5 h-3.5" />
+                <span>Lưu nháp</span>
+              </Button>
+            )}
+
+            <Button
+              size="sm"
+              onClick={() =>
+                onConfirm(
+                  order.id,
+                  buildUpdatePayload(),
+                  isDirty,
+                  Boolean(sendEmail && hasSupplierEmail)
+                )
+              }
+              disabled={submitting || loadingDetails || Boolean(loadError) || hasInvalidItem}
+              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs normal-case font-bold shadow-sm"
+            >
+              <PaperAirplaneIcon className="w-3.5 h-3.5" />
+              <span>
+                {submitting
+                  ? "Đang xử lý..."
+                  : sendEmail && hasSupplierEmail
+                  ? isDirty
+                    ? "Lưu & Duyệt gửi email"
+                    : "Duyệt & Gửi email"
+                  : isDirty
+                  ? "Lưu & Duyệt đặt hàng"
+                  : "Duyệt đặt hàng"}
+              </span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ApproveSendOrderModal.propTypes = {
+  open: PropTypes.bool.isRequired,
+  order: PropTypes.object,
+  sendEmail: PropTypes.bool,
+  submitting: PropTypes.bool,
+  onSendEmailChange: PropTypes.func.isRequired,
+  onSaveDraft: PropTypes.func,
+  onConfirm: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
+};

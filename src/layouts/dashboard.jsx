@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Cog6ToothIcon } from "@heroicons/react/24/solid";
 import { IconButton } from "@material-tailwind/react";
@@ -9,33 +10,41 @@ import {
 } from "@/widgets/layout";
 import routes from "@/routes";
 import { useMaterialTailwindController, setOpenConfigurator } from "@/context";
-import AddProduct from "@/pages/product/AddProduct";
-import ImportOrderCreate from "@/pages/importOder/ImportOrderCreate";
-import UserDetail from "@/pages/user/UserDetail";
-import AddUser from "@/pages/user/AddUser";
-import OrderDetail from "@/pages/order/OrderDetail";
-import AddCategory from "@/pages/category/AddCategory";
-import AddDiscount from "@/pages/discount/AddDiscount";
-import AddSupplier from "@/pages/supplier/AddSupplier";
 import RoleProtectedRoute from "@/components/RoleProtectedRoute";
 import { Home } from "@/pages/dashboard";
 import DashboardErrorBoundary from "@/components/DashboardErrorBoundary";
+
+const AddProduct = lazy(() => import("@/pages/product/AddProduct"));
+const ImportOrderCreate = lazy(() => import("@/pages/importOder/ImportOrderCreate"));
+const UserDetail = lazy(() => import("@/pages/user/UserDetail"));
+const AddUser = lazy(() => import("@/pages/user/AddUser"));
+const OrderDetail = lazy(() => import("@/pages/order/OrderDetail"));
+const AddCategory = lazy(() => import("@/pages/category/AddCategory"));
+const AddDiscount = lazy(() => import("@/pages/discount/AddDiscount"));
+const AddSupplier = lazy(() => import("@/pages/supplier/AddSupplier"));
+
+const DashboardSuspenseFallback = () => (
+  <div className="flex items-center justify-center py-20">
+    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-600" />
+  </div>
+);
 
 export function Dashboard() {
   const [controller, dispatch] = useMaterialTailwindController();
   const { darkMode } = controller;
 
   return (
-    <div className="min-h-screen bg-canvas text-content-primary transition-colors duration-200 overflow-x-clip">
+    <div className="min-h-screen bg-canvas text-content-primary overflow-x-clip">
       <Sidenav routes={routes} />
       <Configurator />
 
-      <div className="xl:pl-[300px] min-h-screen min-w-0 flex flex-col">
-        <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 flex-1 min-w-0 flex flex-col">
-          <DashboardNavbar />
-          <div className="flex-1 mt-3 min-w-0">
+      <div className="xl:pl-[260px] min-h-screen min-w-0 flex flex-col">
+        <DashboardNavbar />
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex-1 min-w-0 flex flex-col">
+          <div className="flex-1 min-w-0">
             <DashboardErrorBoundary>
-              <Routes>
+              <Suspense fallback={<DashboardSuspenseFallback />}>
+                <Routes>
                 {/* Luôn hiển thị trực tiếp Dashboard Home cho index, /, /home, home */}
                 <Route index element={<Home />} />
                 <Route path="/" element={<Home />} />
@@ -88,7 +97,14 @@ export function Dashboard() {
                     })
                 )}
 
-                <Route path="/products/add" element={<AddProduct />} />
+                <Route
+                  path="/products/add"
+                  element={
+                    <RoleProtectedRoute allowedRoles={["ADMIN"]}>
+                      <AddProduct />
+                    </RoleProtectedRoute>
+                  }
+                />
                 <Route
                   path="/suppliers/add"
                   element={
@@ -100,7 +116,14 @@ export function Dashboard() {
                 <Route path="/import-orders/create" element={<ImportOrderCreate />} />
                 <Route path="/import-orders/edit/:id" element={<ImportOrderCreate />} />
                 <Route path="/users/:id" element={<UserDetail />} />
-                <Route path="/users/create" element={<AddUser />} />
+                <Route
+                  path="/users/create"
+                  element={
+                    <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGE"]}>
+                      <AddUser />
+                    </RoleProtectedRoute>
+                  }
+                />
                 <Route path="/customers-history/:id" element={<UserDetail />} />
                 <Route path="/orders/:id" element={<OrderDetail />} />
                 <Route
@@ -122,7 +145,8 @@ export function Dashboard() {
 
                 {/* Fallback an toàn về trang chủ Dashboard nếu route không tồn tại */}
                 <Route path="*" element={<Home />} />
-              </Routes>
+                </Routes>
+              </Suspense>
             </DashboardErrorBoundary>
           </div>
 

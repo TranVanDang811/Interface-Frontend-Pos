@@ -80,6 +80,28 @@ const importOrderAPI = {
       params: scope ? { scope } : undefined,
       responseType: "blob"
     }),
+
+  // EXPORT SINGLE PURCHASE ORDER EXCEL
+  exportSinglePurchaseOrder: (orderId) =>
+    axiosInstance.get(`${BASE_URL}/${orderId}/export-po`, {
+      responseType: "blob"
+    }),
+
+  // AUTO-REORDER PREVIEW
+  previewAutoReorder: () =>
+    axiosInstance.get(`${BASE_URL}/auto-reorder/preview`)
+      .then(res => res.data.result),
+
+  // AUTO-REORDER RUN
+  runAutoReorder: () =>
+    axiosInstance.post(`${BASE_URL}/auto-reorder/run`)
+      .then(res => res.data.result),
+
+  // APPROVE & OPTIONALLY SEND EMAIL TO SUPPLIER
+  approveAndSend: (orderId, sendEmail = false) =>
+    axiosInstance.put(`${BASE_URL}/${orderId}/approve-send`, null, {
+      params: { sendEmail }
+    }).then(res => res.data.result),
 };
 
 export default importOrderAPI;

@@ -59,27 +59,11 @@ export default function DashboardHeroBanner({
   const hasOpenShift = openTerminalShifts.length > 0 || Boolean(currentShift && currentShift.shiftCode);
 
   return (
-    <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-brand-800/30 dark:border-border bg-gradient-to-br from-[#261B15] via-[#3A281E] to-[#563A2B] px-4 py-5 sm:px-7 sm:py-6 text-white shadow-pos-modal">
-      {/* Decorative Subtle Artisan Radial Highlights */}
-      <div
-        className="pointer-events-none absolute -top-16 -right-12 w-72 h-72 rounded-full bg-accent-500/20 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-20 left-1/3 w-64 h-64 rounded-full bg-brand-400/15 blur-3xl"
-        aria-hidden="true"
-      />
-
-      <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        {/* Left: Greeting + Date + Live Shift Badge */}
-        <div className="space-y-3 min-w-0">
-          {/* Status Pills */}
+    <section className="rounded-xl border border-border bg-surface px-5 py-4 sm:px-6 sm:py-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
+        {/* Left: Greeting + Date + Live Shift Status */}
+        <div className="space-y-2 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wide text-accent-200 backdrop-blur-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-              ĐẲNG CẤP COFFEE POS
-            </span>
-
             {openTerminalShifts.length > 0 ? (
               openTerminalShifts.map((term) => (
                 <button
@@ -89,10 +73,10 @@ export default function DashboardHeroBanner({
                     setPosTerminalId(term.terminalId);
                     navigate("/pos");
                   }}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition-colors text-left max-w-full"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-xs font-medium text-emerald-700 dark:bg-emerald-950/30 dark:hover:bg-emerald-900/40 dark:border-emerald-800/50 dark:text-emerald-300 transition-colors text-left max-w-full"
                   title="Ca làm việc đang hoạt động — bấm để vào quầy POS"
                 >
-                  <CheckBadgeIcon className="w-3.5 h-3.5 text-emerald-300 flex-shrink-0" />
+                  <CheckBadgeIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                   <span className="break-words">
                     {formatTerminalLabel(term.terminalId) || term.terminalId}: {term.openShiftCode}
                     {term.occupiedByFullName || term.occupiedByUsername
@@ -107,10 +91,10 @@ export default function DashboardHeroBanner({
               <button
                 type="button"
                 onClick={() => navigate("/pos")}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition-colors text-left max-w-full"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-xs font-medium text-emerald-700 dark:bg-emerald-950/30 dark:hover:bg-emerald-900/40 dark:border-emerald-800/50 dark:text-emerald-300 transition-colors text-left max-w-full"
                 title="Ca làm việc đang hoạt động — bấm để vào quầy POS"
               >
-                <CheckBadgeIcon className="w-3.5 h-3.5 text-emerald-300 flex-shrink-0" />
+                <CheckBadgeIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                 <span className="break-words">
                   {currentShift.terminalId ? `${formatTerminalLabel(currentShift.terminalId)}: ` : "Ca "}
                   {currentShift.shiftCode}
@@ -126,93 +110,89 @@ export default function DashboardHeroBanner({
               <button
                 type="button"
                 onClick={() => navigate("/pos")}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-[11px] font-semibold text-amber-200 transition-colors text-left max-w-full"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100/80 border border-amber-200 text-xs font-medium text-amber-700 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 dark:border-amber-800/50 dark:text-amber-300 transition-colors text-left max-w-full"
                 title="Chưa có ca mở — bấm để mở quầy POS"
               >
-                <ExclamationCircleIcon className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
+                <ExclamationCircleIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
                 <span>Chưa mở ca bán hàng</span>
               </button>
             )}
           </div>
 
-          {/* Main Headline */}
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-white leading-snug">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-content-heading leading-snug">
               {getVietnameseGreeting(now)},{" "}
-              <span className="text-accent-300">{displayName}</span>
+              <span className="text-brand-600 dark:text-accent-400">{displayName}</span>
             </h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[13px] text-[#E6D5C3] mt-1">
-              <span className="capitalize font-medium">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-content-muted mt-1">
+              <span className="capitalize">
                 {formatVietnameseDate(now)}
               </span>
               <span className="opacity-40">&bull;</span>
-              <span className="inline-flex items-center gap-1 font-medium text-[#D8C2AC]">
-                <ClockIcon className="w-3.5 h-3.5 text-accent-300" />
+              <span className="inline-flex items-center gap-1">
+                <ClockIcon className="w-3.5 h-3.5" />
                 Đồng bộ lúc {formatTimestamp(lastUpdated)}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right: Quick Action Toolbar */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 lg:justify-end">
-          {/* Primary POS Register CTA */}
+        {/* Right: Clear Action Hierarchy */}
+        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
           <button
             type="button"
             onClick={() => navigate("/pos")}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-bold text-xs sm:text-[13px] shadow-md shadow-emerald-950/30 transition-all"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition-colors"
           >
             <ShoppingBagIcon className="w-4 h-4" />
-            <span>Mở Quầy POS</span>
+            <span>Mở quầy POS</span>
           </button>
 
-          {/* AI Assistant Quick Access */}
           <button
             type="button"
             onClick={() => navigate("/dashboard/ai-assistant")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/30 to-amber-600/30 hover:from-amber-500/40 hover:to-amber-600/40 active:scale-[0.98] text-amber-200 font-bold text-xs border border-amber-400/40 transition-all shadow-xs"
+            className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-canvas-subtle hover:bg-surface-elevated text-content-primary font-medium text-xs sm:text-sm border border-border transition-colors"
             title="Trợ lý Trí tuệ Nhân tạo phân tích dữ liệu kinh doanh"
           >
-            <SparklesIcon className="w-4 h-4 text-amber-300 animate-pulse" />
-            <span>Trợ Lý AI</span>
+            <SparklesIcon className="w-4 h-4 text-brand-600 dark:text-accent-400" />
+            <span>Trợ lý AI</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate("/dashboard/import-orders/create")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-white font-semibold text-xs border border-white/15 transition-all"
+            className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-surface hover:bg-canvas-subtle text-content-primary font-medium text-xs border border-border transition-colors"
           >
-            <PlusIcon className="w-4 h-4 text-accent-300" />
-            <span>Phiếu Nhập</span>
+            <PlusIcon className="w-4 h-4 text-content-secondary" />
+            <span>Phiếu nhập</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate("/dashboard/products/add")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-white font-semibold text-xs border border-white/15 transition-all"
+            className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-surface hover:bg-canvas-subtle text-content-primary font-medium text-xs border border-border transition-colors"
           >
-            <PlusIcon className="w-4 h-4 text-accent-300" />
-            <span>Thêm Món</span>
+            <PlusIcon className="w-4 h-4 text-content-secondary" />
+            <span>Thêm món</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate("/dashboard/products-history")}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-white font-semibold text-xs border border-white/15 transition-all"
+            className="hidden md:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-surface hover:bg-canvas-subtle text-content-primary font-medium text-xs border border-border transition-colors"
             title="Xem báo cáo chi tiết doanh số sản phẩm"
           >
-            <ChartBarIcon className="w-4 h-4 text-accent-300" />
-            <span>Báo Cáo</span>
+            <ChartBarIcon className="w-4 h-4 text-content-secondary" />
+            <span>Báo cáo</span>
           </button>
 
-          {/* Auto Refresh Toggle */}
           <button
             type="button"
             onClick={onToggleAutoRefresh}
-            className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+            className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-xs font-medium border transition-colors ${
               autoRefresh
-                ? "bg-accent-500/25 border-accent-400/50 text-accent-200"
-                : "bg-white/5 hover:bg-white/10 border-white/15 text-[#E6D5C3]"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/30 dark:border-emerald-800/50 dark:text-emerald-300"
+                : "bg-surface hover:bg-canvas-subtle border-border text-content-muted"
             }`}
             title={
               autoRefresh
@@ -222,23 +202,22 @@ export default function DashboardHeroBanner({
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                autoRefresh ? "bg-emerald-400 animate-pulse" : "bg-white/40"
+                autoRefresh ? "bg-emerald-500" : "bg-content-muted/40"
               }`}
             />
             <span className="hidden sm:inline">Live 30s</span>
           </button>
 
-          {/* Manual Refresh Button */}
           <button
             type="button"
             onClick={onRefresh}
             disabled={isRefreshing}
             title="Làm mới toàn bộ số liệu Dashboard"
             aria-label="Làm mới số liệu"
-            className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-all disabled:opacity-60"
+            className="w-10 h-10 rounded-xl bg-surface hover:bg-canvas-subtle text-content-secondary hover:text-content-primary border border-border flex items-center justify-center transition-colors disabled:opacity-60"
           >
             <ArrowPathIcon
-              className={`w-4 h-4 ${isRefreshing ? "animate-spin text-accent-300" : ""}`}
+              className={`w-4 h-4 ${isRefreshing ? "animate-spin text-brand-600 dark:text-accent-400" : ""}`}
             />
           </button>
         </div>

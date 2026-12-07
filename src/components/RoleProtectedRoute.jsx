@@ -21,9 +21,15 @@ export default function RoleProtectedRoute({ allowedRoles, children }) {
   const hasAccess = userRoles.some((r) => normalizedAllowed.includes(r));
 
   if (!hasAccess) {
-    // Không có quyền truy cập -> redirect về trang phù hợp với role
+    // Không có quyền truy cập -> redirect về trang phù hợp với role hoặc trang từ chối truy cập
     const isPrivileged = userRoles.some((r) => ["ADMIN", "MANAGE"].includes(r));
-    return <Navigate to={isPrivileged ? "/dashboard/home" : "/pos"} replace />;
+    if (isPrivileged) {
+      return <Navigate to="/dashboard/home" replace />;
+    }
+    if (userRoles.includes("EMPLOYEE")) {
+      return <Navigate to="/pos" replace />;
+    }
+    return <Navigate to="/unauthorized" replace />;
   }
 
   return children;

@@ -53,6 +53,12 @@ export default function SettlementPos() {
   const navigate = useNavigate();
 
   const currentShift = useSelector((state) => state.shift?.currentShift);
+  const authUser = useSelector((state) => state.auth?.user);
+  const currentUser = useSelector((state) => state.user?.currentUser);
+  const activeUser = currentUser || authUser;
+  const userRoles =
+    activeUser?.roles?.map((r) => (typeof r === "string" ? r : r.name)?.replace(/^ROLE_/, "").toUpperCase()) || [];
+  const isManagerOrAdmin = userRoles.some((role) => role === "ADMIN" || role === "MANAGE");
 
   const [cash, setCash] = useState(INITIAL_CASH_STATE);
   const [note, setNote] = useState("");
@@ -275,11 +281,21 @@ export default function SettlementPos() {
 
           <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center flex-shrink-0">
             <button
-              onClick={() => navigate("/pos/shift-history")}
-              className="h-11 px-4 rounded-xl border-2 border-border-strong bg-surface dark:bg-[#382D25] hover:bg-surface-elevated text-sm font-bold text-content-primary transition flex items-center gap-2 cursor-pointer active:scale-95"
-              title="Xem lịch sử các ca đã kết toán"
+              type="button"
+              disabled={!isManagerOrAdmin}
+              onClick={() => isManagerOrAdmin && navigate("/pos/shift-history")}
+              className={`h-11 px-4 rounded-xl border-2 text-sm font-bold transition flex items-center gap-2 ${
+                isManagerOrAdmin
+                  ? "border-border-strong bg-surface dark:bg-[#382D25] hover:bg-surface-elevated text-content-primary cursor-pointer active:scale-95"
+                  : "border-border bg-canvas-subtle text-content-muted opacity-45 blur-[0.3px] cursor-not-allowed select-none"
+              }`}
+              title={
+                isManagerOrAdmin
+                  ? "Xem lịch sử các ca đã kết toán"
+                  : "Chỉ tài khoản Quản lý / Admin mới xem được lịch sử kết toán ca"
+              }
             >
-              <ClockIcon className="w-4 h-4 text-brand-500" />
+              <ClockIcon className={`w-4 h-4 ${isManagerOrAdmin ? "text-brand-500" : "text-content-muted"}`} />
               <span>Lịch sử ca</span>
             </button>
             <button

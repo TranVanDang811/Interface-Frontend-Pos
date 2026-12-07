@@ -106,15 +106,15 @@ export default function PaymentMethodBreakdown({ daily, darkMode = false }) {
   );
 
   return (
-    <div className="bg-surface border border-border/90 rounded-2xl p-4 sm:p-6 shadow-pos-card flex flex-col justify-between h-full min-w-0">
+    <div className="bg-surface border border-border rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full min-w-0">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-2.5 mb-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-secondary-50 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-300 border border-secondary-200/80 dark:border-secondary-600/30 flex items-center justify-center flex-shrink-0">
-            <CreditCardIcon className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-lg bg-canvas-subtle text-brand-700 dark:text-accent-300 border border-border flex items-center justify-center flex-shrink-0">
+            <CreditCardIcon className="w-4.5 h-4.5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-content-heading tracking-tight">
+            <h2 className="text-base font-semibold text-content-heading tracking-tight">
               Kênh Thanh Toán Hôm Nay
             </h2>
             <p className="text-xs text-content-muted mt-0.5">
@@ -124,7 +124,7 @@ export default function PaymentMethodBreakdown({ daily, darkMode = false }) {
         </div>
 
         {breakdown.totalRefund > 0 && (
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30 flex-shrink-0 tabular-nums">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-800/40 flex-shrink-0 tabular-nums">
             Hoàn: {formatMoney(breakdown.totalRefund)}
           </span>
         )}
@@ -133,19 +133,19 @@ export default function PaymentMethodBreakdown({ daily, darkMode = false }) {
       {/* Content */}
       {breakdown.entries.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 rounded-xl bg-canvas-subtle border border-dashed border-border">
-          <div className="w-12 h-12 rounded-2xl bg-surface border border-border flex items-center justify-center text-content-muted mb-3">
-            <CreditCardIcon className="w-6 h-6 opacity-60" />
+          <div className="w-11 h-11 rounded-xl bg-surface border border-border flex items-center justify-center text-content-muted mb-3">
+            <CreditCardIcon className="w-5 h-5 opacity-70" />
           </div>
           <p className="text-sm font-semibold text-content-primary">
             Chưa có thanh toán hôm nay
           </p>
-          <p className="text-xs text-content-muted mt-1 max-w-[230px]">
+          <p className="text-xs text-content-muted mt-1 max-w-[240px]">
             Biểu đồ phân bổ Tiền mặt, Chuyển khoản và Ví sẽ hiển thị ngay khi phát sinh giao dịch.
           </p>
           <button
             type="button"
             onClick={() => navigate("/pos")}
-            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors"
+            className="mt-4 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors"
           >
             <ShoppingBagIcon className="w-3.5 h-3.5" />
             <span>Mở quầy POS tạo đơn</span>
@@ -163,7 +163,7 @@ export default function PaymentMethodBreakdown({ daily, darkMode = false }) {
             />
           </div>
 
-          <div className="space-y-2.5 pt-2 border-t border-border-subtle">
+          <div className="space-y-2.5 pt-3 border-t border-border-subtle">
             {breakdown.entries.map((item) => {
               const pct =
                 breakdown.totalMethodAmount > 0
@@ -178,15 +178,15 @@ export default function PaymentMethodBreakdown({ daily, darkMode = false }) {
                         className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span className="font-semibold text-content-primary truncate">
+                      <span className="font-medium text-content-primary truncate">
                         {item.label}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0 tabular-nums">
-                      <span className="text-[11px] font-semibold text-content-muted">
+                      <span className="text-xs text-content-muted">
                         {pct}%
                       </span>
-                      <span className="font-bold text-content-heading">
+                      <span className="font-semibold text-content-heading">
                         {formatMoney(item.amount)}
                       </span>
                     </div>

@@ -299,10 +299,10 @@ export function Suppliers() {
             <Button
               size="sm"
               onClick={handleOpenAddModal}
-              className="flex items-center gap-2 normal-case py-2.5 px-4 font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm transition text-xs"
+              className="flex items-center gap-2 normal-case h-10 px-4 font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors text-xs"
             >
               <PlusIcon className="h-4 w-4" />
-              + Thêm Nhà Cung Cấp
+              Thêm nhà cung cấp
             </Button>
           </div>
         }
@@ -339,12 +339,12 @@ export function Suppliers() {
           value={kpiData.totalProductsSupplied.toLocaleString()}
           subtitle={`${kpiData.totalImportOrders.toLocaleString()} đơn nhập hàng`}
           icon={CubeIcon}
-          iconColor="purple"
+          iconColor="neutral"
         />
       </div>
 
       {/* FILTER & SEARCH BAR */}
-      <Card className="border border-border bg-surface shadow-pos-card p-4 sm:p-5 rounded-2xl">
+      <Card className="border border-border bg-surface p-4 sm:p-5 rounded-xl shadow-none">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Search input */}
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
@@ -429,7 +429,7 @@ export function Suppliers() {
       </Card>
 
       {/* SUPPLIERS TABLE */}
-      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         <CardBody className="overflow-x-auto p-0">
           {loading ? (
             <TableSkeleton rows={8} cols={7} />
@@ -469,7 +469,7 @@ export function Suppliers() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] table-auto text-left">
                 <thead>
-                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
+                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-xs font-semibold">
                     <th className="py-3.5 px-5">Mã NCC</th>
                     <th className="py-3.5 px-5">Tên Nhà Cung Cấp</th>
                     <th className="py-3.5 px-5">Liên Hệ</th>
@@ -711,7 +711,7 @@ export function Suppliers() {
 
                 {/* Supplier Name */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Tên Nhà Cung Cấp <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -729,7 +729,7 @@ export function Suppliers() {
                 {/* Phone & Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                       Số điện thoại
                     </label>
                     <input
@@ -744,7 +744,7 @@ export function Suppliers() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                       Email liên hệ
                     </label>
                     <input
@@ -761,7 +761,7 @@ export function Suppliers() {
 
                 {/* Address */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Địa chỉ trụ sở / kho bãi
                   </label>
                   <textarea

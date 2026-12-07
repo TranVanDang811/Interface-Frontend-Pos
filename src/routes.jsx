@@ -1,7 +1,7 @@
+import { lazy } from "react";
 import {
   HomeIcon,
   ArchiveBoxIcon,
-  CubeIcon,
   TagIcon,
   ArrowDownTrayIcon,
   ClipboardDocumentCheckIcon,
@@ -22,25 +22,25 @@ import {
   ClockIcon,
   ScaleIcon,
 } from "@heroicons/react/24/solid";
-import { Home } from "@/pages/dashboard";
-import { AiAssistant } from "@/pages/dashboard/AiAssistant";
-import { SignIn, SignUp } from "@/pages/auth";
-import Products from "./pages/dashboard/products";
-import AddProduct from "./pages/product/AddProduct";
-import ImportOrders from "./pages/dashboard/ImportOrders";
-import ConfirmedImportOrders from "./pages/dashboard/ConfirmedImportOrders";
-import Users from "./pages/dashboard/users";
-import Customers from "./pages/customers";
-import Payments from "./pages/dashboard/payments";
-import Categorys from "./pages/dashboard/categorys";
-import Suppliers from "./pages/dashboard/suppliers";
-import Discounts from "./pages/dashboard/discounts";
-import POS from "./layouts/pos";
-import ChangePassword from "./pages/auth/ChangePassword";
-import Orders from "./pages/dashboard/orders";
-import ProductsHistory from "./pages/dashboard/ProductsHistory";
-import AuditLogs from "./pages/dashboard/AuditLogs";
-import ShiftHistory from "./pages/dashboard/ShiftHistory";
+
+const Home = lazy(() => import("@/pages/dashboard/home").then((m) => ({ default: m.Home || m.default })));
+const AiAssistant = lazy(() => import("@/pages/dashboard/AiAssistant").then((m) => ({ default: m.AiAssistant || m.default })));
+const SignIn = lazy(() => import("@/pages/auth/sign-in").then((m) => ({ default: m.SignIn || m.default })));
+const SignUp = lazy(() => import("@/pages/auth/sign-up").then((m) => ({ default: m.SignUp || m.default })));
+const Products = lazy(() => import("./pages/dashboard/products"));
+const ImportOrders = lazy(() => import("./pages/dashboard/ImportOrders"));
+const ConfirmedImportOrders = lazy(() => import("./pages/dashboard/ConfirmedImportOrders").then((m) => ({ default: m.ConfirmedImportOrders || m.default })));
+const Users = lazy(() => import("./pages/dashboard/users"));
+const Customers = lazy(() => import("./pages/customers"));
+const Payments = lazy(() => import("./pages/dashboard/payments"));
+const Categorys = lazy(() => import("./pages/dashboard/categorys"));
+const Suppliers = lazy(() => import("./pages/dashboard/suppliers"));
+const Discounts = lazy(() => import("./pages/dashboard/discounts"));
+const ChangePassword = lazy(() => import("./pages/auth/ChangePassword"));
+const Orders = lazy(() => import("./pages/dashboard/orders"));
+const ProductsHistory = lazy(() => import("./pages/dashboard/ProductsHistory"));
+const AuditLogs = lazy(() => import("./pages/dashboard/AuditLogs"));
+const ShiftHistory = lazy(() => import("./pages/dashboard/ShiftHistory"));
 
 const icon = {
   className: "w-5 h-5 text-inherit",

@@ -45,23 +45,22 @@ export function OrderDetail() {
 
   return (
     <div className="mt-4 sm:mt-8 mb-8 flex flex-col gap-6">
-      <Card className="border border-border shadow-sm bg-surface overflow-hidden">
-        <div className="mb-4 sm:mb-6 p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-brand-800 via-brand-700 to-secondary-800 text-white flex flex-wrap items-center justify-between gap-3 shadow-md">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
+        <div className="p-4 sm:p-6 border-b border-border bg-surface flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <Typography variant="h6" color="white" className="font-bold flex flex-wrap items-center gap-2 text-base sm:text-lg">
-              <ShoppingBagIcon className="w-5 h-5 text-accent-300 shrink-0" />
+            <Typography variant="h6" className="font-bold text-content-heading flex flex-wrap items-center gap-2 text-base sm:text-lg">
+              <ShoppingBagIcon className="w-5 h-5 text-brand-600 dark:text-accent-400 shrink-0" />
               <span className="break-all">Chi Tiết Đơn Hàng: {orderDetail?.orderCode || id}</span>
             </Typography>
-            <Typography variant="small" className="text-brand-100 font-mono text-xs mt-0.5 break-all">
+            <Typography variant="small" className="text-content-muted font-mono text-xs mt-0.5 break-all">
               ID Hệ thống: {id}
             </Typography>
           </div>
 
           <Button
             size="sm"
-            color="white"
-            variant="text"
-            className="flex items-center gap-2 normal-case font-semibold bg-white/10 hover:bg-white/20 text-white shrink-0"
+            variant="outlined"
+            className="flex items-center gap-2 normal-case font-medium border-border text-content-primary hover:bg-canvas-subtle rounded-xl h-9 px-3.5 shrink-0"
             onClick={() => navigate(-1)}
           >
             <ArrowLeftIcon className="h-4 w-4" />
@@ -71,14 +70,14 @@ export function OrderDetail() {
 
         <CardBody className="px-0 pt-0 pb-6">
           {/* Order Info Cards */}
-          <div className="p-4 sm:p-6 border-b border-border bg-surface-elevated">
+          <div className="p-4 sm:p-6 border-b border-border bg-canvas-subtle/50">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               {/* Khách hàng */}
               <div>
-                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Khách Hàng
                 </Typography>
-                <Typography className="font-bold text-content-primary mt-1 text-sm">
+                <Typography className="font-semibold text-content-primary mt-1 text-sm">
                   {payment?.fullName || "Khách vãng lai"}
                 </Typography>
                 {payment?.userPhone && (
@@ -90,7 +89,7 @@ export function OrderDetail() {
 
               {/* Trạng thái đơn */}
               <div>
-                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Trạng Thái Đơn
                 </Typography>
                 <div className="mt-1">
@@ -100,20 +99,20 @@ export function OrderDetail() {
 
               {/* Thời gian tạo */}
               <div>
-                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Thời Gian Tạo
                 </Typography>
-                <Typography className="font-semibold text-content-primary mt-1 text-sm">
+                <Typography className="font-medium text-content-primary mt-1 text-sm">
                   {formatDateTime(payment?.paymentDate || orderDetail?.createdAt)}
                 </Typography>
               </div>
 
               {/* Tổng tiền hàng */}
               <div>
-                <Typography variant="small" className="text-xs font-bold text-content-secondary uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Tổng Tiền Hàng
                 </Typography>
-                <Typography className="font-bold text-content-primary mt-1 text-sm">
+                <Typography className="font-semibold text-content-primary mt-1 text-sm">
                   {(orderDetail?.totalPrice || 0).toLocaleString("vi-VN")} đ
                 </Typography>
               </div>
@@ -123,10 +122,10 @@ export function OrderDetail() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-5 pt-4 border-t border-border">
               {/* Voucher */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Voucher / Giảm Giá
                 </Typography>
-                <Typography className="font-bold text-red-500 mt-1 text-sm">
+                <Typography className="font-semibold text-rose-600 dark:text-rose-400 mt-1 text-sm">
                   {orderDetail?.discountCode
                     ? `[${orderDetail.discountCode}] -${(orderDetail?.discountAmount || 0).toLocaleString("vi-VN")} đ`
                     : "Không áp dụng"}
@@ -135,10 +134,10 @@ export function OrderDetail() {
 
               {/* Giảm từ điểm */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Giảm Từ Điểm Tích Lũy
                 </Typography>
-                <Typography className="font-bold text-brand-600 mt-1 text-sm">
+                <Typography className="font-semibold text-brand-600 dark:text-accent-400 mt-1 text-sm">
                   {payment?.pointDiscount > 0
                     ? `-${(payment.pointDiscount).toLocaleString("vi-VN")} đ`
                     : "0 đ"}
@@ -147,20 +146,20 @@ export function OrderDetail() {
 
               {/* Tổng tiền thực trả */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Tổng Tiền Thực Trả
                 </Typography>
-                <Typography className="font-extrabold text-emerald-700 mt-1 text-base">
+                <Typography className="font-bold text-emerald-700 dark:text-emerald-400 mt-1 text-base">
                   {(payment?.amount || orderDetail?.finalAmount || 0).toLocaleString("vi-VN")} đ
                 </Typography>
               </div>
 
               {/* Phương thức TT nếu có */}
               <div>
-                <Typography variant="small" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <Typography variant="small" className="text-xs font-semibold text-content-secondary">
                   Phương Thức TT
                 </Typography>
-                <Typography className="font-semibold text-gray-800 mt-1 text-sm">
+                <Typography className="font-medium text-content-primary mt-1 text-sm">
                   {payment?.method || (orderDetail?.status === "PAID" ? "Đã ghi nhận" : "Chưa thanh toán")}
                 </Typography>
               </div>
@@ -197,7 +196,7 @@ export function OrderDetail() {
                       >
                         <Typography
                           variant="small"
-                          className="text-[11px] font-bold uppercase text-content-secondary tracking-wider"
+                          className="text-xs font-semibold text-content-secondary"
                         >
                           {el}
                         </Typography>

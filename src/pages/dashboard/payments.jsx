@@ -315,49 +315,43 @@ export function Payments() {
     switch (m) {
       case "CASH":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
             Tiền mặt
           </span>
         );
       case "BANK_TRANSFER":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-secondary-50 text-secondary-700 dark:bg-secondary-950/40 dark:text-secondary-400 border border-secondary-200 dark:border-secondary-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-secondary-500"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-accent-300 border border-brand-200 dark:border-brand-800/50">
             Chuyển khoản
           </span>
         );
       case "MOMO":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-400 border border-pink-200 dark:border-pink-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-subtle text-content-primary border border-border">
             Ví MoMo
           </span>
         );
       case "CREDIT_CARD":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400 border border-purple-200 dark:border-purple-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-subtle text-content-primary border border-border">
             Thẻ ngân hàng
           </span>
         );
       case "VNPAY":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-subtle text-content-primary border border-border">
             VNPay
           </span>
         );
       case "ZALOPAY":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400 border border-sky-200 dark:border-sky-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-subtle text-content-primary border border-border">
             ZaloPay
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-elevated text-content-secondary border border-border">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-elevated text-content-secondary border border-border">
             {m || "Khác"}
           </span>
         );
@@ -388,7 +382,7 @@ export function Payments() {
             </Button>
             <Button
               size="sm"
-              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white normal-case text-xs font-semibold rounded-xl px-4 py-2.5 shadow-sm transition"
+              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white normal-case text-xs font-semibold rounded-xl h-10 px-4 transition-colors"
               onClick={() => navigate("/pos")}
             >
               <ShoppingBagIcon className="w-4 h-4" />
@@ -405,7 +399,7 @@ export function Payments() {
       />
 
       {/* ===== BỘ LỌC & TÌM KIẾM NÂNG CAO ===== */}
-      <Card className="border border-border bg-surface shadow-sm rounded-2xl p-4 sm:p-5">
+      <Card className="border border-border bg-surface rounded-xl p-4 sm:p-5 shadow-none">
         <form onSubmit={handleSearchSubmit} className="flex flex-col gap-4">
           {/* Hàng 1: Nút chọn khoảng thời gian nhanh */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
@@ -562,7 +556,7 @@ export function Payments() {
             <Button
               type="submit"
               size="sm"
-              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-sm px-4 py-2"
+              className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs rounded-xl h-10 px-4"
             >
               <FunnelIcon className="w-3.5 h-3.5" />
               <span>Áp dụng lọc</span>
@@ -572,7 +566,7 @@ export function Payments() {
       </Card>
 
       {/* ===== BẢNG DỮ LIỆU GIAO DỊCH THANH TOÁN ===== */}
-      <Card className="border border-border bg-surface rounded-2xl shadow-sm overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         <CardBody className="px-0 pt-0 pb-2">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] table-auto text-left">
@@ -593,7 +587,7 @@ export function Payments() {
                       key={el}
                       className="py-3.5 px-5 text-left border-b border-border"
                     >
-                      <span className="text-[11px] font-bold uppercase text-content-secondary tracking-wider">
+                      <span className="text-xs font-semibold text-content-secondary">
                         {el}
                       </span>
                     </th>
@@ -666,13 +660,13 @@ export function Payments() {
                                 {payment.fullName || "Khách thành viên"}
                               </span>
                               {payment.userPhone && (
-                                <span className="text-[11px] font-mono text-content-secondary">
+                                <span className="text-xs font-mono text-content-secondary">
                                   {payment.userPhone}
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-surface-elevated text-content-secondary border border-border">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-canvas-subtle text-content-secondary border border-border">
                               Khách vãng lai
                             </span>
                           )}
@@ -690,7 +684,7 @@ export function Payments() {
                               {formatMoney(payment.amount)}
                             </span>
                             {payment.pointDiscount > 0 && (
-                              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
+                              <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
                                 -Giảm điểm: {formatMoney(payment.pointDiscount)}
                               </span>
                             )}

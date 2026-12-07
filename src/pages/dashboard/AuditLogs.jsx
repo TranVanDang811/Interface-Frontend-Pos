@@ -26,6 +26,7 @@ const MODULES = [
   { value: "INVENTORY", label: "Kho & Hàng hóa" },
   { value: "SHIFT", label: "Ca làm việc" },
   { value: "VOUCHER", label: "Khuyến mãi & Điểm" },
+  { value: "LOYALTY", label: "Khách hàng & Tích điểm" },
   { value: "USER", label: "Nhân sự & Tài khoản" },
 ];
 
@@ -218,6 +219,7 @@ export default function AuditLogs() {
       INVENTORY: "bg-purple-500/10 text-purple-500 border-purple-500/20",
       SHIFT: "bg-amber-500/10 text-amber-500 border-amber-500/20",
       VOUCHER: "bg-pink-500/10 text-pink-500 border-pink-500/20",
+      LOYALTY: "bg-teal-500/10 text-teal-600 border-teal-500/25",
       USER: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
     };
     const cls = map[mod] || "bg-slate-500/10 text-slate-400 border-slate-500/20";
@@ -231,19 +233,19 @@ export default function AuditLogs() {
   return (
     <div className="mt-4 mb-8 flex flex-col gap-6">
       {/* ===== TIÊU ĐỀ TRANG ===== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border p-4 sm:p-6 rounded-2xl shadow-pos-card">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border p-5 sm:p-6 rounded-xl">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0 border border-brand-500/20">
-            <ShieldCheckIcon className="w-6 h-6 sm:w-7 sm:h-7" />
+          <div className="w-10 h-10 rounded-lg bg-canvas-subtle text-brand-700 dark:text-accent-300 flex items-center justify-center shrink-0 border border-border">
+            <ShieldCheckIcon className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-2xl font-black text-content-primary tracking-tight flex flex-wrap items-center gap-2">
+            <h1 className="text-lg sm:text-2xl font-bold text-content-heading tracking-tight flex flex-wrap items-center gap-2">
               Nhật Ký Hoạt Động Hệ Thống
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 border border-rose-500/20 uppercase tracking-widest">
+              <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-800/40">
                 Chỉ Admin
               </span>
             </h1>
-            <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
+            <p className="text-xs sm:text-sm text-content-muted mt-0.5">
               Giám sát toàn diện mọi thao tác nhạy cảm, giao dịch thu ngân, phân quyền và biến động kho.
             </p>
           </div>
@@ -255,7 +257,7 @@ export default function AuditLogs() {
             loadStats();
           }}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-xs font-bold text-content-primary transition-all disabled:opacity-50 self-start sm:self-auto shrink-0"
+          className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-surface hover:bg-canvas-subtle border border-border text-xs font-medium text-content-primary transition-colors disabled:opacity-50 self-start sm:self-auto shrink-0"
         >
           <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           Làm mới
@@ -265,80 +267,80 @@ export default function AuditLogs() {
       {/* ===== KPI CARDS (THỐNG KÊ NHANH TRONG NGÀY) ===== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Tổng thao tác */}
-        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">
+            <p className="text-xs font-medium text-content-muted">
               Tổng thao tác hôm nay
             </p>
-            <h3 className="text-2xl font-black text-content-primary mt-1">
+            <h3 className="text-2xl font-bold text-content-heading mt-1 tabular-nums">
               {statsLoading ? "..." : (stats?.totalToday || 0).toLocaleString("vi-VN")}
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               Ghi nhận từ mọi phân hệ
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-canvas-subtle border border-border text-brand-700 dark:text-accent-300 flex items-center justify-center shrink-0">
             <ClockIcon className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 2: Thao tác nhạy cảm */}
-        <div className="bg-surface border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-rose-200 dark:border-rose-800/50 rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-rose-500 uppercase tracking-wider flex items-center gap-1">
+            <p className="text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1">
               Thao tác nhạy cảm
             </p>
-            <h3 className="text-2xl font-black text-rose-500 mt-1">
+            <h3 className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1 tabular-nums">
               {statsLoading ? "..." : (stats?.sensitiveToday || 0).toLocaleString("vi-VN")}
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               Hủy đơn, thất bại, in lại
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <ExclamationTriangleIcon className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 3: Nhân sự thao tác */}
-        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">
+            <p className="text-xs font-medium text-content-muted">
               Nhân sự hoạt động
             </p>
-            <h3 className="text-2xl font-black text-content-primary mt-1">
+            <h3 className="text-2xl font-bold text-content-heading mt-1 tabular-nums">
               {statsLoading ? "..." : (stats?.distinctActorsToday || 0)}
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               Tài khoản phát sinh giao dịch
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <UserIcon className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 4: Top nhân viên hoạt động */}
-        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card flex items-center justify-between">
+        <div className="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">
+            <p className="text-xs font-medium text-content-muted">
               Tích cực nhất hôm nay
             </p>
-            <h3 className="text-lg font-black text-content-primary mt-1 truncate max-w-[150px]">
+            <h3 className="text-lg font-bold text-content-heading mt-1 truncate max-w-[150px]">
               {statsLoading ? "..." : stats?.topActors?.[0]?.actor || "Chưa có"}
             </h3>
-            <p className="text-[11px] text-content-secondary mt-1">
+            <p className="text-xs text-content-secondary mt-1">
               {stats?.topActors?.[0]?.count ? `${stats.topActors[0].count} thao tác` : "Hôm nay"}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-canvas-subtle border border-border text-content-secondary flex items-center justify-center shrink-0">
             <SparklesIcon className="w-5 h-5" />
           </div>
         </div>
       </div>
 
       {/* ===== BỘ LỌC THÔNG MINH (FILTER BAR) ===== */}
-      <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-pos-card space-y-4">
+      <div className="bg-surface border border-border rounded-xl p-4 sm:p-5 space-y-4">
         {/* Hàng 1: Preset ngày */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
           <div className="flex items-center gap-2 flex-wrap">
@@ -356,11 +358,10 @@ export default function AuditLogs() {
                   key={item.id}
                   type="button"
                   onClick={() => handleDatePreset(item.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                    datePreset === item.id
-                      ? "bg-brand-500 text-white shadow-xs"
-                      : "text-content-secondary hover:text-content-primary"
-                  }`}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${datePreset === item.id
+                    ? "bg-brand-500 text-white shadow-xs"
+                    : "text-content-secondary hover:text-content-primary"
+                    }`}
                 >
                   {item.label}
                 </button>
@@ -437,13 +438,13 @@ export default function AuditLogs() {
       </div>
 
       {/* ===== BẢNG DANH SÁCH NHẬT KÝ ===== */}
-      <div className="bg-surface border border-border rounded-2xl shadow-pos-card overflow-hidden">
+      <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-content-primary">
+            <span className="text-sm font-semibold text-content-heading">
               Danh Sách Nhật Ký Hoạt Động
             </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-brand-500/10 text-brand-500">
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-accent-300 border border-brand-200 dark:border-brand-700/40">
               {totalElements.toLocaleString("vi-VN")} bản ghi
             </span>
           </div>
@@ -456,7 +457,7 @@ export default function AuditLogs() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-surface-elevated/60 text-content-muted font-bold uppercase tracking-wider border-b border-border">
+              <tr className="bg-canvas-subtle/80 text-content-secondary font-semibold border-b border-border">
                 <th className="py-3 px-4">Thời gian</th>
                 <th className="py-3 px-4">Người thực hiện</th>
                 <th className="py-3 px-4">Phân hệ</th>
@@ -491,7 +492,7 @@ export default function AuditLogs() {
                       <div className="font-bold text-content-primary">
                         {formatDateTime(item.occurredAt)}
                       </div>
-                      <div className="text-[11px] text-content-muted">
+                      <div className="text-xs text-content-muted">
                         ID: {item.id ? item.id.substring(0, 8) : "--"}
                       </div>
                     </td>
@@ -518,7 +519,7 @@ export default function AuditLogs() {
                       <div className="font-bold text-content-primary truncate">
                         {item.summary}
                       </div>
-                      <div className="text-[11px] text-content-muted truncate flex items-center gap-1.5 mt-0.5">
+                      <div className="text-xs text-content-muted truncate flex items-center gap-1.5 mt-0.5">
                         <span className="font-mono text-content-secondary">
                           {item.aggregateId}
                         </span>
@@ -593,18 +594,18 @@ export default function AuditLogs() {
       {/* ===== POPUP MODAL XEM CHI TIẾT (PAYLOAD JSON) ===== */}
       {detailModal.open && detailModal.item && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-surface border border-border rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-surface border border-border rounded-2xl w-full max-w-2xl shadow-pos-modal flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="p-5 border-b border-border flex items-center justify-between bg-surface-elevated/50">
+            <div className="p-5 border-b border-border flex items-center justify-between bg-canvas-subtle/60">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center border border-brand-500/20">
+                <div className="w-8 h-8 rounded-lg bg-canvas-subtle text-brand-700 dark:text-accent-300 flex items-center justify-center border border-border">
                   <ShieldCheckIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-content-primary">
+                  <h3 className="font-semibold text-sm text-content-primary">
                     Chi Tiết Bản Ghi Nhật Ký
                   </h3>
-                  <p className="text-[11px] text-content-muted">
+                  <p className="text-xs text-content-muted">
                     Event ID: {detailModal.item.eventId}
                   </p>
                 </div>
@@ -664,7 +665,7 @@ export default function AuditLogs() {
                   </span>
                   <button
                     onClick={handleCopyJson}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-500 hover:text-brand-600 transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 dark:text-accent-400 hover:underline transition-colors"
                   >
                     <ClipboardDocumentCheckIcon className="w-3.5 h-3.5" />
                     {detailModal.copied ? "Đã sao chép!" : "Sao chép JSON"}

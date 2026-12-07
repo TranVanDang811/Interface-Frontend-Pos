@@ -11,9 +11,9 @@ import { Link } from "react-router-dom";
 export function SignUp() {
   return (
     <section className="m-8 flex bg-canvas text-content-primary">
-      <div className="w-2/5 h-full hidden lg:flex flex-col items-center justify-center bg-gradient-to-br from-brand-800 via-brand-700 to-secondary-800 rounded-3xl p-8 text-white shadow-xl min-h-[600px]">
+      <div className="w-2/5 h-full hidden lg:flex flex-col items-center justify-center bg-brand-700 rounded-2xl p-8 text-white border border-brand-800 min-h-[600px]">
         <div className="text-center">
-          <div className="w-20 h-20 mx-auto mb-6 bg-black rounded-2xl flex items-center justify-center overflow-hidden border border-white/20 shadow-xl p-1.5">
+          <div className="w-20 h-20 mx-auto mb-6 bg-black rounded-2xl flex items-center justify-center overflow-hidden border border-white/20 p-1.5">
             <img
               src="/img/logo-ct.png"
               alt="DANGCAP POS"

@@ -98,7 +98,7 @@ export default function DashboardKpiGrid({ dashboard, daily }) {
 
       <StatCard
         icon={UserGroupIcon}
-        iconColor="purple"
+        iconColor="neutral"
         title="Khách Hàng Hôm Nay"
         value={metrics.totalCustomers.toLocaleString("vi-VN")}
         badge={`+${metrics.newMembers} hội viên`}
@@ -113,11 +113,11 @@ export default function DashboardKpiGrid({ dashboard, daily }) {
 
       <StatCard
         icon={CalendarDaysIcon}
-        iconColor="amber"
+        iconColor="brand"
         title="Doanh Thu Tháng Này"
         value={formatMoney(metrics.monthRev)}
         badge={currentMonthLabel}
-        badgeColor="amber"
+        badgeColor="neutral"
         subtitle={`7 ngày qua: ${formatMoney(metrics.weekRev)}`}
         onClick={() => navigate("/dashboard/sales-history")}
       />

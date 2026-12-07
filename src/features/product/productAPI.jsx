@@ -15,6 +15,20 @@ export default {
     }).then((res) => res.data);
   },
 
+  // Update auto-reorder thresholds only (ADMIN or MANAGE)
+  updateAutoReorderSettings: (id, payload) =>
+    axiosInstance.patch(`/products/${id}/auto-reorder`, payload)
+      .then((res) => res.data),
+
+  // Get and update BOM recipes for prepared products
+  getProductRecipes: (id) =>
+    axiosInstance.get(`/products/${id}/recipes`)
+      .then((res) => res.data),
+
+  updateProductRecipes: (id, items) =>
+    axiosInstance.put(`/products/${id}/recipes`, { items })
+      .then((res) => res.data),
+
   // Get products (pagination)
   getProducts: (page = 1, size = 5) =>
     axiosInstance.get("/products", { params: { page, size } })

@@ -283,10 +283,10 @@ export function Categories() {
             <Button
               size="sm"
               onClick={handleOpenAddModal}
-              className="flex items-center gap-2 normal-case py-2.5 px-4 font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm transition text-xs"
+              className="flex items-center gap-2 normal-case h-10 px-4 font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors text-xs"
             >
               <FolderPlusIcon className="h-4 w-4" />
-              + Thêm Danh mục
+              Thêm danh mục
             </Button>
           </div>
         }
@@ -323,12 +323,12 @@ export function Categories() {
           value={kpiData.totalProducts.toLocaleString()}
           subtitle="Phân bổ trong hệ thống"
           icon={CubeIcon}
-          iconColor="purple"
+          iconColor="neutral"
         />
       </div>
 
       {/* FILTER & SEARCH BAR */}
-      <Card className="border border-border bg-surface shadow-pos-card p-4 sm:p-5 rounded-2xl">
+      <Card className="border border-border bg-surface p-4 sm:p-5 rounded-xl shadow-none">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Search Input */}
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
@@ -415,7 +415,7 @@ export function Categories() {
       </Card>
 
       {/* CATEGORIES TABLE */}
-      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         <CardBody className="overflow-x-auto p-0">
           {loading ? (
             <TableSkeleton rows={8} cols={6} />
@@ -455,7 +455,7 @@ export function Categories() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] table-auto text-left">
                 <thead>
-                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
+                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-xs font-semibold">
                     <th className="py-3.5 px-5">Mã Danh mục</th>
                     <th className="py-3.5 px-5">Tên Danh mục</th>
                     <th className="py-3.5 px-5">Mô tả</th>
@@ -641,7 +641,7 @@ export function Categories() {
 
                 {/* Name */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Tên Danh mục <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -654,14 +654,14 @@ export function Categories() {
                     }
                     className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   />
-                  <span className="text-[11px] text-content-secondary mt-1 block">
+                  <span className="text-xs text-content-secondary mt-1 block">
                     Tên danh mục cần ngắn gọn, rõ ràng và không được trùng lặp.
                   </span>
                 </div>
 
                 {/* Prefix Code */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Mã tiền tố sản phẩm (2 chữ số)
                   </label>
                   <input
@@ -674,14 +674,14 @@ export function Categories() {
                     }
                     className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs font-mono font-bold text-content-primary placeholder-content-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   />
-                  <span className="text-[11px] text-content-secondary mt-1 block">
+                  <span className="text-xs text-content-secondary mt-1 block">
                     Để trống nếu muốn hệ thống tự cấp tiền tố tiếp theo (11, 12...). Nguyên liệu quy định là 99.
                   </span>
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-xs font-bold text-content-secondary uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-semibold text-content-secondary mb-1.5">
                     Mô tả Danh mục
                   </label>
                   <textarea

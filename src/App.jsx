@@ -16,6 +16,7 @@ const SettlementPos = lazy(() => import("@/pages/pos/SettlementPos"));
 const OpenShift = lazy(() => import("@/pages/pos/OpenShift"));
 const ReprintPos = lazy(() => import("@/pages/pos/ReprintPos"));
 const ShiftHistory = lazy(() => import("@/pages/dashboard/ShiftHistory"));
+const Unauthorized = lazy(() => import("@/pages/auth/Unauthorized"));
 
 const LoadingFallback = () => (
   <div className="flex items-center justify-center min-h-screen">
@@ -28,7 +29,7 @@ const LoadingFallback = () => (
 
 function App() {
   const dispatch = useDispatch();
-  const { isAuthenticated, user, sessionRestored, loading } = useSelector((state) => state.auth);
+  const { isAuthenticated, user, sessionRestored, restoringSession } = useSelector((state) => state.auth);
 
   // Khôi phục session khi app load
   useEffect(() => {
@@ -37,8 +38,8 @@ function App() {
     }
   }, [dispatch, sessionRestored]);
 
-  // Loading khi đang check session
-  if (!sessionRestored || loading) {
+  // Loading khi đang check session (không unmount Form đăng nhập khi submit login)
+  if (!sessionRestored || restoringSession) {
     return <LoadingFallback />;
   }
 
@@ -58,13 +59,17 @@ function App() {
   }
 
   // Đã đăng nhập
-  const userRoleNames = user?.roles?.map((r) => (typeof r === "string" ? r : r.name)?.toUpperCase()) || [];
+  const userRoleNames =
+    user?.roles?.map((r) => (typeof r === "string" ? r : r.name)?.replace(/^ROLE_/, "").toUpperCase()) || [];
   const dashboardRoles = ["ADMIN", "MANAGE"];
   const hasDashboardAccess = userRoleNames.some((r) => dashboardRoles.includes(r));
+  const hasPosAccess = userRoleNames.includes("EMPLOYEE");
 
   const defaultRoute = hasDashboardAccess
     ? "/dashboard/home"
-    : "/pos";
+    : hasPosAccess
+    ? "/pos"
+    : "/unauthorized";
 
   return (
     <>
@@ -149,11 +154,14 @@ function App() {
           <Route
             path="/pos/shift-history"
             element={
-              <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGE", "EMPLOYEE"]}>
+              <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGE"]}>
                 <ShiftHistory isPosView={true} />
               </RoleProtectedRoute>
             }
           />
+
+          {/* Unauthorized fallback */}
+          <Route path="/unauthorized" element={<Unauthorized />} />
 
           {/* Root redirect */}
           <Route path="/" element={<Navigate to={defaultRoute} replace />} />

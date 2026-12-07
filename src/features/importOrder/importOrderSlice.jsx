@@ -11,6 +11,9 @@ import {
   fetchImportOrderSummary,
   fetchImportOrderDetails,
   updateReceivedQuantity,
+  previewAutoReorder,
+  runAutoReorder,
+  approveAndSendImportOrder,
 } from "./importOrderThunks";
 
 const syncOrderAndDetails = (state, updatedOrder) => {
@@ -43,6 +46,10 @@ const initialState = {
   confirmedMap: {},
   statistics: null,
   summary: null,
+
+  autoReorderPreview: [],
+  autoReorderLoading: false,
+  autoReorderRunning: false,
 };
 
 const importOrderSlice = createSlice({
@@ -175,6 +182,36 @@ const importOrderSlice = createSlice({
             };
           }
         }
+      })
+
+      // ================================
+      // APPROVE & SEND TO SUPPLIER
+      // ================================
+      .addCase(approveAndSendImportOrder.fulfilled, (state, action) => {
+        syncOrderAndDetails(state, action.payload);
+      })
+
+      // ================================
+      // AUTO-REORDER PREVIEW & RUN
+      // ================================
+      .addCase(previewAutoReorder.pending, (state) => {
+        state.autoReorderLoading = true;
+      })
+      .addCase(previewAutoReorder.fulfilled, (state, action) => {
+        state.autoReorderLoading = false;
+        state.autoReorderPreview = Array.isArray(action.payload) ? action.payload : [];
+      })
+      .addCase(previewAutoReorder.rejected, (state) => {
+        state.autoReorderLoading = false;
+      })
+      .addCase(runAutoReorder.pending, (state) => {
+        state.autoReorderRunning = true;
+      })
+      .addCase(runAutoReorder.fulfilled, (state) => {
+        state.autoReorderRunning = false;
+      })
+      .addCase(runAutoReorder.rejected, (state) => {
+        state.autoReorderRunning = false;
       });
   },
 });

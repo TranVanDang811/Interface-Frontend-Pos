@@ -3,6 +3,9 @@ import PropTypes from "prop-types";
 import { XMarkIcon } from "@heroicons/react/24/solid";
 
 const QUICK_DENOMINATIONS = [
+  { label: "+1k", value: 1000 },
+  { label: "+2k", value: 2000 },
+  { label: "+5k", value: 5000 },
   { label: "+10k", value: 10000 },
   { label: "+20k", value: 20000 },
   { label: "+50k", value: 50000 },
@@ -20,14 +23,14 @@ export default function QuickCashCalculator({
   onClear,
 }) {
   const safeCustomerMoney = Number(customerMoney) || 0;
-  const change = Math.max(0, safeCustomerMoney - totalAmount);
-  const isShort = safeCustomerMoney > 0 && safeCustomerMoney < totalAmount;
-  const shortage = Math.max(0, totalAmount - safeCustomerMoney);
 
   // Smart suggestions strictly greater than order total (avoid duplicating "Đúng số tiền")
   const smartSuggestions = useMemo(() => {
     if (totalAmount <= 0) return [];
     const suggestions = new Set();
+
+    const round10k = Math.ceil(totalAmount / 10000) * 10000;
+    if (round10k > totalAmount) suggestions.add(round10k);
 
     const round50k = Math.ceil(totalAmount / 50000) * 50000;
     if (round50k > totalAmount) suggestions.add(round50k);
@@ -44,7 +47,7 @@ export default function QuickCashCalculator({
   }, [totalAmount]);
 
   return (
-    <div className="pt-5 border-t border-border space-y-3.5">
+    <div className="pt-5 border-t border-border space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-extrabold text-content-primary uppercase tracking-wide">
           Tiền khách đưa
@@ -102,8 +105,8 @@ export default function QuickCashCalculator({
         </div>
       )}
 
-      {/* Quick Denominations */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      {/* Quick Denominations (3x3: tiền lẻ 1k-5k, tiền vừa 10k-50k, tiền lớn 100k-500k) */}
+      <div className="grid grid-cols-3 gap-2.5">
         {QUICK_DENOMINATIONS.map((denom) => (
           <button
             key={denom.value}
@@ -114,33 +117,6 @@ export default function QuickCashCalculator({
             {denom.label}
           </button>
         ))}
-      </div>
-
-      {/* Change / Shortage Banner */}
-      <div
-        className={`rounded-xl px-4 py-3.5 border flex items-center justify-between gap-2 ${
-          isShort
-            ? "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-700 dark:text-red-300"
-            : safeCustomerMoney >= totalAmount
-            ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
-            : "bg-canvas-subtle/70 border-border text-content-primary"
-        }`}
-      >
-        <span className="text-xs sm:text-sm font-bold uppercase tracking-wide">
-          {isShort ? "Khách còn thiếu" : "Tiền thối lại cho khách"}
-        </span>
-
-        <span
-          className={`text-2xl font-mono font-black ${
-            isShort
-              ? "text-red-600 dark:text-red-400"
-              : "text-emerald-600 dark:text-emerald-400"
-          }`}
-        >
-          {isShort
-            ? `-${shortage.toLocaleString()} đ`
-            : `${change.toLocaleString()} đ`}
-        </span>
       </div>
     </div>
   );

@@ -4,9 +4,19 @@
  * page margins, cutoffs, or font distortions.
  */
 
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function printThermalInvoice(htmlContent, title = "Hóa Đơn Bán Hàng") {
   if (!htmlContent) return false;
 
+  const safeTitle = escapeHtml(title);
   const printWindow = window.open("", "_blank", "width=420,height=680");
   if (!printWindow) {
     return false;
@@ -17,7 +27,7 @@ export function printThermalInvoice(htmlContent, title = "Hóa Đơn Bán Hàng"
     <html lang="vi">
     <head>
       <meta charset="utf-8" />
-      <title>${title}</title>
+      <title>${safeTitle}</title>
       <style>
         @page {
           size: 80mm auto;

@@ -3,6 +3,8 @@ import {
   fetchProducts,
   createProduct,
   updateProduct,
+  updateAutoReorderSettings,
+  updateProductRecipes,
   deleteProduct,
   changeProductStatus,
   filterProducts,
@@ -83,6 +85,28 @@ const productSlice = createSlice({
       .addCase(updateProduct.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || action.error?.message;
+      })
+
+      // Update auto-reorder settings
+      .addCase(updateAutoReorderSettings.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(updateAutoReorderSettings.fulfilled, (state, action) => {
+        state.loading = false;
+        const updated = action.payload;
+        state.list = state.list.map((p) => (p.id === updated.id ? updated : p));
+      })
+      .addCase(updateAutoReorderSettings.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error?.message;
+      })
+
+      // Update prepared product recipes (BOM)
+      .addCase(updateProductRecipes.fulfilled, (state, action) => {
+        const updated = action.payload;
+        if (updated?.id) {
+          state.list = state.list.map((p) => (p.id === updated.id ? updated : p));
+        }
       })
 
       // Delete product

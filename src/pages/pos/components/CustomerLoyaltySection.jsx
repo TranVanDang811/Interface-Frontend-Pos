@@ -6,6 +6,7 @@ export default function CustomerLoyaltySection({
   customerPhone,
   customerName,
   customer,
+  currentUser,
   usedPoints,
   pointError,
   maxAvailablePoints,
@@ -16,6 +17,32 @@ export default function CustomerLoyaltySection({
   onUseMaxPoints,
   onOpenAddCustomer,
 }) {
+  const hasStaffRole = Boolean(
+    customer?.employeeProfile ||
+      customer?.roles?.some((r) => {
+        const name = (typeof r === "string" ? r : r?.name)?.toUpperCase();
+        return (
+          name === "ADMIN" ||
+          name === "MANAGE" ||
+          name === "EMPLOYEE" ||
+          name === "ROLE_ADMIN" ||
+          name === "ROLE_MANAGE" ||
+          name === "ROLE_EMPLOYEE"
+        );
+      })
+  );
+
+  const isSelfCashierLoyalty = Boolean(
+    customer &&
+      currentUser &&
+      ((customer.id && currentUser.id && customer.id === currentUser.id) ||
+        (customer.username &&
+          currentUser.username &&
+          customer.username.toLowerCase() === currentUser.username.toLowerCase()))
+  );
+
+  const needsAutoActivation = Boolean(customer && !customer.customerProfile);
+
   return (
     <section className="p-4 sm:p-5">
       {/* Section Header */}
@@ -82,12 +109,17 @@ export default function CustomerLoyaltySection({
       {customer && (
         <div className="mt-3 bg-canvas-subtle/70 rounded-xl p-3.5 border border-border-strong flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="text-sm font-bold text-content-primary flex items-center gap-1.5">
+            <div className="text-sm font-bold text-content-primary flex items-center gap-1.5 flex-wrap">
               <SparklesIcon className="h-4 w-4 text-amber-500 shrink-0" />
               <span>{customer.fullName || customer.username}</span>
               <span className="bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-300 text-[11px] font-bold px-2 py-0.5 rounded-full">
                 {customer.customerProfile?.membershipLevel || "Thành viên"}
               </span>
+              {hasStaffRole && (
+                <span className="bg-stone-200/80 dark:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                  Nhân viên
+                </span>
+              )}
             </div>
             <div className="text-xs text-content-secondary">
               Khả dụng:{" "}
@@ -96,6 +128,18 @@ export default function CustomerLoyaltySection({
               </strong>
             </div>
           </div>
+
+          {needsAutoActivation && (
+            <div className="text-[11px] text-sky-700 dark:text-sky-300 bg-sky-50/90 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/60 rounded-lg px-2.5 py-1.5 font-medium">
+              Chưa có thẻ thành viên — hệ thống sẽ tự kích hoạt và tích điểm sau thanh toán.
+            </div>
+          )}
+
+          {isSelfCashierLoyalty && (
+            <div className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 rounded-lg px-2.5 py-1.5 font-medium">
+              Lưu ý: Đang dùng SĐT của tài khoản thu ngân đang trực ca (tự động ghi nhật ký kiểm soát).
+            </div>
+          )}
 
           <div className="flex items-center gap-2">
             <input
@@ -132,6 +176,7 @@ CustomerLoyaltySection.propTypes = {
   customerPhone: PropTypes.string,
   customerName: PropTypes.string,
   customer: PropTypes.object,
+  currentUser: PropTypes.object,
   usedPoints: PropTypes.number,
   pointError: PropTypes.string,
   maxAvailablePoints: PropTypes.number,

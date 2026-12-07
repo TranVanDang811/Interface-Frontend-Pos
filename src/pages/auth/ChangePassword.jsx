@@ -129,12 +129,12 @@ export function ChangePassword() {
 
   return (
     <section className="flex items-center justify-center min-h-screen min-h-[100dvh] bg-canvas p-4">
-      <div className="w-full max-w-md p-5 sm:p-8 bg-surface rounded-2xl shadow-pos-modal border border-border">
+      <div className="w-full max-w-md p-6 sm:p-8 bg-surface rounded-2xl border border-border">
         <div className="text-center mb-6">
-          <Typography variant="h4" className="font-extrabold text-slate-900 tracking-tight">
+          <Typography variant="h4" className="font-bold text-content-heading tracking-tight">
             Đổi Mật Khẩu
           </Typography>
-          <Typography variant="small" className="text-slate-500 mt-1 font-medium">
+          <Typography variant="small" className="text-content-muted mt-1">
             Cập nhật mật khẩu tài khoản bảo mật
           </Typography>
         </div>
@@ -142,7 +142,7 @@ export function ChangePassword() {
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           {/* OLD PASSWORD */}
           <div>
-            <Typography variant="small" className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider">
+            <Typography variant="small" className="mb-1.5 font-semibold text-content-secondary text-xs">
               Mật khẩu hiện tại
             </Typography>
 
@@ -153,13 +153,13 @@ export function ChangePassword() {
               onChange={handleChange("oldPassword")}
               placeholder="Nhập mật khẩu đang dùng"
               disabled={loading}
-              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
+              className="!border-border focus:!border-brand-600 rounded-xl"
             />
           </div>
 
           {/* NEW PASSWORD */}
           <div>
-            <Typography variant="small" className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider">
+            <Typography variant="small" className="mb-1.5 font-semibold text-content-secondary text-xs">
               Mật khẩu mới
             </Typography>
 
@@ -170,13 +170,13 @@ export function ChangePassword() {
               onChange={handleChange("newPassword")}
               placeholder="Tối thiểu 6 ký tự"
               disabled={loading}
-              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
+              className="!border-border focus:!border-brand-600 rounded-xl"
             />
           </div>
 
           {/* CONFIRM PASSWORD */}
           <div>
-            <Typography variant="small" className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider">
+            <Typography variant="small" className="mb-1.5 font-semibold text-content-secondary text-xs">
               Xác nhận mật khẩu mới
             </Typography>
 
@@ -187,7 +187,7 @@ export function ChangePassword() {
               onChange={handleChange("confirmPassword")}
               placeholder="Nhập lại mật khẩu mới"
               disabled={loading}
-              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
+              className="!border-border focus:!border-brand-600 rounded-xl"
             />
           </div>
 
@@ -197,7 +197,7 @@ export function ChangePassword() {
               size="lg"
               fullWidth
               disabled={loading}
-              className="normal-case font-bold text-sm rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 py-3"
+              className="normal-case font-semibold text-sm rounded-xl bg-brand-600 hover:bg-brand-700 text-white h-11 shadow-none"
             >
               {loading ? "Đang xử lý..." : "Lưu Thay Đổi"}
             </Button>
@@ -206,7 +206,7 @@ export function ChangePassword() {
               color="gray"
               size="sm"
               onClick={() => navigate(-1)}
-              className="normal-case text-xs font-semibold text-slate-500"
+              className="normal-case text-xs font-medium text-content-muted"
             >
               Quay lại
             </Button>

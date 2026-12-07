@@ -338,10 +338,10 @@ export function Users() {
               <Button
                 size="sm"
                 onClick={() => navigate("/dashboard/users/create")}
-                className="flex items-center gap-1.5 font-semibold text-xs py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm transition"
+                className="flex items-center gap-1.5 font-semibold text-xs h-10 px-4 bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors normal-case"
               >
                 <PlusIcon className="h-4 w-4" />
-                + Thêm Nhân Viên
+                Thêm nhân viên
               </Button>
             )}
           </div>
@@ -371,7 +371,7 @@ export function Users() {
           value={`${stats.admins + stats.managers} nhân sự`}
           subtitle={`Admin: ${stats.admins} • Manage: ${stats.managers}`}
           icon={ShieldCheckIcon}
-          iconColor="purple"
+          iconColor="neutral"
         />
 
         <StatCard
@@ -383,7 +383,7 @@ export function Users() {
         />
       </div>
 
-      <Card className="border border-border bg-surface shadow-pos-card rounded-2xl overflow-hidden">
+      <Card className="border border-border bg-surface rounded-xl overflow-hidden shadow-none">
         {/* FILTER & SEARCH BAR */}
         <div className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas-subtle/70">
           <div className="flex flex-wrap items-center gap-3 flex-1">
@@ -459,7 +459,7 @@ export function Users() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[750px] table-auto text-left">
                 <thead>
-                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-[11px] font-bold uppercase tracking-wider">
+                  <tr className="bg-canvas-subtle/80 border-b border-border text-content-secondary text-xs font-semibold">
                     {["Tài Khoản & Nhân Viên", "Vai Trò (Role)", "Vị Trí / Ca Làm", "Trạng Thái", "Ngày Tạo", "Thao Tác"].map(
                       (el) => (
                         <th
@@ -497,7 +497,7 @@ export function Users() {
                               <p className="text-xs font-bold text-content-primary">
                                 {u.fullName || u.username}
                               </p>
-                              <p className="text-[11px] text-content-secondary">
+                              <p className="text-xs text-content-secondary">
                                 @{u.username} {u.phone ? `• ${u.phone}` : ""}
                               </p>
                             </div>
@@ -523,8 +523,8 @@ export function Users() {
                             {u.employeeProfile?.position || "—"}
                           </p>
                           {u.employeeProfile?.shift && (
-                            <p className="text-[11px] text-content-secondary flex items-center gap-1 mt-0.5">
-                              <ClockIcon className="w-3 h-3 text-content-muted" />
+                            <p className="text-xs text-content-secondary flex items-center gap-1 mt-0.5">
+                              <ClockIcon className="w-3.5 h-3.5 text-content-muted" />
                               {u.employeeProfile.shift}
                             </p>
                           )}

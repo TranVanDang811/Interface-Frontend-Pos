@@ -56,7 +56,7 @@ export default function PaymentDetailModal({
           {/* Box 1: Tổng quan trạng thái & đơn hàng */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl border border-brand-200/60 dark:border-brand-900/40">
             <div>
-              <div className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
+              <div className="text-xs font-semibold text-content-secondary">
                 Mã đơn hàng
               </div>
               <button
@@ -73,7 +73,7 @@ export default function PaymentDetailModal({
             </div>
 
             <div>
-              <div className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
+              <div className="text-xs font-semibold text-content-secondary">
                 Thời gian giao dịch
               </div>
               <div className="text-xs font-semibold text-content-primary mt-1 flex items-center gap-1">
@@ -83,7 +83,7 @@ export default function PaymentDetailModal({
             </div>
 
             <div>
-              <div className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
+              <div className="text-xs font-semibold text-content-secondary">
                 Phương thức
               </div>
               <div className="mt-1">
@@ -92,7 +92,7 @@ export default function PaymentDetailModal({
             </div>
 
             <div>
-              <div className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
+              <div className="text-xs font-semibold text-content-secondary">
                 Trạng thái & Quầy POS
               </div>
               <div className="mt-1 flex items-center gap-1.5 flex-wrap">
@@ -104,7 +104,7 @@ export default function PaymentDetailModal({
 
           {/* Box 2: Thông tin khách hàng */}
           <div className="p-4 rounded-xl border border-border bg-surface-elevated/70">
-            <div className="text-[11px] font-bold text-content-secondary uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <div className="text-xs font-semibold text-content-secondary mb-2 flex items-center gap-1.5">
               <UserIcon className="w-3.5 h-3.5 text-content-muted" />
               <span>Thông tin khách hàng</span>
             </div>
@@ -159,7 +159,7 @@ export default function PaymentDetailModal({
           {/* Box 4: Lịch sử hoàn tiền (nếu có) */}
           {(payment.status === "REFUNDED" || payment.status === "PARTIALLY_REFUNDED") && (
             <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20">
-              <div className="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 mb-2 flex items-center gap-1.5">
                 <ReceiptRefundIcon className="w-4 h-4 text-amber-600" />
                 <span>Lịch sử hoàn tiền</span>
               </div>
@@ -175,7 +175,7 @@ export default function PaymentDetailModal({
                         </span>{" "}
                         - <span className="text-content-secondary">{ref.reason || "Hoàn tiền"}</span>
                       </div>
-                      <div className="text-content-muted text-[11px]">
+                      <div className="text-content-muted text-xs">
                         {formatDateTime(ref.createdAt)}
                       </div>
                     </div>

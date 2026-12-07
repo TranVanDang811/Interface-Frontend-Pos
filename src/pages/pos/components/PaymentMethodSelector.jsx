@@ -49,7 +49,7 @@ export default function PaymentMethodSelector({ selectedMethod, onSelectMethod }
         Phương thức thanh toán
       </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {PAYMENT_METHODS.map((method) => {
           const Icon = method.icon;
           const isSelected = selectedMethod === method.id;
@@ -59,7 +59,7 @@ export default function PaymentMethodSelector({ selectedMethod, onSelectMethod }
               key={method.id}
               type="button"
               onClick={() => onSelectMethod(method.id)}
-              className={`min-h-[84px] p-3.5 rounded-xl border-2 text-left transition-all duration-150 flex flex-col justify-between select-none cursor-pointer active:scale-[0.98] ${
+              className={`min-h-[92px] p-3.5 rounded-xl border-2 text-left transition-all duration-150 flex flex-col justify-between select-none cursor-pointer active:scale-[0.98] ${
                 isSelected
                   ? `${method.bgActive} shadow-sm`
                   : "border-border bg-canvas-subtle/60 dark:bg-[#2B231E] hover:border-brand-500/50 hover:bg-canvas-subtle dark:hover:bg-[#362C25]"
@@ -72,10 +72,10 @@ export default function PaymentMethodSelector({ selectedMethod, onSelectMethod }
                 )}
               </div>
               <div>
-                <div className="text-sm font-extrabold text-content-primary leading-tight">
+                <div className="text-sm font-extrabold text-content-primary leading-snug">
                   {method.name}
                 </div>
-                <div className="text-[11px] text-content-secondary mt-0.5 line-clamp-1">
+                <div className="text-[11px] text-content-secondary mt-0.5 truncate">
                   {method.subtext}
                 </div>
               </div>

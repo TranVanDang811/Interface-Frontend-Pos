@@ -192,8 +192,8 @@ export function SignIn() {
   // 👉 loading check shift
   if (checkingShift) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Typography variant="h5">
+      <div className="flex items-center justify-center min-h-screen bg-canvas text-content-primary">
+        <Typography variant="h6" className="font-semibold">
           Đang kiểm tra ca làm việc...
         </Typography>
       </div>
@@ -205,19 +205,19 @@ export function SignIn() {
 
   return (
     <section className="flex items-center justify-center min-h-screen min-h-[100dvh] bg-canvas p-4">
-      <div className="w-full max-w-md p-5 sm:p-8 bg-surface rounded-2xl shadow-pos-modal border border-border">
+      <div className="w-full max-w-md p-6 sm:p-8 bg-surface rounded-2xl border border-border">
         <div className="text-center mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-black flex items-center justify-center overflow-hidden border border-border shadow-pos-action mx-auto mb-3 p-1">
+          <div className="w-14 h-14 rounded-2xl bg-black flex items-center justify-center overflow-hidden border border-border mx-auto mb-3 p-1">
             <img
               src="/img/logo-ct.png"
               alt="DANGCAP POS"
               className="w-full h-full object-cover rounded-xl"
             />
           </div>
-          <Typography variant="h4" className="font-extrabold text-content-primary tracking-tight">
+          <Typography variant="h4" className="font-bold text-content-heading tracking-tight text-2xl">
             Đăng Nhập Hệ Thống
           </Typography>
-          <Typography variant="small" className="text-content-secondary mt-1 font-medium">
+          <Typography variant="small" className="text-content-muted mt-1 text-xs sm:text-sm">
             Quản trị chuỗi cửa hàng & điểm bán hàng POS
           </Typography>
         </div>
@@ -267,7 +267,7 @@ export function SignIn() {
           <div>
             <Typography
               variant="small"
-              className="mb-2 font-bold text-content-secondary text-xs uppercase tracking-wider"
+              className="mb-2 font-semibold text-content-secondary text-xs"
             >
               Quầy POS làm việc (cho thu ngân)
             </Typography>
@@ -281,14 +281,14 @@ export function SignIn() {
                     setTerminalId(setPosTerminalId(term.id));
                     setTerminalError("");
                   }}
-                  className={`min-h-[60px] p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer active:scale-[0.98] ${
+                  className={`min-h-[60px] p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                     terminalId === term.id
-                      ? "border-brand-600 bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-accent-300 ring-2 ring-brand-600/20"
-                      : "border-border-strong bg-surface dark:bg-[#382D25] text-content-primary hover:border-brand-400"
+                      ? "border-brand-600 bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-accent-300 ring-1 ring-brand-600"
+                      : "border-border bg-surface text-content-primary hover:border-border-strong"
                   }`}
                 >
-                  <div className="text-sm font-extrabold">{term.label}</div>
-                  <div className="text-xs text-content-secondary mt-0.5">{term.desc}</div>
+                  <div className="text-sm font-semibold">{term.label}</div>
+                  <div className="text-xs text-content-muted mt-0.5">{term.desc}</div>
                 </button>
               ))}
             </div>
@@ -297,7 +297,7 @@ export function SignIn() {
           <div>
             <Typography
               variant="small"
-              className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider"
+              className="mb-1.5 font-semibold text-content-secondary text-xs"
             >
               Tài khoản / Username
             </Typography>
@@ -309,7 +309,7 @@ export function SignIn() {
               size="lg"
               placeholder="admin, manager01, staff01..."
               disabled={loading}
-              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
+              className="!border-border focus:!border-brand-600 rounded-xl"
             />
           </div>
 
@@ -317,7 +317,7 @@ export function SignIn() {
           <div>
             <Typography
               variant="small"
-              className="mb-1.5 font-bold text-slate-700 text-xs uppercase tracking-wider"
+              className="mb-1.5 font-semibold text-content-secondary text-xs"
             >
               Mật khẩu
             </Typography>
@@ -329,7 +329,7 @@ export function SignIn() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               disabled={loading}
-              className="!border-slate-300 focus:!border-brand-600 rounded-xl"
+              className="!border-border focus:!border-brand-600 rounded-xl"
             />
           </div>
 
@@ -337,7 +337,7 @@ export function SignIn() {
           <Button
             type="submit"
             size="lg"
-            className="mt-2 normal-case font-extrabold text-base rounded-2xl bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 py-4"
+            className="mt-2 normal-case font-semibold text-sm rounded-xl bg-brand-600 hover:bg-brand-700 text-white h-12 shadow-none"
             fullWidth
             disabled={loading}
           >

@@ -60,19 +60,19 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
   };
 
   return (
-    <div className="bg-surface border border-border/90 rounded-2xl p-4 sm:p-6 shadow-pos-card flex flex-col justify-between h-full min-w-0">
+    <div className="bg-surface border border-border rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30 flex items-center justify-center flex-shrink-0">
-            <ClipboardDocumentListIcon className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-lg bg-canvas-subtle text-brand-700 dark:text-accent-300 border border-border flex items-center justify-center flex-shrink-0">
+            <ClipboardDocumentListIcon className="w-4.5 h-4.5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-content-heading tracking-tight">
+              <h2 className="text-base font-semibold text-content-heading tracking-tight">
                 Đơn Hàng Gần Đây
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-surface-elevated border border-border text-content-secondary tabular-nums">
+              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-canvas-subtle border border-border text-content-secondary tabular-nums">
                 {displayedOrders.length}
               </span>
             </div>
@@ -84,7 +84,7 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Quick Filter Tabs */}
-          <div className="inline-flex items-center p-1 rounded-xl bg-surface-elevated border border-border">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-canvas-subtle border border-border">
             {[
               { id: "ALL", label: "Tất cả" },
               { id: "PAID", label: "Đã TT" },
@@ -94,9 +94,9 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                   statusFilter === tab.id
-                    ? "bg-surface text-content-heading shadow-2xs border border-border/80"
+                    ? "bg-surface text-content-heading border border-border"
                     : "text-content-muted hover:text-content-primary"
                 }`}
               >
@@ -108,7 +108,7 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
           <button
             type="button"
             onClick={() => navigate("/dashboard/orders-history")}
-            className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-accent-400 hover:underline px-2 py-1"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 dark:text-accent-400 hover:underline px-2 py-1"
           >
             <span>Tất cả đơn</span>
             <ChevronRightIcon className="w-3.5 h-3.5" />
@@ -119,8 +119,8 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
       {/* Body */}
       {displayedOrders.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 rounded-xl bg-canvas-subtle border border-dashed border-border min-h-[220px]">
-          <div className="w-12 h-12 rounded-2xl bg-surface border border-border flex items-center justify-center text-content-muted mb-3">
-            <ShoppingBagIcon className="w-6 h-6 opacity-60" />
+          <div className="w-11 h-11 rounded-xl bg-surface border border-border flex items-center justify-center text-content-muted mb-3">
+            <ShoppingBagIcon className="w-5 h-5 opacity-70" />
           </div>
           <p className="text-sm font-semibold text-content-primary">
             Không có đơn hàng phù hợp
@@ -146,14 +146,14 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
           <div className="hidden md:block overflow-x-auto flex-1">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-border text-[11px] font-bold uppercase tracking-wider text-content-muted">
-                  <th className="py-2.5 px-3">Mã Đơn Hàng</th>
-                  <th className="py-2.5 px-3">Thời Gian</th>
-                  <th className="py-2.5 px-3 text-center">Trạng Thái</th>
-                  <th className="py-2.5 px-3 text-right">Tổng Tiền</th>
+                <tr className="border-b border-border text-xs font-semibold text-content-secondary">
+                  <th className="py-2.5 px-3">Mã đơn hàng</th>
+                  <th className="py-2.5 px-3">Thời gian</th>
+                  <th className="py-2.5 px-3 text-center">Trạng thái</th>
+                  <th className="py-2.5 px-3 text-right">Tổng tiền</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle text-xs sm:text-[13px]">
+              <tbody className="divide-y divide-border-subtle text-sm">
                 {displayedOrders.map((order, idx) => (
                   <tr
                     key={`${order.orderCode}-${idx}`}
@@ -162,7 +162,7 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                   >
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono font-bold text-content-heading group-hover:text-brand-600 dark:group-hover:text-accent-400 transition-colors">
+                        <span className="font-mono text-xs sm:text-sm font-semibold text-content-heading group-hover:text-brand-600 dark:group-hover:text-accent-400 transition-colors">
                           {order.orderCode}
                         </span>
                         {order.terminalId && (
@@ -185,10 +185,10 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                     </td>
 
                     <td className="py-2.5 px-3">
-                      <div className="font-medium text-content-primary">
+                      <div className="text-xs sm:text-sm font-medium text-content-primary">
                         {getRelativeTimeLabel(order.createdAt)}
                       </div>
-                      <div className="text-[11px] text-content-muted tabular-nums">
+                      <div className="text-xs text-content-muted tabular-nums">
                         {formatDateTime(order.createdAt)}
                       </div>
                     </td>
@@ -197,7 +197,7 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                       <StatusBadge status={order.status} />
                     </td>
 
-                    <td className="py-2.5 px-3 text-right font-extrabold text-content-heading tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-semibold text-content-heading tabular-nums">
                       {formatMoney(order.amount)}
                     </td>
                   </tr>
@@ -212,11 +212,11 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
               <div
                 key={`${order.orderCode}-m-${idx}`}
                 onClick={() => navigate("/dashboard/orders-history")}
-                className="p-3 rounded-xl bg-canvas-subtle border border-border-subtle flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-transform"
+                className="p-3 rounded-lg bg-canvas-subtle border border-border-subtle flex items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs font-bold text-content-heading truncate">
+                    <span className="font-mono text-xs font-semibold text-content-heading truncate">
                       {order.orderCode}
                     </span>
                     {order.terminalId && (
@@ -224,14 +224,14 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
                     )}
                     <StatusBadge status={order.status} />
                   </div>
-                  <div className="text-[11px] text-content-muted tabular-nums">
+                  <div className="text-xs text-content-muted tabular-nums">
                     {getRelativeTimeLabel(order.createdAt)} &bull;{" "}
                     {formatDateTime(order.createdAt)}
                   </div>
                 </div>
 
                 <div className="text-right flex-shrink-0">
-                  <div className="text-sm font-extrabold text-content-heading tabular-nums">
+                  <div className="text-sm font-semibold text-content-heading tabular-nums">
                     {formatMoney(order.amount)}
                   </div>
                 </div>
@@ -243,13 +243,13 @@ export default function RecentOrdersTable({ recentOrders = [] }) {
 
       {/* Footer matching TopProductsLeaderboard */}
       <div className="pt-3.5 mt-3.5 border-t border-border-subtle flex items-center justify-between text-xs">
-        <span className="text-content-muted text-[11px]">
+        <span className="text-content-muted">
           Hiển thị tối đa 5 đơn gần nhất
         </span>
         <button
           type="button"
           onClick={() => navigate("/dashboard/orders-history")}
-          className="inline-flex items-center gap-1 font-bold text-brand-600 dark:text-accent-400 hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-brand-600 dark:text-accent-400 hover:underline"
         >
           <span>Xem tất cả đơn</span>
           <ChevronRightIcon className="w-3.5 h-3.5" />
