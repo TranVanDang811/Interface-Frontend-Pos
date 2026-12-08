@@ -2,13 +2,13 @@
 
 [![React](https://img.shields.io/badge/React-18.2.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-4.5.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-2.10-764ABC?logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.3-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-2.10.1-764ABC?logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Material Tailwind](https://img.shields.io/badge/Material_Tailwind-2.1.4-0284C7)](https://www.material-tailwind.com/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![Nginx](https://img.shields.io/badge/Nginx-Alpine-009639?logo=nginx&logoColor=white)](https://nginx.org/)
+[![Vitest](https://img.shields.io/badge/Vitest-0.34.6-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Docker](https://img.shields.io/badge/Docker-Node_20_/_Nginx-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-> A modern, responsive, and high-performance Point of Sale (POS) & Store Management frontend application. Designed specifically for retail stores, supermarkets, and convenience businesses with a dual-interface architecture: **Cashier POS Terminal** and **Management Dashboard**.
+> Modern, responsive **Point of Sale (POS)** & **Store Management** web application built with **React 18**, **Vite**, **Redux Toolkit**, and **Tailwind CSS**. Features a dedicated **Cashier POS Terminal** (`/pos`) and an administrative **Management Dashboard** (`/dashboard`), realtime WebSocket sync, **VietQR bank transfer** checkout, **BOM recipe management**, **shift settlement**, and **AI Store Assistant**.
 
 ---
 
@@ -17,330 +17,136 @@
 - [🚀 Overview](#-overview)
 - [🖼️ Demo Screenshots](#️-demo-screenshots)
 - [✨ Key Features](#-key-features)
-  - [1. POS Cashier Terminal](#1-pos-cashier-terminal)
-  - [2. Cashier Shift Lifecycle](#2-cashier-shift-lifecycle)
-  - [3. Manager & Admin Dashboard](#3-manager--admin-dashboard)
-  - [4. Inventory & Procurement](#4-inventory--procurement)
-  - [5. Role-Based Access Control (RBAC)](#5-role-based-access-control-rbac)
-- [🏗️ Technical Architecture](#️-technical-architecture)
-  - [State Management & Flow](#state-management--flow)
-  - [Authentication & Automatic Token Refresh](#authentication--automatic-token-refresh)
-  - [Session Isolation & Multi-Tab Handoff](#session-isolation--multi-tab-handoff)
 - [🛠️ Tech Stack](#️-tech-stack)
-- [📂 Project Directory Structure](#-project-directory-structure)
 - [⚙️ Environment Variables](#️-environment-variables)
-- [🚀 Getting Started](#-getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Local Installation](#local-installation)
-  - [Available Scripts](#available-scripts)
-- [🐳 Docker & Production Deployment](#-docker--production-deployment)
+- [🚀 Getting Started (Local)](#-getting-started-local)
+- [🧪 Tests & Production Build](#-tests--production-build)
+- [🐳 Docker & Nginx](#-docker--nginx)
 - [🔗 Connected Repositories](#-connected-repositories)
 
 ---
 
 ## 🚀 Overview
 
-The frontend interface bridges store employees and business managers into a cohesive, real-time retail operation system. It communicates with a Spring Boot REST API backend to ensure immediate consistency across stock levels, shift reconciliations, and financial audits.
-
-### Key Highlights:
-- **Dual-Mode Experience**: Fast, keyboard/touch-friendly POS checkout interface (`/pos`) separated from comprehensive administrative analytics (`/dashboard`).
-- **Shift Strictness**: Cashiers must verify or initialize active shifts with opening cash balances before issuing receipts.
-- **Resilient Authentication**: In-memory/session-first token management with automated token refreshing through Axios request queueing to prevent session drops during checkouts.
-- **Production-Ready**: Multi-stage Dockerized container served by Nginx with gzip compression, security headers, and reverse proxy routing.
+- **Dual-Interface Architecture:** Fast keyboard/touch-friendly POS counter (`/pos`, `F4` quick checkout) separated from executive analytics and inventory management (`/dashboard`).
+- **VietQR Dynamic Bank Transfer:** Generates live VietQR codes (`img.vietqr.io`) with exact order total, bank details, and one-click copy for transfer notes.
+- **Multi-Terminal Shift Control:** Enforces shift opening/closing per POS terminal (`POS-01`, `POS-02`...), denomination cash counting, and role-based shift history visibility (`ADMIN`/`MANAGE` vs `EMPLOYEE`).
+- **CSP-Safe Thermal Receipt Printing:** Prints thermal invoices cleanly without inline scripts, compatible with strict Nginx Content-Security-Policy headers.
+- **Resilient Session & Realtime Sync:** Session-isolated auth tokens with automatic Axios refresh queue and STOMP WebSocket client (`posRealtimeService`).
 
 ---
 
+## 🖼️ Demo Screenshots 
 
-## 🖼️ Demo Screenshots
+### 1. Đăng nhập & Khôi phục phiên
 
-### 🔐 Authentication & Session Recovery
-<img width="1919" height="978" alt="Authentication" src="https://github.com/user-attachments/assets/f4b5c686-1491-4c6a-b0a1-44d6b71495d5" />
+<img width="1918" height="962" alt="Screenshot 2026-12-08 233718" src="https://github.com/user-attachments/assets/2cad8297-8062-4f06-aa3b-bf4ec4db1817" />
 
-### 🛒 Cashier POS Checkout Interface
-<img width="1911" height="962" alt="Screenshot 2026-11-09 202454" src="https://github.com/user-attachments/assets/6039e014-cdc9-4099-a4fe-088be94c8c94" />
 
-### 💳 Split / Multi-Method Payment Modal
+### 2. Giao diện bán hàng POS (`/pos`)
 
-<img width="1912" height="964" alt="Screenshot 2026-11-09 202622" src="https://github.com/user-attachments/assets/32d1a44b-0dcb-4642-b0e0-4fa7edcddcb1" />
+<img width="1918" height="964" alt="Screenshot 2026-12-08 234431" src="https://github.com/user-attachments/assets/e6e49aa6-e631-450e-8a48-8087ae04f58d" />
 
-### 💵 End-of-Shift Cash Counting & Settlement
-<img width="1919" height="978" alt="Settlement Interface" src="https://github.com/user-attachments/assets/115bb1d8-31e1-417c-891c-95b1dc2588a1" />
 
-### 📦 Product & Inventory Catalog Management
-<img width="1915" height="965" alt="Screenshot 2026-11-09 202332" src="https://github.com/user-attachments/assets/260c8d6a-94be-4e5b-86a0-2f528133095d" />
+### 3. Màn hình Thanh toán & Quét mã VietQR (`/pos/payment`)
 
-### 📊 Business Intelligence & Reporting Dashboard
-<img width="1915" height="962" alt="Screenshot 2026-11-09 202247" src="https://github.com/user-attachments/assets/09497cd7-dbcf-4718-907f-6366350bbd00" />
+<img width="1911" height="960" alt="Screenshot 2026-12-08 234537" src="https://github.com/user-attachments/assets/c9417b0e-9f62-4052-9e8b-81930300caf6" />
 
-### 📥 Supplier Import Orders & Stock Receiving
-<img width="1915" height="962" alt="Screenshot 2026-11-09 203659" src="https://github.com/user-attachments/assets/2fd4d105-384f-4f30-be3a-bb3fb2514822" />
+### 4. Hóa đơn in nhiệt & In lại hóa đơn (`ReprintPos`)
+
+<img width="1919" height="964" alt="Screenshot 2026-12-08 234715" src="https://github.com/user-attachments/assets/bac9bcdf-9fc0-4916-acea-5fa5d2b7a3a9" />
+
+
+### 5. Kết toán ca & Lịch sử kết toán (`SettlementPos` / `ShiftHistory`)
+
+<img width="1915" height="960" alt="Screenshot 2026-12-08 234617" src="https://github.com/user-attachments/assets/6c59d4c6-4df6-4fca-9e9f-9dad9ac07cbd" />
+
+### 6. Dashboard Doanh thu & Thống kê (`/dashboard/home`)
+
+<img width="1910" height="1736" alt="screencapture-localhost-5173-dashboard-home-2026-12-08-23_51_41" src="https://github.com/user-attachments/assets/8be5ec29-f86d-41c7-8592-f606e6fb4008" />
+
+
+### 7. Quản lý Sản phẩm & Công thức pha chế BOM (`/dashboard/products`)
+
+<img width="1919" height="966" alt="image" src="https://github.com/user-attachments/assets/99bb7141-8e12-45a5-abcf-8dbef9e172d4" />
+
+### 8. Nhập kho NCC & Đề xuất đặt hàng tự động (`/dashboard/import-orders`)
+
+<img width="1919" height="960" alt="Screenshot 2026-12-08 234939" src="https://github.com/user-attachments/assets/ef94354f-3605-4b41-8df9-8d126a9391ef" />
+<img width="1918" height="962" alt="Screenshot 2026-12-08 234924" src="https://github.com/user-attachments/assets/6c4564a4-20ef-4053-b744-2e81a8a5888c" />
+<img width="1916" height="961" alt="Screenshot 2026-12-08 234810" src="https://github.com/user-attachments/assets/475d57dd-3f68-4d2b-a186-7cff9f0476fa" />
+
+
+### 9. Trợ lý AI cửa hàng (`/dashboard/ai-assistant`)
+
+<img width="1913" height="965" alt="Screenshot 2026-12-08 235208" src="https://github.com/user-attachments/assets/b5dab985-aa43-484d-a33a-b7160e43621b" />
 
 
 ---
 
 ## ✨ Key Features
 
-### 1. POS Cashier Terminal
-* **Fast Product Lookup**: Search by SKU, barcode, product name, or filter by category buttons with real-time stock indicators.
-* **Smart Shopping Cart**: Increment/decrement quantities, apply custom unit prices or item-level discounts, remove items without state reset.
-* **Customer Loyalty Association**: Search existing members by phone/name or register a new customer directly from the cashier counter modal.
-* **Promotion & Discount Engine**: Apply order-level discount codes or voucher coupons with automatic recalculation of subtotal, discount value, and tax.
-* **Flexible Checkout**: Supports Cash (with real-time change calculation), Bank Transfer / QR code, and Credit Cards.
-* **Receipt Management**: Print thermal invoices upon checkout completion, reprint past receipts (`ReprintPos`), or handle product returns/refunds (`RefundModal`).
-
-### 2. Cashier Shift Lifecycle
-* **Enforced Guarding**: Blocks checkout actions if the logged-in staff member has not opened a shift.
-* **Open Shift Flow**: Record initial cash drawer amount before serving customers.
-* **Denomination Counting & Settlement (`SettlementPos`)**: Interactive cash counter breaking down all standard currency notes to compute actual cash vs expected system sales, highlighting discrepancies (overage/shortage).
-* **Shift Handover Report**: Generate shift summaries and export PDF reports directly via the backend integration.
-
-### 3. Manager & Admin Dashboard
-* **Executive Metrics**: Visual cards for total revenue, total orders, customer growth, and active shifts.
-* **Interactive Visualizations**: ApexCharts displaying daily/weekly revenue timelines, product distribution, and sales trajectories.
-* **Comprehensive Sales Auditing**:
-  * **Sales History (`Payments`)**: View every payment transaction, payment gateway status, and timestamp.
-  * **Orders History (`Orders`)**: Filter orders by status (`PENDING`, `COMPLETED`, `CANCELLED`), view full order item breakdowns.
-  * **Product Sales Analytics (`ProductsHistory`)**: Granular reports on which items drive the highest margins.
-
-### 4. Inventory & Procurement
-* **Product Catalog**: Full CRUD operations, category taxonomy assignment, unit prices, cost prices, stock thresholds, and Cloudinary image upload.
-* **Stock Inflow (`ImportOrders`)**: Create and inspect procurement purchase orders from suppliers, automatically updating warehouse stock counts upon confirmation.
-* **Supplier Management**: Maintain vendor directory, contact details, and transaction history.
-* **Promotions Management**: Configure percentage or fixed-amount discount campaigns, validity date ranges, and usage limits.
-
-### 5. Role-Based Access Control (RBAC)
-* Supported Roles: `ADMIN`, `MANAGE`, `EMPLOYEE`.
-* **Dynamic Route Protection**: `RoleProtectedRoute` redirects unprivileged staff (e.g., Cashier trying to enter Dashboard) straight to their designated workspace (`/pos`).
-* **Dynamic Navigation**: Sidebar adapts menu entries according to the authenticated user's permission matrix.
-
----
-
-## 🏗️ Technical Architecture
-
-### State Management & Flow
-The application uses **Redux Toolkit** configured with 14 modular slices adhering to feature-driven design:
-```
-src/features/
-├── auth/          # Authentication state, current user, tokens, session restoration
-├── alert/         # Global toast/alert notifications (success, error, warning)
-├── posCart/       # Active POS shopping cart, calculations, applied coupons
-├── shift/         # Current shift status, drawer cash tracking, settlement
-├── product/       # Product list, filters, selected product, CRUD state
-├── category/      # Category taxonomy
-├── order/         # Order creation, order histories, status mutations
-├── payment/       # Payment records and transaction details
-├── importOrder/   # Warehouse procurement receipts
-├── supplier/      # Vendor data
-├── discount/      # Vouchers and discount rules
-├── report/        # Financial stats, charts, top-selling analytics
-├── role/          # Dynamic role permissions
-└── user/          # Employee directory & user profile management
-```
-
-### Authentication & Automatic Token Refresh
-To eliminate checkout interruptions due to expired access tokens:
-1. Every outgoing request is intercepted by `axiosInstance.jsx` to inject `Authorization: Bearer <token>`.
-2. When receiving a `401 Unauthorized` response:
-   - Any further 401s are suspended and added to a `failedQueue`.
-   - The first request triggers `/auth/refresh` using the stored refresh token.
-   - Upon receiving fresh credentials, the `failedQueue` is resolved with the new token and original requests replay transparently.
-   - If the refresh token is expired or revoked, session memory is wiped and the user is redirected to `/auth/sign-in`.
-
-### Session Isolation & Multi-Tab Handoff
-- Tokens are stored with **`sessionStorage` preference**. This allows an Administrator to open an `EMPLOYEE` cashier tab and an `ADMIN` dashboard tab side-by-side in the same browser without session overwrite.
-- A cross-tab handoff token mechanism (`admin_handoff_token`) allows authorized supervisors to inspect the dashboard from POS view in a new window smoothly.
+- **POS Counter & Checkout:** Category filtering, barcode/name search, hold/resume orders, customer loyalty lookup & point redemption, voucher/discount selection, Cash calculator, **VietQR Bank Transfer (`BankQrPaymentBox`)**, MoMo, and Card checkout.
+- **Shift & Cash Drawer:** Open shift modal, denomination counting (`500k` down to `1k`), overage/shortage audit, shift handover report, and receipt reprint/refund modals.
+- **Back-Office Dashboard:** Revenue charts (ApexCharts), order history & detail inspection, product & BOM recipe editor, supplier management, import receiving, audit logs, user & customer management, and AI Assistant chat.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Category | Technology | Description |
-| :--- | :--- | :--- |
-| **Core Framework** | [React 18.2](https://react.dev/) | Component-based UI library |
-| **Build Tool** | [Vite 4.5](https://vitejs.dev/) | Fast build tool & ESM dev server |
-| **State Management** | [Redux Toolkit 2.10](https://redux-toolkit.js.org/) + `react-redux` | Scalable predictable state container |
-| **Routing** | [React Router DOM 6.17](https://reactrouter.com/) | Client-side routing with Code Splitting |
-| **Styling** | [Tailwind CSS 3.3](https://tailwindcss.com/) | Utility-first styling engine |
-| **UI Components** | [Material Tailwind 2.1.4](https://www.material-tailwind.com/) | Material Design components for React |
-| **Icons** | [@heroicons/react 2.0](https://heroicons.com/) + FontAwesome 6 | SVG icons |
-| **Charts** | [ApexCharts 3.44](https://apexcharts.com/) + `react-apexcharts` | Interactive dashboard visualization charts |
-| **HTTP Client** | [Axios 1.13](https://axios-http.com/) | Promise-based HTTP client with Interceptors |
-| **Container & Proxy** | [Docker](https://www.docker.com/) + [Nginx Alpine](https://nginx.org/) | Multi-stage build container & reverse proxy |
-
----
-
-## 📂 Project Directory Structure
-
-```plaintext
-frontend/
-├── public/                 # Static assets, favicon, public icons
-├── src/
-│   ├── app/
-│   │   ├── rootReducer.jsx # Root combination of 14 Redux feature slices
-│   │   └── store.jsx       # Configured Redux Toolkit store instance
-│   ├── components/         # Common UI components (RoleProtectedRoute, etc.)
-│   ├── configs/            # Configuration presets and constants
-│   ├── context/            # React Context providers for theme/UI states
-│   ├── features/           # Redux feature slices, thunks, and async actions
-│   │   ├── auth/           # Login, logout, restoreSession
-│   │   ├── posCart/        # Cart calculations, line items, customer binding
-│   │   ├── shift/          # Shift check, open/close shift
-│   │   └── ...             # product, order, payment, importOrder, report, etc.
-│   ├── hooks/              # Custom reusable React hooks
-│   ├── layouts/
-│   │   ├── auth.jsx        # Layout wrapper for Sign In / Sign Up
-│   │   ├── dashboard.jsx   # Layout wrapper for Admin/Manage Dashboard
-│   │   └── pos.jsx         # Fullscreen layout wrapper for Cashier POS
-│   ├── pages/
-│   │   ├── auth/           # SignIn, SignUp, ChangePassword
-│   │   ├── dashboard/      # Home (charts), Products, Orders, Payments, Users, etc.
-│   │   ├── pos/            # PosManage, PaymentPage, OpenShift, SettlementPos, ReprintPos
-│   │   ├── category/       # Category create/edit pages
-│   │   ├── product/        # AddProduct modal/page
-│   │   ├── discount/       # AddDiscount modal/page
-│   │   ├── importOder/     # ImportOrderCreate procurement page
-│   │   ├── supplier/       # Supplier addition modal/page
-│   │   └── user/           # AddUser, UserDetail pages
-│   ├── services/
-│   │   └── axiosInstance.jsx # Central Axios instance with JWT refresh queue
-│   ├── utils/              # Helper utilities, GlobalAlert toasts, formatters
-│   ├── widgets/            # Dashboard cards, charts, and layout widgets
-│   ├── App.jsx             # Main App component with lazy routes & route guards
-│   ├── main.jsx            # React root mount with Redux Provider & BrowserRouter
-│   └── routes.jsx          # Declarative route configuration with RBAC permissions
-├── .env.example            # Environment variables blueprint
-├── Dockerfile              # Production multi-stage Docker build recipe
-├── nginx.conf              # Production Nginx reverse-proxy & caching rules
-├── package.json            # Dependencies and npm script definitions
-├── tailwind.config.cjs     # Tailwind CSS theme customizations
-└── vite.config.js          # Vite build configuration with alias resolution
-```
+- **Framework:** React `18.2.0`, Vite `4.5.0`, React Router `6.17.0`
+- **State & Networking:** Redux Toolkit `2.10.1`, Axios `1.13.5`
+- **UI & Charts:** Tailwind CSS `3.3.4`, Material Tailwind `2.1.4`, Heroicons `2.0.18`, ApexCharts `3.44.0`
+- **Testing:** Vitest `0.34.6`
 
 ---
 
 ## ⚙️ Environment Variables
 
-Create a `.env` file in the root of the `frontend` directory by copying the template:
+Create `frontend/.env` (or copy from `frontend/.env.example`):
 
-```bash
-cp .env.example .env
+```env
+VITE_API_BASE_URL=http://localhost:8080/backend
+VITE_VIETQR_BANK_ID=VCB
+VITE_VIETQR_ACCOUNT_NO=9366415525
+VITE_VIETQR_ACCOUNT_NAME=
 ```
-
-| Variable | Description | Example (Local Dev) | Example (Production / Docker) |
-| :--- | :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | Base URL of the Spring Boot Backend API | `http://localhost:8080/backend` | `/backend` (proxied via Nginx) |
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Getting Started (Local)
 
-### Prerequisites
-* **Node.js**: v18.x or higher installed ([Download Node.js](https://nodejs.org/))
-* **npm**: v9.x or higher (comes with Node.js)
-* **Backend API**: The [POS Backend API](https://github.com/TranVanDang811/StorePosSystem.git) running locally on port `8080` (or accessible remotely).
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-### Local Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/TranVanDang811/Interface-Frontend-Pos.git
-   cd Interface-Frontend-Pos
-   ```
-
-2. **Install project dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Configure Environment Variables:**
-   ```bash
-   # Create .env file
-   echo "VITE_API_BASE_URL=http://localhost:8080/backend" > .env
-   ```
-
-4. **Start the local Vite development server:**
-   ```bash
-   npm run dev
-   ```
-   * The application will run at: `http://localhost:5173/` (or the port specified in terminal).
-
-### Available Scripts
-
-* `npm run dev`: Starts the Vite development server with Hot Module Replacement (HMR).
-* `npm run build`: Bundles the project into optimized static files inside `/dist`.
-* `npm run preview`: Previews the production build locally before deployment.
+App runs at `http://localhost:5173`.
 
 ---
 
-## 🐳 Docker & Production Deployment
-
-The project includes a multi-stage `Dockerfile` and custom `nginx.conf` designed for lightweight, high-performance production hosting.
-
-### Architecture in Docker:
-1. **Stage 1 (`build`)**: Installs dependencies and compiles the React application using `node:18-alpine`.
-2. **Stage 2 (`serve`)**: Copies `/dist` output to a lean `nginx:alpine` image with:
-   - Gzip compression for static text/js/css.
-   - 1-year immutable caching for static hashed assets (`.js`, `.css`, fonts, images).
-   - Zero-cache rule for `index.html` to guarantee instant client updates on releases.
-   - Built-in reverse proxy routing `/backend/` calls to `http://backend:8080/backend/`.
-   - Security headers (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`, `Referrer-Policy`).
-
-### Build & Run Container:
+## 🧪 Tests & Production Build
 
 ```bash
-# 1. Build the Docker image
-docker build -t pos-frontend .
-
-# 2. Run container on port 80
-docker run -d -p 80:80 --name pos-frontend-app pos-frontend
+cd frontend
+npx vitest run
+npm run build
 ```
 
-### Docker Compose Integration
+---
 
-When running with the entire full-stack ecosystem:
+## 🐳 Docker & Nginx
 
-```yaml
-version: '3.8'
+Multi-stage build in `frontend/Dockerfile` (`node:20-alpine` build → `nginx:alpine` static serving):
 
-services:
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: pos-frontend
-    restart: always
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
-    networks:
-      - pos-network
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: pos-backend
-    restart: always
-    ports:
-      - "8080:8080"
-    networks:
-      - pos-network
-
-networks:
-  pos-network:
-    driver: bridge
+```bash
+docker build -t pos-frontend:latest ./frontend
 ```
 
 ---
 
 ## 🔗 Connected Repositories
 
-* 🌐 **Frontend Repository**: [Interface-Frontend-Pos](https://github.com/TranVanDang811/Interface-Frontend-Pos.git)
-* ⚙️ **Backend Repository**: [StorePosSystem (Spring Boot)](https://github.com/TranVanDang811/StorePosSystem.git)
-
----
-
-<p align="center">
-  Crafted with ❤️ for modern retail operations.
-</p>
+- **Frontend:** [Interface-Frontend-Pos](https://github.com/TranVanDang811/Interface-Frontend-Pos)
+- **Backend:** [StorePosSystem](https://github.com/TranVanDang811/StorePosSystem)
