@@ -76,15 +76,6 @@ export function printThermalInvoice(htmlContent, title = "Hóa Đơn Bán Hàng"
       <div id="receipt-root">
         ${htmlContent}
       </div>
-      <script>
-        window.onload = function() {
-          window.focus();
-          window.print();
-          setTimeout(function() {
-            window.close();
-          }, 500);
-        };
-      </script>
     </body>
     </html>
   `;
@@ -92,6 +83,17 @@ export function printThermalInvoice(htmlContent, title = "Hóa Đơn Bán Hàng"
   printWindow.document.open();
   printWindow.document.write(printDocument);
   printWindow.document.close();
+  printWindow.onload = () => {
+    printWindow.focus();
+    printWindow.print();
+    setTimeout(() => {
+      try {
+        printWindow.close();
+      } catch {
+        // Ignore if user already closed the print window
+      }
+    }, 500);
+  };
   return true;
 }
 

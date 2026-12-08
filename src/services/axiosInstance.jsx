@@ -17,18 +17,6 @@ const axiosInstance = axios.create({
      (Ví dụ: Tab 1 là Employee bán hàng POS, Tab 2 là Admin/Manage xem Dashboard).
 ========================= */
 export const getToken = () => {
-  // Hỗ trợ mở Dashboard song song từ tab POS
-  const handoff = localStorage.getItem("admin_handoff_token");
-  if (handoff) {
-    sessionStorage.setItem("token", handoff);
-    localStorage.removeItem("admin_handoff_token");
-    const handoffRefresh = localStorage.getItem("admin_handoff_refresh");
-    if (handoffRefresh) {
-      sessionStorage.setItem("refreshToken", handoffRefresh);
-      localStorage.removeItem("admin_handoff_refresh");
-    }
-    return handoff;
-  }
   return sessionStorage.getItem("token") || localStorage.getItem("token");
 };
 

@@ -19,6 +19,7 @@ import CustomerLoyaltySection from "./components/CustomerLoyaltySection";
 import VoucherDiscountSection from "./components/VoucherDiscountSection";
 import PaymentMethodSelector from "./components/PaymentMethodSelector";
 import QuickCashCalculator from "./components/QuickCashCalculator";
+import BankQrPaymentBox from "./components/BankQrPaymentBox";
 import OrderSummaryColumn from "./components/OrderSummaryColumn";
 import ThermalInvoiceModal from "@/components/pos/ThermalInvoiceModal";
 import AddCustomerPos from "./AddCustomerPos";
@@ -391,6 +392,12 @@ export default function PaymentPage() {
                   onQuickAdd={(val) => setCustomerMoney((prev) => (Number(prev) || 0) + val)}
                   onSetExact={() => setCustomerMoney(totalAfterDiscount)}
                   onClear={() => setCustomerMoney(0)}
+                />
+              ) : paymentMethod === "BANK_TRANSFER" ? (
+                <BankQrPaymentBox
+                  amount={totalAfterDiscount}
+                  terminalLabel={activeTerminalId || "POS"}
+                  orderCode={shiftCode || ""}
                 />
               ) : (
                 <div className="pt-5 border-t border-border">
